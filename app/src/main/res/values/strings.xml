@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Cadence</string>
+
+    <!-- Navigation & Top Bar -->
+    <string name="nav_home">Accueil</string>
+    <string name="nav_training">Entraînement</string>
+    <string name="nav_progress">Progression</string>
+    <string name="nav_settings">Paramètres</string>
+    <string name="action_back">Retour</string>
+
+    <!-- Home Shell -->
+    <string name="home_headline">Vue du jour</string>
+    <string name="home_subtitle">Votre tableau de bord multi-sport et de récupération apparaîtra ici.</string>
+    <string name="home_status_title">Base locale initialisée</string>
+    <string name="home_status_body">Stockage strictement hors ligne sans télémétrie ni sauvegarde cloud. Prochaine étape : bibliothèque d’exercices multi-sport et suivi de séance.</string>
+    <string name="home_active_unit_label">Unité active</string>
+
+    <!-- Training Shell -->
+    <string name="training_headline">Entraînement</string>
+    <string name="training_subtitle">Musculation, course à pied, natation, vélo et rameur.</string>
+    <string name="training_placeholder_body">La bibliothèque d’exercices, la saisie rapide de séance avec chronomètre en arrière-plan et les routines arriveront aux jalons suivants.</string>
+
+    <!-- Progress Shell -->
+    <string name="progress_headline">Progression</string>
+    <string name="progress_subtitle">Records personnels, volume, allures et suivi corporel.</string>
+    <string name="progress_placeholder_body">Les courbes d’évolution (1RM estimé, tonnage, allures et poids lissé EWMA) seront disponibles après l’enregistrement des premières séances.</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_section_appearance">Apparence</string>
+    <string name="settings_theme_label">Thème</string>
+    <string name="settings_theme_dark">Sombre</string>
+    <string name="settings_theme_light">Clair</string>
+    <string name="settings_theme_system">Système</string>
+
+    <string name="settings_section_workout">Entraînement</string>
+    <string name="settings_weight_unit_label">Unité de charge</string>
+    <string name="settings_unit_kg">kg</string>
+    <string name="settings_unit_lbs">lbs</string>
+    <string name="settings_weight_step_label">Pas d’ajustement rapide</string>
+    <string name="settings_weight_step_value_kg">%1$s kg</string>
+    <string name="settings_weight_step_value_lbs">%1$s lbs</string>
+    <string name="settings_keep_screen_on_title">Maintenir l’écran allumé</string>
+    <string name="settings_keep_screen_on_subtitle">Empêche la mise en veille pendant une séance active</string>
+
+    <string name="settings_section_about">Application &amp; confidentialité</string>
+    <string name="settings_privacy_summary">Données stockées uniquement sur cet appareil. Aucune permission réseau active dans cette version.</string>
+    <string name="settings_version_label">Version</string>
+</resources>
