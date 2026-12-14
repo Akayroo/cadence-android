@@ -39,6 +39,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cadence.app.R
 import com.cadence.app.domain.model.Routine
+import com.cadence.app.ui.components.CadenceCard
+import com.cadence.app.ui.components.CadenceSingleLineOutlinedButton
 import com.cadence.app.ui.model.labelRes
 
 @Composable
@@ -88,25 +90,26 @@ fun RoutineListScreen(
             }
 
             if (uiState.routines.isEmpty()) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(32.dp),
-                    contentAlignment = Alignment.Center,
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 88.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Text(
-                            text = stringResource(id = R.string.routine_empty_title),
-                            style = MaterialTheme.typography.titleMedium,
-                        )
-                        Text(
-                            text = stringResource(id = R.string.routine_empty_subtitle),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                    item {
+                        CadenceCard {
+                            Text(
+                                text = stringResource(id = R.string.routine_empty_title),
+                                style = MaterialTheme.typography.titleMedium,
+                            )
+                            Text(
+                                text = stringResource(id = R.string.routine_empty_subtitle),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                    item {
+                        RoutineTemplatesCard(onSelectTemplate = viewModel::createFromTemplate)
                     }
                 }
             } else {
@@ -124,9 +127,42 @@ fun RoutineListScreen(
                             onToggleArchive = { viewModel.toggleArchive(routine) },
                         )
                     }
+                    item {
+                        RoutineTemplatesCard(onSelectTemplate = viewModel::createFromTemplate)
+                    }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun RoutineTemplatesCard(
+    onSelectTemplate: (RoutineTemplateKind) -> Unit,
+) {
+    CadenceCard {
+        Text(
+            text = "Modèles prêts à l’emploi",
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        Text(
+            text = "Créez un programme complet et personnalisable en 1 tap.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        CadenceSingleLineOutlinedButton(
+            text = "Full Body 3j (Hypertrophie)",
+            onClick = { onSelectTemplate(RoutineTemplateKind.FULL_BODY_3D) },
+        )
+        CadenceSingleLineOutlinedButton(
+            text = "Push / Pull / Legs",
+            onClick = { onSelectTemplate(RoutineTemplateKind.PUSH_PULL_LEGS) },
+        )
+        CadenceSingleLineOutlinedButton(
+            text = "Hybride Force + Course (4j)",
+            onClick = { onSelectTemplate(RoutineTemplateKind.HYBRID_STRENGTH_RUN) },
+        )
     }
 }
 

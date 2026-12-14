@@ -413,6 +413,23 @@ fun NutritionScreen(
                                 modifier = Modifier.padding(start = 4.dp),
                             )
                         }
+                        val yesterdaySameMeal = uiState.recentMeals.firstOrNull {
+                            it.date == uiState.selectedDate.minusDays(1) &&
+                                it.mealType == mealType &&
+                                it.items.isNotEmpty()
+                        }
+                        if (yesterdaySameMeal != null) {
+                            OutlinedButton(
+                                onClick = { viewModel.duplicateMealToToday(yesterdaySameMeal.id, mealType) },
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                            ) {
+                                Text(
+                                    text = "Copier hier",
+                                    maxLines = 1,
+                                    softWrap = false,
+                                )
+                            }
+                        }
                         if (uiState.recentMeals.isNotEmpty()) {
                             OutlinedButton(
                                 onClick = { duplicatingForMealType = mealType },

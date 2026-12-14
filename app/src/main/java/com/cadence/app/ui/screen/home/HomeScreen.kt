@@ -33,6 +33,7 @@ import com.cadence.app.R
 import com.cadence.app.core.format.UnitFormatter
 import com.cadence.app.core.model.WeightUnit
 import com.cadence.app.ui.components.CadenceCard
+import com.cadence.app.ui.components.CadenceProgressBar
 import com.cadence.app.ui.components.CadenceSingleLineOutlinedButton
 import com.cadence.app.ui.components.CadenceStatTile
 import com.cadence.app.ui.components.CadenceStepper
@@ -79,7 +80,9 @@ fun HomeScreen(
                 ) {
                     val kcalValue = nutrition.remainingKcal?.let { "${it.roundToInt()} kcal" }
                         ?: "${nutrition.consumed.kcal.roundToInt()} kcal"
-                    val kcalSub = if (nutrition.remainingKcal != null) "restantes" else "consommées"
+                    val kcalSub = nutrition.activeGoal?.let {
+                        "${nutrition.consumed.kcal.roundToInt()} / ${it.targetKcal}"
+                    } ?: "consommées"
                     CadenceStatTile(
                         label = "Calories",
                         value = kcalValue,
@@ -88,13 +91,37 @@ fun HomeScreen(
                     )
                     val protValue = nutrition.remainingProteinG?.let { "${it.roundToInt()} g" }
                         ?: "${nutrition.consumed.proteinG.roundToInt()} g"
-                    val protSub = if (nutrition.remainingProteinG != null) "restantes" else "consommées"
+                    val protSub = nutrition.activeGoal?.let {
+                        "${nutrition.consumed.proteinG.roundToInt()} / ${it.targetProteinG} g"
+                    } ?: "consommées"
                     CadenceStatTile(
                         label = stringResource(id = R.string.nutrition_protein_label),
                         value = protValue,
                         subtitle = protSub,
                         modifier = Modifier.weight(1f),
                     )
+                }
+                nutrition.activeGoal?.let { goal ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        val kcalProgress = if (goal.targetKcal > 0) {
+                            (nutrition.consumed.kcal / goal.targetKcal.toDouble()).toFloat()
+                        } else 0f
+                        val protProgress = if (goal.targetProteinG > 0) {
+                            (nutrition.consumed.proteinG / goal.targetProteinG.toDouble()).toFloat()
+                        } else 0f
+                        CadenceProgressBar(
+                            progress = kcalProgress,
+                            modifier = Modifier.weight(1f),
+                        )
+                        CadenceProgressBar(
+                            progress = protProgress,
+                            modifier = Modifier.weight(1f),
+                            color = MaterialTheme.colorScheme.secondary,
+                        )
+                    }
                 }
                 CadenceSingleLineOutlinedButton(
                     text = stringResource(id = R.string.home_nutrition_open),
