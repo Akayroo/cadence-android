@@ -1,25 +1,38 @@
 package com.cadence.app.ui.screen.settings
 
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -28,19 +41,44 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cadence.app.BuildConfig
 import com.cadence.app.R
+import com.cadence.app.ai.AiMode
 import com.cadence.app.core.format.UnitFormatter
 import com.cadence.app.core.model.ThemeMode
 import com.cadence.app.core.model.WeightUnit
+import com.cadence.app.data.preferences.UserPreferences
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import kotlin.math.abs
 
 private val WEIGHT_STEP_OPTIONS_KG = listOf(1.25, 2.5, 5.0)
+private val REST_SECONDS_OPTIONS = listOf(60, 90, 120, 180)
+private val BARBELL_OPTIONS_KG = listOf(15.0, 20.0)
+private val REMINDER_TIME_OPTIONS = listOf(7 to 30, 12 to 0, 18 to 0, 19 to 30)
+private val SETTINGS_BACKUP_DATE_FORMAT: DateTimeFormatter =
+    DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(
+    onOpenBackup: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val preferences by viewModel.preferences.collectAsStateWithLifecycle()
+    val aiTestStatus by viewModel.aiTestStatus.collectAsStateWithLifecycle()
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        if (granted) {
+            viewModel.setWorkoutReminder(
+                enabled = true,
+                hour = preferences.workoutReminderHour,
+                minute = preferences.workoutReminderMinute,
+            )
+        }
+    }
 
     Column(
         modifier = modifier
@@ -160,6 +198,296 @@ fun SettingsScreen(
                 Switch(
                     checked = preferences.keepScreenOnDuringWorkout,
                     onCheckedChange = viewModel::setKeepScreenOnDuringWorkout,
+                )
+            }
+
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+            Text(
+                text = stringResource(id = R.string.settings_rest_default_label),
+                style = MaterialTheme.typography.labelLarge,
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                REST_SECONDS_OPTIONS.forEach { seconds ->
+                    FilterChip(
+                        selected = preferences.defaultRestSeconds == seconds,
+                        onClick = { viewModel.setDefaultRestSeconds(seconds) },
+                        label = { Text(text = UnitFormatter.formatDuration(seconds)) },
+                    )
+                }
+            }
+
+            Text(
+                text = stringResource(id = R.string.settings_barbell_weight_label),
+                style = MaterialTheme.typography.labelLarge,
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                BARBELL_OPTIONS_KG.forEach { barKg ->
+                    FilterChip(
+                        selected = abs(preferences.barbellWeightKg - barKg) < 0.01,
+                        onClick = { viewModel.setBarbellWeightKg(barKg) },
+                        label = {
+                            Text(text = UnitFormatter.formatWeight(barKg, preferences.weightUnit))
+                        },
+                    )
+                }
+            }
+
+            Text(
+                text = stringResource(id = R.string.settings_plates_label),
+                style = MaterialTheme.typography.labelLarge,
+            )
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                UserPreferences.ALL_PLATE_OPTIONS_KG.forEach { plateKg ->
+                    val selected = preferences.availablePlatesKg.any { abs(it - plateKg) < 0.01 }
+                    FilterChip(
+                        selected = selected,
+                        onClick = { viewModel.togglePlateKg(plateKg) },
+                        label = {
+                            Text(text = UnitFormatter.formatWeight(plateKg, preferences.weightUnit))
+                        },
+                    )
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    text = stringResource(id = R.string.settings_timer_sound_title),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                Switch(
+                    checked = preferences.restTimerSoundEnabled,
+                    onCheckedChange = viewModel::setRestTimerSoundEnabled,
+                )
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    text = stringResource(id = R.string.settings_timer_vibration_title),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                Switch(
+                    checked = preferences.restTimerVibrationEnabled,
+                    onCheckedChange = viewModel::setRestTimerVibrationEnabled,
+                )
+            }
+        }
+
+        SettingsSectionCard(title = stringResource(id = R.string.settings_section_reminders)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(end = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Text(
+                        text = stringResource(id = R.string.settings_reminder_enable_title),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                    Text(
+                        text = stringResource(id = R.string.settings_reminder_enable_subtitle),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(
+                    checked = preferences.workoutReminderEnabled,
+                    onCheckedChange = { enabled ->
+                        if (enabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        } else {
+                            viewModel.setWorkoutReminder(
+                                enabled = enabled,
+                                hour = preferences.workoutReminderHour,
+                                minute = preferences.workoutReminderMinute,
+                            )
+                        }
+                    },
+                )
+            }
+
+            if (preferences.workoutReminderEnabled) {
+                Text(
+                    text = stringResource(id = R.string.settings_reminder_time_label),
+                    style = MaterialTheme.typography.labelLarge,
+                )
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    REMINDER_TIME_OPTIONS.forEach { (hour, minute) ->
+                        val selected = preferences.workoutReminderHour == hour &&
+                            preferences.workoutReminderMinute == minute
+                        FilterChip(
+                            selected = selected,
+                            onClick = { viewModel.setWorkoutReminder(true, hour, minute) },
+                            label = {
+                                Text(text = String.format(Locale.US, "%02d:%02d", hour, minute))
+                            },
+                        )
+                    }
+                }
+            }
+        }
+
+        SettingsSectionCard(title = stringResource(id = R.string.settings_section_backup)) {
+            Text(
+                text = stringResource(id = R.string.settings_backup_subtitle),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            val lastBackupText = preferences.lastBackupAtMillis?.let { millis ->
+                val formatted = SETTINGS_BACKUP_DATE_FORMAT.format(
+                    Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()),
+                )
+                stringResource(id = R.string.settings_backup_last_date, formatted)
+            } ?: stringResource(id = R.string.settings_backup_never)
+            Text(
+                text = lastBackupText,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            Button(
+                onClick = onOpenBackup,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(text = stringResource(id = R.string.settings_backup_open_button))
+            }
+        }
+
+        SettingsSectionCard(title = stringResource(id = R.string.settings_section_ai)) {
+            Text(
+                text = stringResource(id = R.string.settings_ai_subtitle),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            var selectedAiMode by remember { mutableStateOf(preferences.aiMode) }
+            var cloudKey by remember { mutableStateOf(preferences.aiCloudApiKey) }
+            var cloudModel by remember { mutableStateOf(preferences.aiCloudModel) }
+            var localUrl by remember { mutableStateOf(preferences.aiLocalServerUrl) }
+            var localModel by remember { mutableStateOf(preferences.aiLocalModel) }
+
+            LaunchedEffect(preferences.aiMode, preferences.aiCloudApiKey, preferences.aiLocalServerUrl) {
+                selectedAiMode = preferences.aiMode
+                cloudKey = preferences.aiCloudApiKey
+                cloudModel = preferences.aiCloudModel
+                localUrl = preferences.aiLocalServerUrl
+                localModel = preferences.aiLocalModel
+            }
+
+            val aiModes = AiMode.entries
+            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                aiModes.forEachIndexed { index, mode ->
+                    SegmentedButton(
+                        selected = selectedAiMode == mode,
+                        onClick = {
+                            selectedAiMode = mode
+                            viewModel.saveAiConfig(mode, cloudKey, cloudModel, localUrl, localModel)
+                        },
+                        shape = SegmentedButtonDefaults.itemShape(
+                            index = index,
+                            count = aiModes.size,
+                        ),
+                    ) {
+                        Text(
+                            text = when (mode) {
+                                AiMode.DISABLED -> stringResource(id = R.string.settings_ai_disabled)
+                                AiMode.CLOUD_API -> stringResource(id = R.string.settings_ai_cloud)
+                                AiMode.REMOTE_LOCAL -> stringResource(id = R.string.settings_ai_local)
+                            },
+                        )
+                    }
+                }
+            }
+
+            if (selectedAiMode == AiMode.CLOUD_API) {
+                OutlinedTextField(
+                    value = cloudKey,
+                    onValueChange = { cloudKey = it },
+                    label = { Text(text = stringResource(id = R.string.settings_ai_cloud_key_label)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = cloudModel,
+                    onValueChange = { cloudModel = it },
+                    label = { Text(text = stringResource(id = R.string.settings_ai_model_label)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            } else if (selectedAiMode == AiMode.REMOTE_LOCAL) {
+                OutlinedTextField(
+                    value = localUrl,
+                    onValueChange = { localUrl = it },
+                    label = { Text(text = stringResource(id = R.string.settings_ai_local_url_label)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = localModel,
+                    onValueChange = { localModel = it },
+                    label = { Text(text = stringResource(id = R.string.settings_ai_model_label)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+
+            if (selectedAiMode != AiMode.DISABLED) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Button(
+                        onClick = {
+                            viewModel.saveAiConfig(
+                                selectedAiMode,
+                                cloudKey,
+                                cloudModel,
+                                localUrl,
+                                localModel,
+                            )
+                        },
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Text(text = stringResource(id = R.string.settings_ai_save_button))
+                    }
+                    OutlinedButton(
+                        onClick = viewModel::testAiWeeklySummary,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Text(text = stringResource(id = R.string.settings_ai_test_button))
+                    }
+                }
+            }
+
+            aiTestStatus?.let { status ->
+                Text(
+                    text = status,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary,
                 )
             }
         }

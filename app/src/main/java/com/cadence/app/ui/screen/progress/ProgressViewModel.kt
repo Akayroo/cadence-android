@@ -1,0 +1,244 @@
+package com.cadence.app.ui.screen.progress
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.cadence.app.core.format.UnitFormatter
+import com.cadence.app.core.model.MuscleGroup
+import com.cadence.app.core.model.OneRmFormula
+import com.cadence.app.core.model.SetType
+import com.cadence.app.core.model.WeightUnit
+import com.cadence.app.data.preferences.UserPreferencesRepository
+import com.cadence.app.domain.model.BodyMetric
+import com.cadence.app.domain.model.Exercise
+import com.cadence.app.domain.model.ExerciseSessionStats
+import com.cadence.app.domain.model.PersonalRecord
+import com.cadence.app.domain.model.StagnationAlert
+import com.cadence.app.domain.model.WeightTrendPoint
+import com.cadence.app.domain.model.WorkoutSession
+import com.cadence.app.domain.repository.BodyMetricRepository
+import com.cadence.app.domain.repository.ExerciseRepository
+import com.cadence.app.domain.repository.PersonalRecordRepository
+import com.cadence.app.domain.repository.WorkoutRepository
+import com.cadence.app.domain.usecase.EffectiveWeightCalculator
+import com.cadence.app.domain.usecase.OneRmCalculator
+import com.cadence.app.domain.usecase.StagnationDetector
+import com.cadence.app.domain.usecase.VolumeCalculator
+import com.cadence.app.domain.usecase.WeightTrendCalculator
+import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.DayOfWeek
+import java.time.Instant
+import java.time.LocalDate
+import java.time.temporal.TemporalAdjusters
+import java.util.UUID
+import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+data class ProgressUiState(
+    val weightUnit: WeightUnit = WeightUnit.KG,
+    val selectedFormula: OneRmFormula = OneRmFormula.EPLEY,
+    val exercisesWithData: List<Exercise> = emptyList(),
+    val selectedExercise: Exercise? = null,
+    val selectedExerciseStats: List<ExerciseSessionStats> = emptyList(),
+    val selectedExerciseRecords: List<PersonalRecord> = emptyList(),
+    val stagnationAlerts: List<StagnationAlert> = emptyList(),
+    val weeklyMuscleVolume: List<Pair<MuscleGroup, Double>> = emptyList(),
+    val bodyMetrics: List<BodyMetric> = emptyList(),
+    val weightTrendPoints: List<WeightTrendPoint> = emptyList(),
+)
+
+@HiltViewModel
+class ProgressViewModel @Inject constructor(
+    workoutRepository: WorkoutRepository,
+    exerciseRepository: ExerciseRepository,
+    personalRecordRepository: PersonalRecordRepository,
+    private val bodyMetricRepository: BodyMetricRepository,
+    preferencesRepository: UserPreferencesRepository,
+    private val effectiveWeightCalculator: EffectiveWeightCalculator,
+    private val oneRmCalculator: OneRmCalculator,
+    private val volumeCalculator: VolumeCalculator,
+    private val stagnationDetector: StagnationDetector,
+    private val weightTrendCalculator: WeightTrendCalculator,
+) : ViewModel() {
+
+    private val selectedExerciseIdState = MutableStateFlow<String?>(null)
+    private val selectedFormulaState = MutableStateFlow(OneRmFormula.EPLEY)
+
+    val uiState: StateFlow<ProgressUiState> = combine(
+        workoutRepository.observeCompletedSessions(),
+        exerciseRepository.observeAll(),
+        personalRecordRepository.observeAll(),
+        bodyMetricRepository.observeAllDesc(),
+        preferencesRepository.userPreferences,
+        selectedExerciseIdState,
+        selectedFormulaState,
+    ) { values ->
+        @Suppress("UNCHECKED_CAST")
+        val sessions = values[0] as List<WorkoutSession>
+        @Suppress("UNCHECKED_CAST")
+        val allExercises = values[1] as List<Exercise>
+        @Suppress("UNCHECKED_CAST")
+        val allRecords = values[2] as List<PersonalRecord>
+        @Suppress("UNCHECKED_CAST")
+        val bodyMetrics = values[3] as List<BodyMetric>
+        val prefs = values[4] as com.cadence.app.data.preferences.UserPreferences
+        val requestedExId = values[5] as String?
+        val formula = values[6] as OneRmFormula
+
+        val exercisesById = allExercises.associateBy { it.id }
+        val performedIds = sessions
+            .flatMap { it.exerciseLogs }
+            .filter { !it.isSkipped }
+            .map { it.exerciseId }
+            .toSet()
+
+        val exercisesWithData = allExercises
+            .filter { it.id in performedIds || !it.isArchived }
+            .sortedWith(compareByDescending<Exercise> { it.id in performedIds }.thenBy { it.name })
+
+        val selectedExercise = requestedExId?.let { exercisesById[it] }
+            ?: exercisesWithData.firstOrNull { it.id in performedIds }
+            ?: exercisesWithData.firstOrNull()
+
+        val exerciseStats = if (selectedExercise != null) {
+            buildExerciseStats(selectedExercise, sessions, formula)
+        } else {
+            emptyList()
+        }
+
+        val exerciseRecords = if (selectedExercise != null) {
+            allRecords.filter { it.exerciseId == selectedExercise.id }
+        } else {
+            emptyList()
+        }
+
+        val today = LocalDate.now()
+        val startOfWeek = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+        val thisWeekSessions = sessions.filter { !it.date.isBefore(startOfWeek) && !it.date.isAfter(today) }
+        val weeklyVolume = volumeCalculator.muscleGroupVolume(thisWeekSessions, exercisesById)
+            .entries
+            .sortedByDescending { it.value }
+            .map { it.key to it.value }
+
+        val alerts = stagnationDetector.detectAll(sessions, exercisesById, today)
+        val trendPoints = weightTrendCalculator(bodyMetrics)
+
+        ProgressUiState(
+            weightUnit = prefs.weightUnit,
+            selectedFormula = formula,
+            exercisesWithData = exercisesWithData,
+            selectedExercise = selectedExercise,
+            selectedExerciseStats = exerciseStats,
+            selectedExerciseRecords = exerciseRecords,
+            stagnationAlerts = alerts,
+            weeklyMuscleVolume = weeklyVolume,
+            bodyMetrics = bodyMetrics,
+            weightTrendPoints = trendPoints,
+        )
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = ProgressUiState(),
+    )
+
+    fun selectExercise(exerciseId: String) {
+        selectedExerciseIdState.value = exerciseId
+    }
+
+    fun selectFormula(formula: OneRmFormula) {
+        selectedFormulaState.value = formula
+    }
+
+    fun addBodyMetric(
+        weightInput: String,
+        waistInput: String,
+        armInput: String,
+        chestInput: String,
+        thighInput: String,
+        calfInput: String,
+    ) {
+        val rawWeight = weightInput.replace(',', '.').toDoubleOrNull()?.takeIf { it > 0.0 }
+        val weightKg = if (rawWeight != null && uiState.value.weightUnit == WeightUnit.LBS) {
+            UnitFormatter.lbsToKg(rawWeight)
+        } else {
+            rawWeight
+        }
+        val waist = waistInput.replace(',', '.').toDoubleOrNull()?.takeIf { it > 0.0 }
+        val arm = armInput.replace(',', '.').toDoubleOrNull()?.takeIf { it > 0.0 }
+        val chest = chestInput.replace(',', '.').toDoubleOrNull()?.takeIf { it > 0.0 }
+        val thigh = thighInput.replace(',', '.').toDoubleOrNull()?.takeIf { it > 0.0 }
+        val calf = calfInput.replace(',', '.').toDoubleOrNull()?.takeIf { it > 0.0 }
+
+        if (weightKg == null && waist == null && arm == null && chest == null && thigh == null && calf == null) {
+            return
+        }
+
+        viewModelScope.launch {
+            bodyMetricRepository.upsert(
+                BodyMetric(
+                    id = UUID.randomUUID().toString(),
+                    date = LocalDate.now(),
+                    weightKg = weightKg,
+                    waistCm = waist,
+                    armCm = arm,
+                    chestCm = chest,
+                    thighCm = thigh,
+                    calfCm = calf,
+                    updatedAt = Instant.now(),
+                ),
+            )
+        }
+    }
+
+    fun deleteBodyMetric(metricId: String) {
+        viewModelScope.launch {
+            bodyMetricRepository.deleteById(metricId)
+        }
+    }
+
+    private fun buildExerciseStats(
+        exercise: Exercise,
+        sessions: List<WorkoutSession>,
+        formula: OneRmFormula,
+    ): List<ExerciseSessionStats> = sessions
+        .sortedWith(compareBy({ it.date }, { it.startedAt }))
+        .mapNotNull { session ->
+            val log = session.exerciseLogs.firstOrNull {
+                it.exerciseId == exercise.id && !it.isSkipped
+            } ?: return@mapNotNull null
+
+            val completedSets = log.sets.filter { it.isCompleted && it.setType != SetType.WARMUP }
+            if (completedSets.isEmpty()) return@mapNotNull null
+
+            val bestWeight = completedSets.mapNotNull {
+                effectiveWeightCalculator.effectiveWeightKg(exercise, it)
+            }.maxOrNull()
+
+            val bestE1Rm = completedSets.mapNotNull {
+                oneRmCalculator.estimateSet1Rm(exercise, it, formula)
+            }.maxOrNull()
+
+            val totalTonnage = completedSets.sumOf {
+                effectiveWeightCalculator.setTonnageKg(exercise, it)
+            }
+
+            val maxReps = completedSets.mapNotNull { it.reps }.maxOrNull()
+            val totalDuration = completedSets.sumOf { it.durationSeconds ?: 0 }
+            val totalDistance = completedSets.sumOf { it.distanceMeters ?: 0.0 }
+
+            ExerciseSessionStats(
+                sessionId = session.id,
+                date = session.date,
+                bestWeightKg = bestWeight,
+                bestE1RmKg = bestE1Rm,
+                totalTonnageKg = totalTonnage,
+                maxReps = maxReps,
+                totalDurationSeconds = totalDuration,
+                totalDistanceMeters = totalDistance,
+            )
+        }
+}

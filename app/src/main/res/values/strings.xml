@@ -7,24 +7,188 @@
     <string name="nav_training">Entraînement</string>
     <string name="nav_progress">Progression</string>
     <string name="nav_settings">Paramètres</string>
+    <string name="nav_exercises">Bibliothèque d’exercices</string>
+    <string name="nav_equipment">Mon matériel</string>
+    <string name="nav_exercise_detail">Fiche exercice</string>
+    <string name="nav_exercise_create">Nouvel exercice</string>
+    <string name="nav_exercise_edit">Modifier l’exercice</string>
+    <string name="nav_active_workout">Séance en cours</string>
+    <string name="nav_history">Historique</string>
+    <string name="nav_history_detail">Détail de séance</string>
+    <string name="nav_routines">Mes routines</string>
+    <string name="nav_routine_detail">Détail de la routine</string>
+    <string name="nav_garmin">Garmin &amp; Capteurs</string>
     <string name="action_back">Retour</string>
 
     <!-- Home Shell -->
     <string name="home_headline">Vue du jour</string>
     <string name="home_subtitle">Votre tableau de bord multi-sport et de récupération apparaîtra ici.</string>
-    <string name="home_status_title">Base locale initialisée</string>
-    <string name="home_status_body">Stockage strictement hors ligne sans télémétrie ni sauvegarde cloud. Prochaine étape : bibliothèque d’exercices multi-sport et suivi de séance.</string>
+    <string name="home_status_title">Bibliothèque multi-sport prête</string>
+    <string name="home_status_body">Base locale initialisée avec ~60 exercices (musculation, course, natation, vélo, rameur). Prochaine étape : séance active et chronomètre.</string>
     <string name="home_active_unit_label">Unité active</string>
 
-    <!-- Training Shell -->
+    <!-- Training Hub -->
     <string name="training_headline">Entraînement</string>
     <string name="training_subtitle">Musculation, course à pied, natation, vélo et rameur.</string>
-    <string name="training_placeholder_body">La bibliothèque d’exercices, la saisie rapide de séance avec chronomètre en arrière-plan et les routines arriveront aux jalons suivants.</string>
+    <string name="training_start_free_workout">Démarrer une séance libre</string>
+    <string name="training_resume_workout">Reprendre : %1$s</string>
+    <string name="training_card_history_title">Historique des séances</string>
+    <string name="training_card_history_subtitle">%1$d séance(s) enregistrée(s)</string>
+    <string name="training_card_routines_title">Mes routines</string>
+    <string name="training_card_routines_subtitle_active">%1$s • %2$d programme(s)</string>
+    <string name="training_card_routines_subtitle_none">%1$d programme(s) • Aucun actif</string>
+    <string name="training_card_exercises_title">Bibliothèque d’exercices</string>
+    <string name="training_card_exercises_subtitle">%1$d exercices actifs • Recherche, filtres et fiches détaillées</string>
+    <string name="training_card_equipment_title">Mon matériel</string>
+    <string name="training_card_equipment_subtitle">%1$d/%2$d équipements disponibles</string>
+    <string name="training_card_garmin_title">Garmin &amp; Capteurs</string>
+    <string name="training_card_garmin_subtitle">Import .FIT / .GPX hors ligne &amp; Health Connect</string>
+    <string name="training_placeholder_body">Les routines hebdomadaires et le générateur de programme selon votre matériel arriveront aux jalons suivants.</string>
 
     <!-- Progress Shell -->
     <string name="progress_headline">Progression</string>
     <string name="progress_subtitle">Records personnels, volume, allures et suivi corporel.</string>
     <string name="progress_placeholder_body">Les courbes d’évolution (1RM estimé, tonnage, allures et poids lissé EWMA) seront disponibles après l’enregistrement des premières séances.</string>
+
+    <!-- Exercise Library -->
+    <string name="exercise_search_placeholder">Rechercher un exercice, un tag…</string>
+    <string name="exercise_filter_available_equipment">Matériel dispo</string>
+    <string name="exercise_filter_show_archived">Inclure archivés</string>
+    <string name="exercise_filter_all_muscles">Tous muscles</string>
+    <string name="exercise_filter_all_patterns">Tous mouvements</string>
+    <string name="exercise_filter_all_tracking">Tous suivis</string>
+    <string name="exercise_filter_all_difficulties">Tous niveaux</string>
+    <string name="exercise_filter_reset">Réinitialiser</string>
+    <string name="exercise_count_result">%1$d exercice(s)</string>
+    <string name="exercise_empty_title">Aucun exercice trouvé</string>
+    <string name="exercise_empty_subtitle">Modifiez vos filtres ou créez un exercice personnalisé.</string>
+    <string name="exercise_add">Ajouter un exercice</string>
+    <string name="exercise_import_json">Importer JSON</string>
+    <string name="exercise_export_json">Exporter JSON</string>
+    <string name="exercise_more_options">Plus d’options</string>
+    <string name="exercise_badge_archived">Archivé</string>
+    <string name="exercise_badge_custom">Perso</string>
+    <string name="exercise_import_success">%1$d exercice(s) importé(s)</string>
+    <string name="exercise_import_error">Échec de l’import JSON : %1$s</string>
+    <string name="exercise_export_success">Bibliothèque exportée</string>
+    <string name="exercise_export_error">Échec de l’export JSON</string>
+
+    <!-- Exercise Detail -->
+    <string name="exercise_detail_not_found">Exercice introuvable.</string>
+    <string name="exercise_detail_primary_muscle">Muscle principal</string>
+    <string name="exercise_detail_secondary_muscles">Muscles secondaires</string>
+    <string name="exercise_detail_movement">Mouvement</string>
+    <string name="exercise_detail_tracking">Suivi</string>
+    <string name="exercise_detail_weight_mode">Saisie charge</string>
+    <string name="exercise_detail_pace_unit">Allure</string>
+    <string name="exercise_detail_difficulty">Difficulté</string>
+    <string name="exercise_detail_equipment">Matériel requis / alternatif</string>
+    <string name="exercise_detail_no_equipment">Aucun matériel requis</string>
+    <string name="exercise_detail_equipment_alt_group">Option %1$d (au choix)</string>
+    <string name="exercise_detail_instructions">Exécution</string>
+    <string name="exercise_detail_mistakes">Erreurs courantes</string>
+    <string name="exercise_detail_variants">Variantes</string>
+    <string name="exercise_detail_progression">Progression</string>
+    <string name="exercise_detail_media_license">Licence média : %1$s</string>
+    <string name="exercise_action_edit">Modifier</string>
+    <string name="exercise_action_archive">Archiver</string>
+    <string name="exercise_action_unarchive">Restaurer</string>
+
+    <!-- Exercise Edit -->
+    <string name="exercise_edit_name_label">Nom de l’exercice *</string>
+    <string name="exercise_edit_alt_names_label">Noms alternatifs (séparés par des virgules)</string>
+    <string name="exercise_edit_tags_label">Tags (séparés par des virgules)</string>
+    <string name="exercise_edit_instructions_label">Instructions d’exécution</string>
+    <string name="exercise_edit_mistakes_label">Erreurs courantes</string>
+    <string name="exercise_edit_variants_label">Variantes</string>
+    <string name="exercise_edit_progression_label">Pistes de progression</string>
+    <string name="exercise_edit_media_section">Média local (image, GIF ou vidéo)</string>
+    <string name="exercise_edit_pick_media">Choisir un fichier local</string>
+    <string name="exercise_edit_clear_media">Retirer le média</string>
+    <string name="exercise_edit_media_license_label">Licence / source du média</string>
+    <string name="exercise_edit_save">Enregistrer</string>
+    <string name="exercise_edit_name_error">Le nom de l’exercice est obligatoire.</string>
+    <string name="exercise_edit_media_error">Impossible d’importer ce fichier média.</string>
+
+    <!-- Equipment Screen -->
+    <string name="equipment_add">Ajouter un équipement</string>
+    <string name="equipment_name_label">Nom de l’équipement *</string>
+    <string name="equipment_category_label">Catégorie</string>
+    <string name="equipment_available">Disponible</string>
+    <string name="equipment_unavailable">Indisponible</string>
+    <string name="equipment_delete">Supprimer</string>
+    <string name="action_cancel">Annuler</string>
+    <string name="action_add">Ajouter</string>
+
+    <!-- Enums: MuscleGroup -->
+    <string name="muscle_chest">Pectoraux</string>
+    <string name="muscle_upper_back">Haut du dos</string>
+    <string name="muscle_lats">Dorsaux</string>
+    <string name="muscle_lower_back">Lombaires</string>
+    <string name="muscle_front_delts">Deltoïdes antérieurs</string>
+    <string name="muscle_side_delts">Deltoïdes latéraux</string>
+    <string name="muscle_rear_delts">Deltoïdes postérieurs</string>
+    <string name="muscle_biceps">Biceps</string>
+    <string name="muscle_triceps">Triceps</string>
+    <string name="muscle_forearms">Avant-bras</string>
+    <string name="muscle_abs">Abdominaux</string>
+    <string name="muscle_obliques">Obliques</string>
+    <string name="muscle_quads">Quadriceps</string>
+    <string name="muscle_hamstrings">Ischio-jambiers</string>
+    <string name="muscle_glutes">Fessiers</string>
+    <string name="muscle_calves">Mollets</string>
+    <string name="muscle_adductors">Adducteurs</string>
+    <string name="muscle_full_body">Corps entier</string>
+    <string name="muscle_cardio">Cardio / Endurance</string>
+
+    <!-- Enums: MovementPattern -->
+    <string name="pattern_horizontal_push">Poussée horizontale</string>
+    <string name="pattern_vertical_push">Poussée verticale</string>
+    <string name="pattern_horizontal_pull">Tirage horizontal</string>
+    <string name="pattern_vertical_pull">Tirage vertical</string>
+    <string name="pattern_squat">Squat</string>
+    <string name="pattern_hinge">Charnière (Hinge)</string>
+    <string name="pattern_carry">Porté</string>
+    <string name="pattern_core">Gainage / Core</string>
+    <string name="pattern_isolation">Isolation</string>
+    <string name="pattern_conditioning">Conditionnement / Cardio</string>
+
+    <!-- Enums: ExerciseTrackingType -->
+    <string name="tracking_weight_reps">Charge × Reps</string>
+    <string name="tracking_bodyweight_reps">Poids du corps × Reps</string>
+    <string name="tracking_weighted_bodyweight">Poids du corps lesté</string>
+    <string name="tracking_assisted_bodyweight">Poids du corps assisté</string>
+    <string name="tracking_time">Durée</string>
+    <string name="tracking_distance_time">Distance &amp; Durée</string>
+    <string name="tracking_weight_distance">Charge &amp; Distance</string>
+
+    <!-- Enums: WeightEntryMode -->
+    <string name="weight_mode_total">Charge totale</string>
+    <string name="weight_mode_per_dumbbell">Par haltère (×2)</string>
+    <string name="weight_mode_unilateral">Unilatéral (par côté)</string>
+
+    <!-- Enums: PaceUnit -->
+    <string name="pace_min_per_km">min/km</string>
+    <string name="pace_min_per_100m">min/100m</string>
+    <string name="pace_min_per_500m">min/500m</string>
+    <string name="pace_km_per_h">km/h</string>
+
+    <!-- Enums: DifficultyLevel -->
+    <string name="difficulty_beginner">Débutant</string>
+    <string name="difficulty_intermediate">Intermédiaire</string>
+    <string name="difficulty_advanced">Avancé</string>
+
+    <!-- Enums: EquipmentCategory -->
+    <string name="equip_cat_barbell">Barre</string>
+    <string name="equip_cat_dumbbell">Haltères</string>
+    <string name="equip_cat_machine">Machine</string>
+    <string name="equip_cat_bodyweight">Poids du corps</string>
+    <string name="equip_cat_kettlebell">Kettlebell</string>
+    <string name="equip_cat_cable">Poulie</string>
+    <string name="equip_cat_band">Élastique</string>
+    <string name="equip_cat_cardio">Cardio</string>
+    <string name="equip_cat_swim">Natation</string>
+    <string name="equip_cat_other">Autre</string>
 
     <!-- Settings Screen -->
     <string name="settings_section_appearance">Apparence</string>
@@ -42,8 +206,354 @@
     <string name="settings_weight_step_value_lbs">%1$s lbs</string>
     <string name="settings_keep_screen_on_title">Maintenir l’écran allumé</string>
     <string name="settings_keep_screen_on_subtitle">Empêche la mise en veille pendant une séance active</string>
+    <string name="settings_rest_default_label">Repos par défaut</string>
+    <string name="settings_barbell_weight_label">Barre standard</string>
+    <string name="settings_timer_sound_title">Signal sonore fin de repos</string>
+    <string name="settings_timer_vibration_title">Vibration fin de repos</string>
+
+    <!-- Rest Timer & Active Workout -->
+    <string name="timer_channel_name">Chronomètre de repos</string>
+    <string name="timer_channel_description">Compte à rebours de récupération pendant les séances</string>
+    <string name="timer_notification_title">Repos en cours</string>
+    <string name="timer_notification_body">Temps restant : %1$s</string>
+    <string name="timer_notification_body_with_exercise">%1$s • %2$s</string>
+    <string name="timer_action_add_30s">+30s</string>
+    <string name="timer_action_skip">Passer</string>
+    <string name="timer_action_start">Chrono</string>
+    <string name="timer_idle_label">Repos prêt (%1$s)</string>
+
+    <string name="workout_banner_resume">Séance en cours : %1$s • Reprendre</string>
+    <string name="workout_default_name">Séance libre</string>
+    <string name="workout_empty_title">Aucun exercice dans la séance</string>
+    <string name="workout_empty_subtitle">Ajoutez un exercice ci-dessous pour commencer à enregistrer vos séries.</string>
+    <string name="workout_add_exercise">Ajouter un exercice</string>
+    <string name="workout_finish">Terminer</string>
+    <string name="workout_prev_perf">Préc. (%1$s) : %2$s</string>
+    <string name="workout_set_header_num">#</string>
+    <string name="workout_set_header_weight">Charge</string>
+    <string name="workout_set_header_reps">Reps</string>
+    <string name="workout_set_header_time">Durée</string>
+    <string name="workout_set_header_distance">Dist. (m)</string>
+    <string name="workout_set_header_rir">RIR</string>
+    <string name="workout_add_copy_set">+ Copier dernière série</string>
+    <string name="workout_add_empty_set">+ Ajouter une série</string>
+    <string name="workout_dumbbell_each">×2 haltères</string>
+    <string name="workout_unilateral_side">par côté</string>
+    <string name="workout_action_skip_exercise">Passer (skip)</string>
+    <string name="workout_action_unskip_exercise">Réactiver</string>
+    <string name="workout_action_swap_similar">Remplacer par similaire</string>
+    <string name="workout_action_toggle_superset">Lier / délier superset</string>
+    <string name="workout_action_remove_exercise">Retirer de la séance</string>
+    <string name="workout_badge_skipped">Passé</string>
+    <string name="workout_badge_superset">Superset %1$s</string>
+    <string name="workout_swap_sheet_title">Remplacer par un exercice similaire</string>
+    <string name="workout_swap_sheet_empty">Aucun autre exercice compatible trouvé.</string>
+    <string name="workout_picker_title">Ajouter un exercice</string>
+    <string name="workout_plate_calc_title">Calculateur de disques</string>
+    <string name="workout_plate_calc_bar">Barre : %1$s</string>
+    <string name="workout_plate_calc_per_side">Par côté :</string>
+    <string name="workout_plate_calc_bar_only">Barre à vide (aucun disque).</string>
+    <string name="workout_plate_calc_remainder">Écart restant : %1$s</string>
+    <string name="workout_finish_title">Terminer la séance</string>
+    <string name="workout_finish_rpe_label">Effort global (RPE 1–10)</string>
+    <string name="workout_finish_fatigue_label">Fatigue ressentie (1–5)</string>
+    <string name="workout_finish_notes_label">Notes de séance</string>
+    <string name="workout_finish_confirm">Valider et enregistrer</string>
+    <string name="workout_cancel_session">Abandonner la séance</string>
+    <string name="workout_set_type_title">Type de série</string>
+    <string name="set_type_normal">Normale</string>
+    <string name="set_type_warmup">Échauffement</string>
+    <string name="set_type_failure">Échec</string>
+    <string name="set_type_drop_set">Drop set</string>
+    <string name="set_type_amrap">AMRAP</string>
+    <string name="keypad_done">OK</string>
+
+    <!-- Daily Check-in (Home) -->
+    <string name="checkin_title">Check-in du jour</string>
+    <string name="checkin_sleep_hours">Sommeil (h)</string>
+    <string name="checkin_energy">Énergie</string>
+    <string name="checkin_stress">Stress</string>
+    <string name="checkin_soreness">Courbatures</string>
+    <string name="checkin_water">Eau : %1$d ml</string>
+    <string name="checkin_water_add">+250 ml</string>
+
+    <!-- History -->
+    <string name="history_empty_title">Aucune séance terminée</string>
+    <string name="history_empty_subtitle">Vos séances enregistrées apparaîtront ici.</string>
+    <string name="history_summary_line">%1$s • %2$d exercice(s) • %3$d série(s)</string>
+    <string name="history_rpe_badge">RPE %1$s</string>
+    <string name="history_delete_confirm_title">Supprimer la séance ?</string>
+    <string name="history_delete_confirm_body">Cette action supprimera définitivement la séance et ses séries.</string>
+    <string name="action_delete">Supprimer</string>
+    <string name="action_close">Fermer</string>
 
     <string name="settings_section_about">Application &amp; confidentialité</string>
     <string name="settings_privacy_summary">Données stockées uniquement sur cet appareil. Aucune permission réseau active dans cette version.</string>
     <string name="settings_version_label">Version</string>
+
+    <!-- Routines & Home Program -->
+    <string name="routine_goal_strength">Force</string>
+    <string name="routine_goal_hypertrophy">Hypertrophie</string>
+    <string name="routine_goal_endurance">Endurance</string>
+    <string name="routine_goal_maintenance">Maintien</string>
+    <string name="routine_goal_light_rehab">Réathlétisation</string>
+
+    <string name="routine_create">Créer une routine</string>
+    <string name="routine_default_new_name">Nouveau programme</string>
+    <string name="routine_default_day_name">Séance %1$d</string>
+    <string name="routine_empty_title">Aucune routine</string>
+    <string name="routine_empty_subtitle">Créez un programme hebdomadaire pour lancer vos séances en un tap.</string>
+    <string name="routine_badge_active">Active</string>
+    <string name="routine_action_set_active">Définir comme active</string>
+    <string name="routine_action_duplicate">Dupliquer</string>
+    <string name="routine_name_label">Nom de la routine *</string>
+    <string name="routine_goal_label">Objectif</string>
+    <string name="routine_frequency_label">Séances / semaine : %1$d</string>
+    <string name="routine_duration_label">Durée cible : %1$d min</string>
+    <string name="routine_add_day">+ Ajouter un jour</string>
+    <string name="routine_day_name_label">Nom du jour</string>
+    <string name="routine_day_start">Lancer</string>
+    <string name="routine_day_add_exercise">+ Exercice</string>
+    <string name="routine_exercise_sets_label">Séries : %1$d</string>
+    <string name="routine_exercise_reps_label">Reps : %1$d–%2$d</string>
+    <string name="routine_exercise_rest_label">Repos : %1$s</string>
+    <string name="routine_update_prompt_title">Mettre à jour la routine ?</string>
+    <string name="routine_update_prompt_body">Vous avez modifié ou remplacé des exercices pendant cette séance. Voulez-vous enregistrer ces changements dans la routine d’origine ?</string>
+    <string name="routine_update_prompt_yes">Mettre à jour</string>
+    <string name="routine_update_prompt_no">Laisser intacte</string>
+
+    <string name="home_suggested_title">Séance du jour</string>
+    <string name="home_suggested_launch">Lancer : %1$s</string>
+    <string name="home_weekly_progress_title">Progression hebdomadaire</string>
+    <string name="home_weekly_progress_value">%1$d / %2$d séances cette semaine</string>
+    <string name="home_weekly_progress_no_target">%1$d séance(s) cette semaine</string>
+
+    <!-- Progress & Body Metrics -->
+    <string name="progress_tab_exercises">Exercices &amp; PRs</string>
+    <string name="progress_tab_volume">Volume</string>
+    <string name="progress_tab_body">Corps &amp; Poids</string>
+    <string name="progress_select_exercise">Exercice analysé</string>
+    <string name="progress_formula_epley">Epley</string>
+    <string name="progress_formula_brzycki">Brzycki</string>
+    <string name="progress_stagnation_title">Stagnation détectée</string>
+    <string name="progress_stagnation_item">%1$s — %2$d séances sans progrès (e1RM &amp; volume)</string>
+    <string name="progress_prs_title">Records personnels</string>
+    <string name="progress_no_prs">Aucun record enregistré pour cet exercice.</string>
+    <string name="progress_chart_e1rm">Évolution 1RM estimé</string>
+    <string name="progress_chart_tonnage">Tonnage par séance</string>
+    <string name="progress_no_chart_data">Enregistrez au moins 2 séances pour afficher la courbe.</string>
+    <string name="progress_weekly_volume_title">Volume hebdomadaire par muscle</string>
+    <string name="progress_weekly_volume_subtitle">Séries effectives (principal +1,0 • secondaire +0,5)</string>
+    <string name="progress_weekly_volume_empty">Aucune série complétée cette semaine.</string>
+    <string name="progress_body_add">+ Pesée / Mesures</string>
+    <string name="progress_body_latest_weight">Dernier poids</string>
+    <string name="progress_body_ewma">Tendance EWMA</string>
+    <string name="progress_body_avg7">Moy. 7 j</string>
+    <string name="progress_body_avg14">Moy. 14 j</string>
+    <string name="progress_body_chart_title">Poids brut vs Tendance EWMA</string>
+    <string name="progress_body_empty">Aucune mesure corporelle enregistrée.</string>
+    <string name="progress_body_weight_label">Poids (%1$s)</string>
+    <string name="progress_body_waist_label">Tour de taille (cm)</string>
+    <string name="progress_body_arm_label">Tour de bras (cm)</string>
+    <string name="progress_body_chest_label">Tour de poitrine (cm)</string>
+    <string name="progress_body_thigh_label">Tour de cuisse (cm)</string>
+    <string name="progress_body_calf_label">Tour de mollet (cm)</string>
+
+    <string name="record_e1rm">1RM estimé</string>
+    <string name="record_best_weight">Meilleure charge</string>
+    <string name="record_best_volume">Meilleur volume série</string>
+    <string name="record_max_reps">Max répétitions</string>
+    <string name="record_best_time">Meilleur temps</string>
+    <string name="record_best_distance">Meilleure distance</string>
+    <string name="record_best_pace">Meilleure allure</string>
+
+    <!-- Garmin & Health Connect -->
+    <string name="garmin_file_section_title">Import fichier .FIT / .GPX (100 % hors ligne)</string>
+    <string name="garmin_file_section_body">Importez une activité exportée depuis Garmin Connect ou copiée par USB depuis votre montre.</string>
+    <string name="garmin_file_pick_button">Importer un fichier .FIT ou .GPX</string>
+    <string name="garmin_hc_section_title">Health Connect (Android 14+)</string>
+    <string name="garmin_hc_section_body">Synchronise en lecture locale les séances, le sommeil, la FC au repos et le poids poussés par Garmin Connect.</string>
+    <string name="garmin_hc_status_available">Health Connect disponible</string>
+    <string name="garmin_hc_status_granted">Permissions accordées</string>
+    <string name="garmin_hc_status_missing_perm">Permissions requises</string>
+    <string name="garmin_hc_status_not_installed">Health Connect non installé / mise à jour requise</string>
+    <string name="garmin_hc_status_unsupported">Health Connect non pris en charge sur cet appareil</string>
+    <string name="garmin_hc_grant_button">Autoriser la lecture</string>
+    <string name="garmin_hc_sync_button">Synchroniser les 14 derniers jours</string>
+    <string name="garmin_import_duplicate">Activité déjà importée (doublon ignoré).</string>
+    <string name="garmin_import_success">Activité importée : %1$s</string>
+    <string name="garmin_import_error">Échec de l’import : %1$s</string>
+    <string name="garmin_sync_summary">%1$d séance(s) importée(s), %2$d doublon(s), %3$d check-in(s) sommeil/FC, %4$d pesée(s).</string>
+    <string name="garmin_match_title">Lier à la séance du jour ?</string>
+    <string name="garmin_match_body">Une séance « %1$s » est déjà prévue ou en cours le %2$s. Voulez-vous y attacher l’activité Garmin « %3$s » ?</string>
+    <string name="garmin_match_attach">Lier à cette séance</string>
+    <string name="garmin_match_create_new">Créer une nouvelle séance</string>
+
+    <!-- Sauvegarde, Export & Paramètres étendus -->
+    <string name="nav_backup">Sauvegarde &amp; Export</string>
+    <string name="settings_plates_label">Jeu de disques disponibles</string>
+    <string name="settings_section_reminders">Rappels d’entraînement</string>
+    <string name="settings_reminder_enable_title">Rappel quotidien</string>
+    <string name="settings_reminder_enable_subtitle">Notification locale hors ligne via WorkManager</string>
+    <string name="settings_reminder_time_label">Heure du rappel</string>
+    <string name="settings_section_backup">Données &amp; Sauvegarde</string>
+    <string name="settings_backup_subtitle">Export JSON complet, restauration, sauvegarde auto SAF et exports CSV</string>
+    <string name="settings_backup_open_button">Ouvrir Sauvegarde &amp; Export</string>
+    <string name="settings_backup_last_date">Dernière sauvegarde : %1$s</string>
+    <string name="settings_backup_never">Aucune sauvegarde enregistrée</string>
+
+    <string name="reminder_channel_name">Rappels d’entraînement</string>
+    <string name="reminder_channel_description">Notifications locales programmées pour vos séances</string>
+    <string name="reminder_notification_title">Séance du jour</string>
+    <string name="reminder_notification_body">Prêt pour votre entraînement ? Ouvrez Cadence pour démarrer.</string>
+
+    <string name="backup_summary_title">État de la base locale</string>
+    <string name="backup_summary_counts">%1$d séances · %2$d routines · %3$d exercices · %4$d mesures</string>
+    <string name="backup_json_title">Sauvegarde JSON complète</string>
+    <string name="backup_json_body">Exporte toutes vos données (exercices, matériel, routines, séances, séries, records, check-ins et mensurations) dans un fichier portable.</string>
+    <string name="backup_export_json_button">Exporter JSON (SAF)</string>
+    <string name="backup_import_json_button">Importer JSON (SAF)</string>
+    <string name="backup_saf_folder_title">Dossier de sauvegarde automatique</string>
+    <string name="backup_saf_folder_none">Aucun dossier sélectionné</string>
+    <string name="backup_saf_folder_configured">Dossier SAF configuré</string>
+    <string name="backup_saf_pick_folder_button">Choisir un dossier SAF</string>
+    <string name="backup_quick_save_button">Sauvegarde rapide dans le dossier</string>
+    <string name="backup_auto_after_workout_title">Sauvegarde auto après séance</string>
+    <string name="backup_auto_after_workout_subtitle">Écrit un snapshot JSON dans le dossier SAF après chaque séance terminée</string>
+    <string name="backup_csv_title">Exports CSV pour analyse</string>
+    <string name="backup_csv_body">Génère des fichiers CSV propres compatibles LibreOffice, Excel ou Python/Pandas.</string>
+    <string name="backup_csv_sets_button">Exporter workout_sets.csv</string>
+    <string name="backup_csv_metrics_button">Exporter body_metrics.csv</string>
+
+    <string name="backup_preview_title">Prévisualisation de l’import</string>
+    <string name="backup_preview_meta">Schéma v%1$d · Exporté le %2$s (app %3$s)</string>
+    <string name="backup_preview_counts">%1$d séances (%2$d séries), %3$d routines, %4$d exercices, %5$d équipements, %6$d mesures, %7$d records</string>
+    <string name="backup_preview_warning_replace">« Tout remplacer » crée d’abord une sauvegarde JSON de sécurité interne avant d’écraser la base.</string>
+    <string name="backup_import_merge_button">Fusionner (UUID)</string>
+    <string name="backup_import_replace_button">Tout remplacer</string>
+    <string name="backup_status_export_ok">Export réussi : %1$s</string>
+    <string name="backup_status_import_ok">Import réussi (%1$s) : %2$d séances, %3$d routines, %4$d exercices.</string>
+    <string name="backup_status_error">Erreur : %1$s</string>
+
+    <!-- Générateur déterministe -->
+    <string name="nav_workout_generator">Générateur de séance</string>
+    <string name="training_card_generator_title">Générateur déterministe</string>
+    <string name="training_card_generator_subtitle">Créer une séance ou un programme selon matériel, fatigue et temps dispo</string>
+    <string name="generator_mode_single">Séance unique</string>
+    <string name="generator_mode_weekly">Programme hebdo</string>
+    <string name="generator_goal_label">Objectif</string>
+    <string name="generator_duration_label">Durée disponible</string>
+    <string name="generator_frequency_label">Séances / semaine</string>
+    <string name="generator_fatigue_label">Niveau de fatigue (1 = frais, 5 = épuisé)</string>
+    <string name="generator_muscles_label">Groupes ciblés (optionnel, vide = complet)</string>
+    <string name="generator_muscle_upper">Haut du corps</string>
+    <string name="generator_muscle_lower">Bas du corps</string>
+    <string name="generator_muscle_chest">Pectoraux</string>
+    <string name="generator_muscle_back">Dos</string>
+    <string name="generator_muscle_shoulders">Épaules</string>
+    <string name="generator_muscle_arms">Bras</string>
+    <string name="generator_muscle_core">Gainage</string>
+    <string name="generator_generate_button">Générer le plan</string>
+    <string name="generator_decisions_title">Justifications du moteur</string>
+    <string name="generator_start_workout_button">Démarrer cette séance</string>
+    <string name="generator_save_routine_button">Enregistrer en routine</string>
+    <string name="generator_empty_result">Aucun exercice compatible trouvé avec ces critères. Vérifiez votre matériel disponible.</string>
+    <string name="generator_estimated_duration">Durée estimée : ~%1$d min</string>
+
+    <!-- Nutrition MVP -->
+    <string name="nav_nutrition">Nutrition</string>
+    <string name="nav_food_library">Base alimentaire</string>
+    <string name="nav_nutrition_goals">Objectifs nutrition</string>
+    <string name="nav_meal_templates">Repas types</string>
+    <string name="nutrition_estimation_notice">Les valeurs nutritionnelles affichées sont des estimations locales modifiables à tout moment.</string>
+    <string name="nutrition_summary_title">Bilan du jour</string>
+    <string name="nutrition_kcal_value">%1$d kcal</string>
+    <string name="nutrition_kcal_target">%1$d / %2$d kcal</string>
+    <string name="nutrition_protein_label">Protéines</string>
+    <string name="nutrition_carbs_label">Glucides</string>
+    <string name="nutrition_fat_label">Lipides</string>
+    <string name="nutrition_fiber_label">Fibres</string>
+    <string name="nutrition_water_label">Hydratation</string>
+    <string name="nutrition_add_water_250">+250 ml</string>
+    <string name="nutrition_add_water_500">+500 ml</string>
+    <string name="nutrition_action_foods">Aliments</string>
+    <string name="nutrition_action_templates">Repas types</string>
+    <string name="nutrition_action_goals">Objectifs</string>
+    <string name="nutrition_add_food_button">Ajouter un aliment</string>
+    <string name="nutrition_duplicate_prev_button">Dupliquer un repas récent</string>
+    <string name="nutrition_apply_template_button">Appliquer un repas type</string>
+    <string name="nutrition_save_as_template_button">Enregistrer en repas type</string>
+    <string name="nutrition_meal_breakfast">Petit-déjeuner</string>
+    <string name="nutrition_meal_lunch">Déjeuner</string>
+    <string name="nutrition_meal_dinner">Dîner</string>
+    <string name="nutrition_meal_snack">Collation</string>
+    <string name="nutrition_meal_pre">Pré-entraînement</string>
+    <string name="nutrition_meal_post">Post-entraînement</string>
+    <string name="nutrition_empty_meal">Aucun aliment enregistré pour ce repas.</string>
+    <string name="nutrition_pick_food_title">Ajouter à : %1$s</string>
+    <string name="nutrition_quantity_label">Quantité</string>
+    <string name="nutrition_unit_label">Unité</string>
+    <string name="nutrition_search_food_hint">Rechercher un aliment…</string>
+    <string name="nutrition_favorites_only">Favoris uniquement</string>
+    <string name="nutrition_new_food_button">Nouvel aliment</string>
+    <string name="nutrition_food_name_label">Nom de l’aliment</string>
+    <string name="nutrition_food_brand_label">Marque (optionnel)</string>
+    <string name="nutrition_food_kcal_label">Calories / 100</string>
+    <string name="nutrition_food_protein_label">Protéines / 100</string>
+    <string name="nutrition_food_carbs_label">Glucides / 100</string>
+    <string name="nutrition_food_fat_label">Lipides / 100</string>
+    <string name="nutrition_food_fiber_label">Fibres / 100</string>
+    <string name="nutrition_food_verified_label">Vérifié par l’utilisateur</string>
+    <string name="nutrition_goal_type_label">Stratégie</string>
+    <string name="nutrition_goal_bulk">Prise de masse</string>
+    <string name="nutrition_goal_maintenance">Maintien</string>
+    <string name="nutrition_goal_cut">Sèche / Perte de gras</string>
+    <string name="nutrition_goal_performance">Performance</string>
+    <string name="nutrition_goal_recomp">Recomposition</string>
+    <string name="nutrition_goal_save_button">Enregistrer l’objectif</string>
+    <string name="nutrition_template_name_hint">Nom du repas type</string>
+    <string name="nutrition_templates_empty">Aucun repas type enregistré. Créez-en un depuis un repas du jour.</string>
+    <string name="home_nutrition_title">Nutrition du jour</string>
+    <string name="home_nutrition_remaining">%1$d kcal restantes · %2$d g protéines restantes</string>
+    <string name="home_nutrition_consumed">%1$d kcal consommées · %2$d g protéines</string>
+    <string name="home_nutrition_open">Ouvrir le journal</string>
+    <string name="action_save">Enregistrer</string>
+
+    <!-- Jalon 8 : Recettes, Scanner, Open Food Facts & Analyse Nutrition-Entraînement -->
+    <string name="backup_csv_foods_button">Exporter foods.csv</string>
+    <string name="backup_csv_nutrition_daily_button">Exporter nutrition_daily.csv</string>
+    <string name="nav_recipes">Recettes</string>
+    <string name="nav_barcode_scanner">Scanner code-barres</string>
+    <string name="nav_nutrition_insights">Analyse &amp; TDEE</string>
+    <string name="nutrition_action_recipes">Recettes</string>
+    <string name="nutrition_action_scanner">Scanner</string>
+    <string name="nutrition_action_insights">Analyse</string>
+    <string name="recipe_new_button">Nouvelle recette</string>
+    <string name="recipe_name_label">Nom de la recette</string>
+    <string name="recipe_servings_label">Nombre de portions</string>
+    <string name="recipe_add_ingredient_button">Ajouter un ingrédient</string>
+    <string name="recipe_add_to_today_button">Ajouter 1 portion aujourd’hui</string>
+    <string name="recipe_empty">Aucune recette enregistrée.</string>
+    <string name="scanner_manual_hint">Code-barres (EAN-13 / EAN-8)</string>
+    <string name="scanner_lookup_local_button">Rechercher / Open Food Facts</string>
+    <string name="scanner_found_local">Trouvé dans votre base locale : %1$s</string>
+    <string name="scanner_found_off">Importé depuis Open Food Facts : %1$s</string>
+    <string name="scanner_camera_permission_hint">Autorisez la caméra pour scanner, ou saisissez le code-barres ci-dessous.</string>
+    <string name="insights_tdee_title">TDEE empirique adaptatif (21 j)</string>
+    <string name="insights_tdee_value">%1$d kcal / jour</string>
+    <string name="insights_trends_title">Tendances nutrition &amp; entraînement</string>
+    <string name="insights_alerts_title">Alertes composites</string>
+    <string name="insights_alerts_none">Aucune alerte détectée (ou couverture &lt; 70 % sur 14 j).</string>
+
+    <!-- Jalon 9 : Couche IA optionnelle -->
+    <string name="settings_section_ai">Assistance IA optionnelle</string>
+    <string name="settings_ai_subtitle">Désactivée par défaut. Lecture seule, aucune modification automatique de vos données.</string>
+    <string name="settings_ai_disabled">Désactivée</string>
+    <string name="settings_ai_cloud">API Cloud</string>
+    <string name="settings_ai_local">Serveur local</string>
+    <string name="settings_ai_cloud_key_label">Clé API Gemini (stockée localement)</string>
+    <string name="settings_ai_model_label">Modèle</string>
+    <string name="settings_ai_local_url_label">URL serveur Ollama / llama.cpp</string>
+    <string name="settings_ai_save_button">Enregistrer la config IA</string>
+    <string name="settings_ai_test_button">Tester un résumé hebdo IA</string>
 </resources>

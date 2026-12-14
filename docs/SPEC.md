@@ -150,7 +150,7 @@ Chaque exercice déclare explicitement ses attributs structurels (`trackingType`
 10. **`ExerciseLogEntity`** (`exercise_logs`)
     - `id` (PK), `workoutSessionId` (FK `workout_sessions` `CASCADE`), `exerciseId` (FK `exercises` `RESTRICT`), `orderIndex: Int`, `supersetGroupId: String?`, `notes`.
 11. **`SetLogEntity`** (`set_logs`)
-    - `id` (PK), `exerciseLogId` (FK `exercise_logs` `CASCADE`), `setNumber: Int`, `setType: SetType`, `reps: Int?`, `weightKg: Double?`, `bodyWeightSnapshotKg: Double?`, `durationSeconds: Int?`, `distanceMeters: Double?`, `rpe: Double?`, `restSeconds: Int?`, `isCompleted: Boolean`, `isFailed: Boolean`, `notes`, `completedAt: Instant?`.
+    - `id` (PK), `exerciseLogId` (FK `exercise_logs` `CASCADE`), `setNumber: Int`, `setType: SetType` *(par défaut `NORMAL`)*, `reps: Int?`, `weightKg: Double?`, `bodyWeightSnapshotKg: Double?`, `durationSeconds: Int?`, `distanceMeters: Double?`, `rir: Int?` *(0–4 reps en réserve ; `rpe = 10 - rir` dérivé si besoin)*, `restSeconds: Int?`, `isCompleted: Boolean`, `isFailed: Boolean`, `notes`, `completedAt: Instant?`.
 12. **`PersonalRecordEntity`** (`personal_records`)
     - `id` (PK), `exerciseId` (FK `exercises` `CASCADE`), `recordType: RecordType`, `value: Double`, `date: LocalDate`, `setLogId: String?` (FK `SET_NULL`), `workoutSessionId: String?` (FK `SET_NULL`).
 13. **`BodyMetricEntity`** (`body_metrics`)
@@ -216,6 +216,9 @@ Toute la logique ci-dessous réside dans `domain` et est couverte par des **test
   - Stagnation signalée si sur les `>= 3` dernières séances complétées (dans une fenêtre de 6 semaines), **ni le meilleur e1RM ni le volume effectif de l’exercice n’ont progressé** à RPE moyen comparable (`|ΔRPE| <= 1.0`) — en excluant les faux positifs où la charge/reps restent identiques mais le RPE baisse nettement.
 
 ### 5.2 Moteur de programmation déterministe (`WorkoutGeneratorEngine`)
+- **Deux modes complémentaires** :
+  1. **Générateur de programme hebdomadaire** (`N` séances/semaine selon objectif et matériel disponible, enregistrable directement en `Routine`).
+  2. **Générateur de séance unique** (séance ponctuelle adaptée au temps dispo, au matériel et à la fatigue).
 - **Contrat d’entrée (`WorkoutGenerationRequest`)** :
   - `goal: RoutineGoal`, `availableSessionsPerWeek: Int`, `availableMinutes: Int`, `availableEquipmentIds: Set<String>`, `targetMuscleGroups: Set<MuscleGroup>`, `fatigueLevel: Int` (1–5), `recentHistoryWindowDays: Int`, `excludedExerciseIds / painConstraints`.
 - **Contrat de sortie (`GeneratedWorkout`)** :
@@ -248,12 +251,14 @@ Toute la logique ci-dessous réside dans `domain` et est couverte par des **test
 ## 6. Ergonomie Salle de Sport, Timer & Écrans
 
 ### 6.1 Saisie rapide pendant l’entraînement (`< 3` interactions)
+- **Disposition terrain** : une vue scrollable unique regroupant tous les exercices de la séance sous forme de sections repliables, avec une barre de contrôle du chronomètre ancrée dans le tiers inférieur (usage à une main).
 - **Pré-remplissage intelligent** : chaque série d’un exercice est pré-remplie avec les valeurs de la dernière séance correspondante, et affiche un rappel discret en ligne (*« Préc. : 80 kg × 8 @8 »*).
-- **Validation en 1 tap** : un tap sur la case de validation enregistre la série si les valeurs pré-remplies conviennent.
+- **Validation en 1 tap & Timer auto** : un tap sur la case de validation enregistre la série (type `NORMAL` par défaut ; pas d’encombrement échauffement) et **démarre automatiquement le chronomètre de repos** (durée par défaut configurable, boutons `+30s` / `Passer` directement accessibles). Le **RIR (0–4 reps en réserve)** est accessible en 1 tap sur la ligne de série.
+- **Souplesse en séance & Routine** : possibilité à tout moment de **passer (skip)** un exercice prévu, de le **remplacer en un geste par un exercice similaire** (même groupe musculaire principal / matériel disponible), ou d’**ajouter** un exercice imprévu. Si la séance provient d’une routine et a été modifiée, Cadence laisse la routine d’origine intacte par défaut et **propose en fin de séance de la mettre à jour**.
 - **Ajustements sans clavier système** : steppers rapides `-2.5 / +2.5 kg` (pas configurable dans DataStore), `-1 / +1 rep`, et un pavé numérique compact intégré à l’écran évitant au clavier Android de masquer la liste des séries.
 - **Duplication & Supersets** : bouton « + Copier dernière série » en 1 tap ; regroupement visuel clair par `supersetGroupId` (alternance fluide entre les exercices liés).
-- **Ergonomie à une main** : actions principales et barre de contrôle du timer ancrées dans le **tiers inférieur** de l’écran ; zones tactiles `>= 48 dp` ; option `Keep Screen On` (`FLAG_KEEP_SCREEN_ON`) activable pendant la séance.
-- **Calculateur de disques (Plate Calculator)** : accessible en 1 tap sur la charge (barre olympique 20 kg / configurable + jeu de disques disponibles → décomposition visuelle par côté).
+- **Ergonomie à une main** : actions principales ancrées en bas d’écran ; zones tactiles `>= 48 dp` ; option `Keep Screen On` (`FLAG_KEEP_SCREEN_ON`) activable pendant la séance.
+- **Calculateur de disques (Plate Calculator)** : accessible en 1 tap sur la charge (barre 20 kg par défaut + disques standard `1,25 / 2,5 / 5 / 10 / 15 / 20 kg`, configurables dans Paramètres → décomposition visuelle par côté).
 - **Survie au *process death*** : chaque série créée, modifiée ou cochée est persistée immédiatement dans Room (`WorkoutSession.status = IN_PROGRESS`). Au redémarrage de l’app, un bandeau permanent permet de reprendre la séance exactement où elle s’est arrêtée.
 
 ### 6.2 Timer de repos fiable
@@ -284,14 +289,16 @@ Navigation principale sobre à 4 onglets (l’onglet **Nutrition** est activé a
 - **Import JSON via SAF** avec prévisualisation (comptage d’éléments + vérification de version) et choix explicite :
   - `REPLACE_ALL` : crée automatiquement une sauvegarde JSON de sécurité horodatée dans le stockage interne avant de remplacer la base.
   - `MERGE_BY_UUID` : fusion sans perte basée sur `id` (UUID) et comparaison de `updatedAt`.
+- **Sauvegarde automatique optionnelle** : possibilité de définir un dossier SAF local dans lequel Cadence écrit automatiquement un snapshot JSON après chaque séance terminée (prêt pour Syncthing / Nextcloud / PC).
 - **Exports CSV** dédiés (`workout_sets.csv`, `body_metrics.csv`, puis `nutrition_daily.csv`, `foods.csv`), propres pour analyse externe (LibreOffice, Python, Excel).
 
 ### 7.2 Couche IA isolée (`ai` — Jalon 9)
-- Interface centrale **`AiAssistant`** avec implémentations interchangeables :
-  - `NoAiAssistant` (activée par défaut : zéro dépendance, zéro latence) ;
-  - `RemoteLocalAiAssistant` (client HTTP opt-in vers Ollama ou `llama.cpp` hébergé sur le réseau local de l’utilisateur) ;
-  - `OnDeviceAiAssistant` (MediaPipe LLM Inference embarqué, placé dans un module Gradle `:ai` optionnel pour ne pas gonfler l’APK principal).
-- **Périmètre autorisé** : expliquer un exercice, reformuler/commenter une séance issue du moteur déterministe, suggérer une variante selon le matériel, résumer une semaine, préparer une liste de courses ou variantes de repas, répondre à des questions sur les données locales, signaler des tendances simples.
+- Interface centrale **`AiAssistant`** avec implémentations interchangeables (orientée **prédiction de charges et progression** à partir de l’historique, **sans chatbot embarqué**) :
+  - `NoAiAssistant` (activée par défaut : prédictions déterministes uniquement, zéro dépendance) ;
+  - `CloudApiAiAssistant` (opt-in via clé API fournie par l’utilisateur, ex. Gemini API / modèle gratuit ou inclus, uniquement sur clic explicite) ;
+  - `RemoteLocalAiAssistant` (optionnel : serveur Ollama / `llama.cpp` sur le réseau local) ;
+  - `OnDeviceAiAssistant` (optionnel : MediaPipe LLM dans un module `:ai` séparé).
+- **Périmètre autorisé** : prédire/suggérer les charges et répétitions cibles de la prochaine séance selon l’historique et la fatigue, suggérer une variante selon le matériel, résumer des tendances simples (entraînement / récupération).
 - **Interdictions strictes (garde-fous)** :
   - Jamais source de vérité ;
   - Jamais d’écriture directe en base Room sans confirmation explicite de l’utilisateur ;
@@ -307,6 +314,7 @@ Garmin Connect ne fournit pas d’API cloud publique ouverte aux développeurs i
    - L’application Garmin Connect synchronise automatiquement en sens unique vers Health Connect sur le téléphone : séances sportives (distance, vitesse/allure, dénivelé, fréquence cardiaque, cadence, coups en natation), durée et phases de sommeil, fréquence cardiaque au repos, pas quotidiens, poids/masse grasse si renseignés.
    - *Limite Garmin connue* : Garmin n’exporte pas vers Health Connect ses métriques propriétaires (*Body Battery*, *HRV Status*, *Training Readiness*, *VO2 Max*).
    - Cadence peut importer ces données localement sur autorisation explicite de l’utilisateur (sans envoi externe), avec déduplication par `externalId`.
+   - **Règle de fusion** : crée une séance cardio/endurance automatiquement, sauf si une séance prévue/non terminée du même type existe le même jour (auquel cas Cadence propose de l’y lier).
 2. **Import de fichiers `.FIT` / `.GPX` via SAF (100 % offline)** :
    - Import manuel de fichiers d’activités `.FIT` (format binaire natif Garmin) ou `.GPX` exportés depuis Garmin Connect ou copiés en USB depuis la montre.
    - Fonctionne sur tous les appareils (`minSdk 26`), y compris sans Health Connect ni Google Play Services (ex. GrapheneOS).

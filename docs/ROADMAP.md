@@ -51,11 +51,11 @@ Un jalon n’est validé que lorsque les 4 critères suivants sont respectés :
 ## Jalon 2 — Séance active (MVP utilisable en salle) & Historique
 - **Objectif** : Rendre l’application **réellement utilisable en salle de sport** dès ce jalon.
 - **Périmètre fonctionnel** :
-  - Démarrer une séance libre à vide, ajouter/réordonner des exercices, créer ou dissocier des supersets (`supersetGroupId`).
+  - Démarrer une séance libre à vide, vue scrollable unique à sections d’exercices repliables, ajouter/réordonner/**passer (skip)**/**remplacer par un exercice similaire** (même muscle principal) des exercices, créer ou dissocier des supersets (`supersetGroupId`).
   - Saisie ultra-rapide en `< 3` interactions : pré-remplissage depuis la dernière séance valide, rappel discret *« Préc. : … »*, validation en 1 tap, steppers rapides (`±2.5 kg` configurable, `±1 rep`), pavé numérique compact intégré, duplication de la dernière série en 1 tap, saisie fluide adaptée aux 7 `ExerciseTrackingType` (séances continues et fractionnées en course/natation/vélo/rameur avec calcul d’allure automatique via `PaceUnit`, et mode par haltère `2 × X kg`).
-  - Calculateur de disques intégré à la saisie de charge + option `Keep Screen On`.
+  - Calculateur de disques intégré à la saisie de charge (barre 20 kg + disques `1,25 / 2,5 / 5 / 10 / 15 / 20 kg` par défaut) + option `Keep Screen On`.
   - **Persistance immédiate** en Room à chaque série (`status = IN_PROGRESS`) et bandeau de reprise après *process death* / redémarrage.
-  - **Timer de repos fiable** : `ForegroundService` basé sur `SystemClock.elapsedRealtime()`, notification persistante (`+30s`, `Passer`), vibration + signal sonore en audio ducking.
+  - **Timer de repos fiable** : `ForegroundService` basé sur `SystemClock.elapsedRealtime()`, **démarrage automatique à la validation d’une série**, barre de contrôle ancrée en bas + notification persistante (`+30s`, `Passer`), vibration + signal sonore en audio ducking.
   - Enregistrement RPE, type de série (`NORMAL`, `WARMUP`, `FAILURE`, `DROP_SET`, `AMRAP`), échec, notes, RPE global / pré-fatigue de séance et check-in quotidien rapide (sommeil, énergie, stress, douleurs, eau).
   - Écran Historique des séances + fiche détail (édition/suppression sécurisée).
 - **Entités & Composants** : `WorkoutSessionEntity`, `ExerciseLogEntity`, `SetLogEntity`, `DailyCheckInEntity`, DAOs, `WorkoutRepository`, `RestTimerService`, `PlateCalculatorUseCase`, `ActiveWorkoutViewModel`, `HistoryViewModel`.
@@ -104,6 +104,15 @@ Un jalon n’est validé que lorsque les 4 critères suivants sont respectés :
 
 ---
 
+## Extension Garmin (priorisée juste après le Jalon 4)
+- **Objectif** : Enrichir Cadence avec les séances cardio/natation et les données de récupération issues d’une montre Garmin, sans cloud tiers.
+- **Périmètre fonctionnel** :
+  - **Import `.FIT` / `.GPX` via SAF (100 % offline)** : parser local des activités Garmin (course, natation, vélo, dénivelé, FC moyenne/max, allure) avec déduplication via `externalSource` / `externalId`.
+  - **Lecteur Health Connect (Android 14+ opt-in)** : lecture locale sur autorisation des séances, sommeil, fréquence cardiaque au repos et pas synchronisés par Garmin Connect.
+- **Tests unitaires attendus** : parsing `.FIT`/`.GPX`, mappage vers `WorkoutSessionEntity`/`SetLogEntity`, et déduplication d’imports répétés.
+
+---
+
 ## Jalon 5 — Sauvegarde complète, Export CSV & Paramètres
 - **Objectif** : Garantir la portabilité totale des données et la personnalisation terrain.
 - **Périmètre fonctionnel** :
@@ -140,7 +149,7 @@ Un jalon n’est validé que lorsque les 4 critères suivants sont respectés :
 
 ---
 
-## Jalon 7 — Nutrition MVP
+## Jalon 7 — Nutrition MVP *(phase ultérieure, non prioritaire)*
 - **Objectif** : Introduire le suivi alimentaire, les objectifs et la saisie rapide des repas sans alourdir l’écran.
 - **Périmètre fonctionnel** :
   - Activation du 4e onglet **Nutrition**.
@@ -177,24 +186,14 @@ Un jalon n’est validé que lorsque les 4 critères suivants sont respectés :
 
 ---
 
-## Extension optionnelle — Intégration Garmin (activable dès après le Jalon 4)
-- **Objectif** : Enrichir Cadence avec les séances cardio/natation et les données de récupération issues d’une montre Garmin, sans cloud tiers.
-- **Périmètre fonctionnel** :
-  - **Import `.FIT` / `.GPX` via SAF (100 % offline)** : parser local des activités Garmin (course, natation, vélo, dénivelé, FC moyenne/max, allure) avec déduplication via `externalSource` / `externalId`.
-  - **Lecteur Health Connect (Android 14+ opt-in)** : lecture locale sur autorisation des séances, sommeil, fréquence cardiaque au repos et pas synchronisés par Garmin Connect.
-- **Tests unitaires attendus** : parsing `.FIT`/`.GPX`, mappage vers `WorkoutSessionEntity`/`SetLogEntity`, et déduplication d’imports répétés.
-
----
-
-## Jalon 9 — Couche IA optionnelle (`ai`)
-- **Objectif** : Ajouter une assistance explicative et analytique locale sous garde-fous stricts.
+## Jalon 9 — Couche IA optionnelle (`ai` — Prédiction & Progression)
+- **Objectif** : Ajouter une assistance prédictive (estimation des charges/reps cibles) sous garde-fous stricts, sans chatbot.
 - **Périmètre fonctionnel** :
   - Contrat `AiAssistant` + `NoAiAssistant` activé par défaut.
-  - `RemoteLocalAiAssistant` (opt-in vers un serveur Ollama / `llama.cpp` sur le réseau local de l’utilisateur).
-  - Option `OnDeviceAiAssistant` (MediaPipe LLM Inference) isolée dans un module Gradle `:ai` dédié afin de ne pas alourdir l’APK standard si non activée.
-  - Cas d’usage autorisés : expliquer un exercice, commenter une séance générée par le moteur déterministe, suggérer une variante selon matériel, résumer une semaine (entraînement + nutrition), préparer une liste de courses ou variantes de repas, répondre à des questions sur les données locales.
-  - Garde-fous stricts : lecture seule sur la base (toute action passe par validation utilisateur explicite), aucun diagnostic médical/trouble alimentaire, niveau d’incertitude affiché sur toute estimation nutritionnelle (`ValueSource.ESTIMATED`).
+  - `CloudApiAiAssistant` (opt-in avec clé API utilisateur, ex. Gemini API / modèle gratuit ou inclus) et option `RemoteLocalAiAssistant` (Ollama / `llama.cpp` LAN).
+  - Cas d’usage autorisés : prédire les charges/répétitions suggérées à partir de l’historique récent et de la fatigue, suggérer une variante selon matériel, résumer des tendances simples.
+  - Garde-fous stricts : lecture seule sur la base (toute action passe par validation utilisateur explicite), aucun diagnostic médical/trouble alimentaire.
 - **Tests unitaires attendus** :
-  - Tests du routage `NoAiAssistant` / `RemoteLocalAiAssistant` (parsing, timeouts et gestion hors-ligne sans crash) ;
+  - Tests du routage `NoAiAssistant` / `CloudApiAiAssistant` (parsing, timeouts et gestion hors-ligne sans crash) ;
   - Tests des garde-fous (aucune mutation sans confirmation, filtrage/validation des sorties).
-- **Livrable testable** : activer un serveur Ollama local dans les paramètres pour obtenir bilans hebdomadaires et explications contextuelles.
+- **Livrable testable** : activer la prédiction IA dans les paramètres pour recevoir des suggestions de charge calibrées sur l’historique.

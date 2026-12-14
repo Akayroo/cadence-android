@@ -1,0 +1,453 @@
+package com.cadence.app.ui.screen.workout
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.cadence.app.core.format.UnitFormatter
+import com.cadence.app.core.model.SetType
+import com.cadence.app.core.model.WeightUnit
+import com.cadence.app.data.backup.AutoBackupManager
+import com.cadence.app.data.preferences.UserPreferences
+import com.cadence.app.data.preferences.UserPreferencesRepository
+import com.cadence.app.domain.model.Equipment
+import com.cadence.app.domain.model.Exercise
+import com.cadence.app.domain.model.ExerciseLog
+import com.cadence.app.domain.model.PreviousExercisePerformance
+import com.cadence.app.domain.model.SetLog
+import com.cadence.app.domain.model.WorkoutSession
+import com.cadence.app.domain.repository.EquipmentRepository
+import com.cadence.app.domain.repository.ExerciseRepository
+import com.cadence.app.domain.repository.RoutineRepository
+import com.cadence.app.domain.repository.WorkoutRepository
+import com.cadence.app.domain.timer.RestTimerState
+import com.cadence.app.domain.usecase.DetectRoutineModificationsUseCase
+import com.cadence.app.domain.usecase.FilterExercisesUseCase
+import com.cadence.app.domain.usecase.PlateBreakdown
+import com.cadence.app.domain.usecase.PlateCalculatorUseCase
+import com.cadence.app.domain.usecase.SuggestSimilarExercisesUseCase
+import com.cadence.app.service.RestTimerController
+import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.Instant
+import java.util.UUID
+import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+enum class KeypadField {
+    WEIGHT,
+    REPS,
+    DURATION_SECONDS,
+    DISTANCE_METERS,
+}
+
+data class KeypadTarget(
+    val setLog: SetLog,
+    val field: KeypadField,
+    val title: String,
+    val initialText: String,
+    val allowDecimal: Boolean,
+)
+
+data class ActiveWorkoutUiState(
+    val session: WorkoutSession? = null,
+    val exercisesById: Map<String, Exercise> = emptyMap(),
+    val allActiveExercises: List<Exercise> = emptyList(),
+    val equipmentList: List<Equipment> = emptyList(),
+    val previousPerformances: Map<String, PreviousExercisePerformance> = emptyMap(),
+    val collapsedLogIds: Set<String> = emptySet(),
+    val preferences: UserPreferences = UserPreferences(),
+    val timerState: RestTimerState = RestTimerState.Idle,
+    val activeKeypadTarget: KeypadTarget? = null,
+    val plateBreakdown: PlateBreakdown? = null,
+)
+
+sealed interface ActiveWorkoutEvent {
+    data object SessionFinished : ActiveWorkoutEvent
+    data class AskRoutineUpdate(val completedSession: WorkoutSession) : ActiveWorkoutEvent
+}
+
+@HiltViewModel
+class ActiveWorkoutViewModel @Inject constructor(
+    private val workoutRepository: WorkoutRepository,
+    private val routineRepository: RoutineRepository,
+    exerciseRepository: ExerciseRepository,
+    equipmentRepository: EquipmentRepository,
+    preferencesRepository: UserPreferencesRepository,
+    private val restTimerController: RestTimerController,
+    private val plateCalculatorUseCase: PlateCalculatorUseCase,
+    private val suggestSimilarExercisesUseCase: SuggestSimilarExercisesUseCase,
+    private val filterExercisesUseCase: FilterExercisesUseCase,
+    private val detectRoutineModificationsUseCase: DetectRoutineModificationsUseCase,
+    private val autoBackupManager: AutoBackupManager,
+) : ViewModel() {
+
+    private val collapsedIdsState = MutableStateFlow<Set<String>>(emptySet())
+    private val prevPerfCache = MutableStateFlow<Map<String, PreviousExercisePerformance>>(emptyMap())
+    private val keypadTargetState = MutableStateFlow<KeypadTarget?>(null)
+    private val plateBreakdownState = MutableStateFlow<PlateBreakdown?>(null)
+
+    private val _events = MutableSharedFlow<ActiveWorkoutEvent>()
+    val events: SharedFlow<ActiveWorkoutEvent> = _events.asSharedFlow()
+
+    val uiState: StateFlow<ActiveWorkoutUiState> = combine(
+        workoutRepository.observeActiveSession(),
+        exerciseRepository.observeAll(),
+        equipmentRepository.observeAll(),
+        preferencesRepository.userPreferences,
+        restTimerController.state,
+        collapsedIdsState,
+        prevPerfCache,
+        keypadTargetState,
+        plateBreakdownState,
+    ) { values ->
+        val session = values[0] as WorkoutSession?
+        @Suppress("UNCHECKED_CAST")
+        val allExercises = values[1] as List<Exercise>
+        @Suppress("UNCHECKED_CAST")
+        val equipment = values[2] as List<Equipment>
+        val prefs = values[3] as UserPreferences
+        val timerState = values[4] as RestTimerState
+        @Suppress("UNCHECKED_CAST")
+        val collapsedIds = values[5] as Set<String>
+        @Suppress("UNCHECKED_CAST")
+        val prevPerfs = values[6] as Map<String, PreviousExercisePerformance>
+        val keypadTarget = values[7] as KeypadTarget?
+        val plateBreakdown = values[8] as PlateBreakdown?
+
+        ActiveWorkoutUiState(
+            session = session,
+            exercisesById = allExercises.associateBy { it.id },
+            allActiveExercises = allExercises.filter { !it.isArchived },
+            equipmentList = equipment,
+            previousPerformances = prevPerfs,
+            collapsedLogIds = collapsedIds,
+            preferences = prefs,
+            timerState = timerState,
+            activeKeypadTarget = keypadTarget,
+            plateBreakdown = plateBreakdown,
+        )
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = ActiveWorkoutUiState(),
+    )
+
+    fun ensureSessionStarted(defaultName: String) {
+        viewModelScope.launch {
+            val session = workoutRepository.startOrResumeFreeSession(defaultName)
+            session.exerciseLogs.forEach { log ->
+                loadPreviousPerformance(log.exerciseId)
+            }
+        }
+    }
+
+    fun toggleCollapse(exerciseLogId: String) {
+        collapsedIdsState.update { current ->
+            if (exerciseLogId in current) current - exerciseLogId else current + exerciseLogId
+        }
+    }
+
+    fun addExercise(exerciseId: String) {
+        val session = uiState.value.session ?: return
+        viewModelScope.launch {
+            workoutRepository.addExerciseToSession(session.id, exerciseId)
+            loadPreviousPerformance(exerciseId)
+        }
+    }
+
+    fun replaceExercise(exerciseLogId: String, newExerciseId: String) {
+        viewModelScope.launch {
+            workoutRepository.replaceExerciseInLog(exerciseLogId, newExerciseId)
+            loadPreviousPerformance(newExerciseId)
+        }
+    }
+
+    fun toggleSkipExercise(log: ExerciseLog) {
+        viewModelScope.launch {
+            workoutRepository.setExerciseSkipped(log.id, !log.isSkipped)
+        }
+    }
+
+    fun toggleSupersetWithNext(log: ExerciseLog) {
+        val logs = uiState.value.session?.exerciseLogs ?: return
+        val index = logs.indexOfFirst { it.id == log.id }
+        if (index == -1) return
+
+        viewModelScope.launch {
+            if (log.supersetGroupId != null) {
+                workoutRepository.setSupersetGroup(log.id, null)
+            } else {
+                val nextLog = logs.getOrNull(index + 1)
+                val groupId = nextLog?.supersetGroupId ?: nextAvailableSupersetLabel(logs)
+                workoutRepository.setSupersetGroup(log.id, groupId)
+                if (nextLog != null && nextLog.supersetGroupId == null) {
+                    workoutRepository.setSupersetGroup(nextLog.id, groupId)
+                }
+            }
+        }
+    }
+
+    fun removeExerciseLog(exerciseLogId: String) {
+        viewModelScope.launch {
+            workoutRepository.removeExerciseLog(exerciseLogId)
+        }
+    }
+
+    fun addOrCopySet(log: ExerciseLog) {
+        viewModelScope.launch {
+            val lastSet = log.sets.lastOrNull()
+            val nextNumber = (lastSet?.setNumber ?: 0) + 1
+            val newSet = SetLog(
+                id = UUID.randomUUID().toString(),
+                exerciseLogId = log.id,
+                setNumber = nextNumber,
+                setType = SetType.NORMAL,
+                reps = lastSet?.reps,
+                weightKg = lastSet?.weightKg,
+                durationSeconds = lastSet?.durationSeconds,
+                distanceMeters = lastSet?.distanceMeters,
+                rir = lastSet?.rir,
+                isCompleted = false,
+            )
+            workoutRepository.upsertSetLog(newSet)
+        }
+    }
+
+    fun deleteSet(setLogId: String) {
+        viewModelScope.launch {
+            workoutRepository.deleteSetLog(setLogId)
+        }
+    }
+
+    fun adjustWeight(setLog: SetLog, deltaKg: Double) {
+        val next = ((setLog.weightKg ?: 0.0) + deltaKg).coerceAtLeast(0.0)
+        viewModelScope.launch {
+            workoutRepository.upsertSetLog(setLog.copy(weightKg = next))
+        }
+    }
+
+    fun adjustReps(setLog: SetLog, delta: Int) {
+        val next = ((setLog.reps ?: 0) + delta).coerceAtLeast(0)
+        viewModelScope.launch {
+            workoutRepository.upsertSetLog(setLog.copy(reps = next))
+        }
+    }
+
+    fun setRir(setLog: SetLog, rir: Int?) {
+        viewModelScope.launch {
+            workoutRepository.upsertSetLog(setLog.copy(rir = rir))
+        }
+    }
+
+    fun setSetType(setLog: SetLog, setType: SetType) {
+        viewModelScope.launch {
+            workoutRepository.upsertSetLog(
+                setLog.copy(
+                    setType = setType,
+                    isFailed = setType == SetType.FAILURE,
+                ),
+            )
+        }
+    }
+
+    fun toggleSetCompleted(setLog: SetLog, exerciseName: String) {
+        val newCompleted = !setLog.isCompleted
+        viewModelScope.launch {
+            workoutRepository.upsertSetLog(
+                setLog.copy(
+                    isCompleted = newCompleted,
+                    completedAt = if (newCompleted) Instant.now() else null,
+                ),
+            )
+            if (newCompleted && setLog.setType != SetType.WARMUP) {
+                restTimerController.start(
+                    durationSeconds = uiState.value.preferences.defaultRestSeconds,
+                    exerciseName = exerciseName,
+                )
+            }
+        }
+    }
+
+    fun openKeypad(setLog: SetLog, field: KeypadField, title: String) {
+        val weightUnit = uiState.value.preferences.weightUnit
+        val initialText = when (field) {
+            KeypadField.WEIGHT -> {
+                val kg = setLog.weightKg
+                if (kg == null) {
+                    ""
+                } else {
+                    val display = if (weightUnit == WeightUnit.LBS) UnitFormatter.kgToLbs(kg) else kg
+                    UnitFormatter.formatDecimal(display, 2).replace(',', '.')
+                }
+            }
+
+            KeypadField.REPS -> setLog.reps?.toString() ?: ""
+            KeypadField.DURATION_SECONDS -> setLog.durationSeconds?.toString() ?: ""
+            KeypadField.DISTANCE_METERS -> setLog.distanceMeters?.let {
+                UnitFormatter.formatDecimal(it, 1).replace(',', '.')
+            } ?: ""
+        }
+
+        keypadTargetState.value = KeypadTarget(
+            setLog = setLog,
+            field = field,
+            title = title,
+            initialText = initialText,
+            allowDecimal = field == KeypadField.WEIGHT || field == KeypadField.DISTANCE_METERS,
+        )
+    }
+
+    fun dismissKeypad() {
+        keypadTargetState.value = null
+    }
+
+    fun commitKeypadValue(rawText: String) {
+        val target = keypadTargetState.value ?: return
+        keypadTargetState.value = null
+
+        val normalized = rawText.replace(',', '.').trim()
+        val weightUnit = uiState.value.preferences.weightUnit
+        val updated = when (target.field) {
+            KeypadField.WEIGHT -> {
+                val parsed = normalized.toDoubleOrNull()?.coerceAtLeast(0.0)
+                val kg = if (parsed != null && weightUnit == WeightUnit.LBS) {
+                    UnitFormatter.lbsToKg(parsed)
+                } else {
+                    parsed
+                }
+                target.setLog.copy(weightKg = kg)
+            }
+
+            KeypadField.REPS -> target.setLog.copy(reps = normalized.toIntOrNull()?.coerceAtLeast(0))
+            KeypadField.DURATION_SECONDS -> target.setLog.copy(
+                durationSeconds = normalized.toIntOrNull()?.coerceAtLeast(0),
+            )
+
+            KeypadField.DISTANCE_METERS -> target.setLog.copy(
+                distanceMeters = normalized.toDoubleOrNull()?.coerceAtLeast(0.0),
+            )
+        }
+
+        viewModelScope.launch {
+            workoutRepository.upsertSetLog(updated)
+        }
+    }
+
+    fun openPlateCalculator(weightKg: Double) {
+        val prefs = uiState.value.preferences
+        plateBreakdownState.value = plateCalculatorUseCase(
+            targetWeightKg = weightKg,
+            barbellWeightKg = prefs.barbellWeightKg,
+            availablePlatesKg = prefs.availablePlatesKg,
+        )
+    }
+
+    fun dismissPlateCalculator() {
+        plateBreakdownState.value = null
+    }
+
+    fun startManualTimer() {
+        restTimerController.start(
+            durationSeconds = uiState.value.preferences.defaultRestSeconds,
+            exerciseName = "",
+        )
+    }
+
+    fun addTimerSeconds(deltaSeconds: Int) {
+        restTimerController.addSeconds(deltaSeconds)
+    }
+
+    fun skipTimer() {
+        restTimerController.skip()
+    }
+
+    fun getSimilarExercises(targetExercise: Exercise): List<Exercise> {
+        val state = uiState.value
+        val inSessionIds = state.session?.exerciseLogs?.map { it.exerciseId }?.toSet().orEmpty()
+        return suggestSimilarExercisesUseCase(
+            target = targetExercise,
+            allExercises = state.allActiveExercises,
+            equipmentList = state.equipmentList,
+            alreadyInSessionExerciseIds = inSessionIds,
+            onlyAvailableEquipment = false,
+        )
+    }
+
+    fun filterPickerExercises(query: String, onlyAvailableEquipment: Boolean): List<Exercise> {
+        val state = uiState.value
+        return filterExercisesUseCase(
+            exercises = state.allActiveExercises,
+            equipmentList = state.equipmentList,
+            filter = com.cadence.app.domain.model.ExerciseFilter(
+                query = query,
+                onlyAvailableEquipment = onlyAvailableEquipment,
+            ),
+        )
+    }
+
+    fun finishSession(sessionRpe: Double?, preFatigueLevel: Int?, notes: String) {
+        val session = uiState.value.session ?: return
+        viewModelScope.launch {
+            restTimerController.skip()
+            workoutRepository.completeSession(session.id, sessionRpe, preFatigueLevel, notes)
+            launch { autoBackupManager.triggerAutoBackupIfEnabled() }
+
+            val routineId = session.routineId
+            val routineDayId = session.routineDayId
+            if (routineId != null && routineDayId != null) {
+                val routine = routineRepository.getById(routineId)
+                val routineDay = routine?.days?.firstOrNull { it.id == routineDayId }
+                if (detectRoutineModificationsUseCase(routineDay, session)) {
+                    _events.emit(ActiveWorkoutEvent.AskRoutineUpdate(session))
+                    return@launch
+                }
+            }
+            _events.emit(ActiveWorkoutEvent.SessionFinished)
+        }
+    }
+
+    fun confirmRoutineUpdate(completedSession: WorkoutSession) {
+        val dayId = completedSession.routineDayId ?: return
+        viewModelScope.launch {
+            workoutRepository.updateRoutineDayFromSession(dayId, completedSession)
+            _events.emit(ActiveWorkoutEvent.SessionFinished)
+        }
+    }
+
+    fun dismissRoutineUpdate() {
+        viewModelScope.launch {
+            _events.emit(ActiveWorkoutEvent.SessionFinished)
+        }
+    }
+
+    fun cancelSession() {
+        val sessionId = uiState.value.session?.id ?: return
+        viewModelScope.launch {
+            restTimerController.skip()
+            workoutRepository.cancelSession(sessionId)
+            _events.emit(ActiveWorkoutEvent.SessionFinished)
+        }
+    }
+
+    private fun loadPreviousPerformance(exerciseId: String) {
+        if (exerciseId in prevPerfCache.value) return
+        viewModelScope.launch {
+            val perf = workoutRepository.getLastPerformance(exerciseId)
+            if (perf != null) {
+                prevPerfCache.update { it + (exerciseId to perf) }
+            }
+        }
+    }
+
+    private fun nextAvailableSupersetLabel(logs: List<ExerciseLog>): String {
+        val used = logs.mapNotNull { it.supersetGroupId }.toSet()
+        return ('A'..'Z').firstOrNull { it.toString() !in used }?.toString() ?: "S"
+    }
+}
