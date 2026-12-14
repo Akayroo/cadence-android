@@ -24,6 +24,7 @@ class FilterExercisesUseCase @Inject constructor() {
 
         return exercises.filter { exercise ->
             if (!filter.includeArchived && exercise.isArchived) return@filter false
+            if (filter.favoritesOnly && !exercise.isFavorite) return@filter false
 
             if (filter.muscleGroup != null) {
                 val matchesPrimary = exercise.primaryMuscle == filter.muscleGroup

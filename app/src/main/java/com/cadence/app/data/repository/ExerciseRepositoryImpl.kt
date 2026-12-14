@@ -52,6 +52,14 @@ class ExerciseRepositoryImpl @Inject constructor(
         )
     }
 
+    override suspend fun setFavorite(exerciseId: String, isFavorite: Boolean) {
+        exerciseDao.updateFavorite(
+            exerciseId = exerciseId,
+            isFavorite = isFavorite,
+            updatedAt = Instant.now().toEpochMilli(),
+        )
+    }
+
     override suspend fun importExercises(
         exercises: List<Exercise>,
         overwriteExisting: Boolean,

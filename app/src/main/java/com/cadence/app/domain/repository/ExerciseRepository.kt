@@ -10,5 +10,6 @@ interface ExerciseRepository {
     suspend fun getById(exerciseId: String): Exercise?
     suspend fun upsert(exercise: Exercise)
     suspend fun setArchived(exerciseId: String, isArchived: Boolean)
+    suspend fun setFavorite(exerciseId: String, isFavorite: Boolean)
     suspend fun importExercises(exercises: List<Exercise>, overwriteExisting: Boolean): Int
 }

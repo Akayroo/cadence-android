@@ -51,6 +51,8 @@ data class ExerciseEntity(
     val mediaLicense: String,
     @ColumnInfo(name = "is_built_in")
     val isBuiltIn: Boolean,
+    @ColumnInfo(name = "is_favorite")
+    val isFavorite: Boolean = false,
     @ColumnInfo(name = "is_archived")
     val isArchived: Boolean,
     @ColumnInfo(name = "updated_at")

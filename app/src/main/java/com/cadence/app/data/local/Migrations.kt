@@ -525,4 +525,10 @@ object CadenceMigrations {
             )
         }
     }
+
+    val MIGRATION_7_8: Migration = object : Migration(7, 8) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE `exercises` ADD COLUMN `is_favorite` INTEGER NOT NULL DEFAULT 0")
+        }
+    }
 }

@@ -60,6 +60,7 @@ fun ExerciseWithDetails.toDomain(): Exercise = Exercise(
     mediaType = exercise.mediaType,
     mediaLicense = exercise.mediaLicense,
     isBuiltIn = exercise.isBuiltIn,
+    isFavorite = exercise.isFavorite,
     isArchived = exercise.isArchived,
     updatedAt = exercise.updatedAt,
 )
@@ -83,6 +84,7 @@ fun Exercise.toEntity(): ExerciseEntity = ExerciseEntity(
     mediaType = mediaType,
     mediaLicense = mediaLicense,
     isBuiltIn = isBuiltIn,
+    isFavorite = isFavorite,
     isArchived = isArchived,
     updatedAt = updatedAt,
 )

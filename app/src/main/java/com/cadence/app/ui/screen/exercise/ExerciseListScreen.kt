@@ -24,6 +24,8 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
@@ -198,6 +200,7 @@ fun ExerciseListScreen(
                 onSelectTracking = viewModel::selectTrackingType,
                 onSelectDifficulty = viewModel::selectDifficulty,
                 onToggleAvailableEquipment = viewModel::toggleOnlyAvailableEquipment,
+                onToggleFavoritesOnly = viewModel::toggleFavoritesOnly,
                 onToggleIncludeArchived = viewModel::toggleIncludeArchived,
             )
 
@@ -221,6 +224,7 @@ fun ExerciseListScreen(
                     uiState.filter.trackingType != null ||
                     uiState.filter.difficulty != null ||
                     uiState.filter.onlyAvailableEquipment ||
+                    uiState.filter.favoritesOnly ||
                     uiState.filter.includeArchived ||
                     uiState.filter.query.isNotEmpty()
                 if (hasActiveFilter) {
@@ -262,6 +266,7 @@ fun ExerciseListScreen(
                         ExerciseSummaryCard(
                             exercise = exercise,
                             onClick = { onOpenDetail(exercise.id) },
+                            onToggleFavorite = { viewModel.toggleFavorite(exercise) },
                         )
                     }
                 }
@@ -278,6 +283,7 @@ private fun ExerciseFilterBar(
     onSelectTracking: (ExerciseTrackingType?) -> Unit,
     onSelectDifficulty: (DifficultyLevel?) -> Unit,
     onToggleAvailableEquipment: () -> Unit,
+    onToggleFavoritesOnly: () -> Unit,
     onToggleIncludeArchived: () -> Unit,
 ) {
     Row(
@@ -287,6 +293,18 @@ private fun ExerciseFilterBar(
             .padding(horizontal = 16.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        FilterChip(
+            selected = uiState.filter.favoritesOnly,
+            onClick = onToggleFavoritesOnly,
+            leadingIcon = {
+                Icon(
+                    imageVector = if (uiState.filter.favoritesOnly) Icons.Filled.Star else Icons.Outlined.StarBorder,
+                    contentDescription = null,
+                )
+            },
+            label = { Text(text = "Favoris") },
+        )
+
         FilterChip(
             selected = uiState.filter.onlyAvailableEquipment,
             onClick = onToggleAvailableEquipment,
@@ -384,6 +402,7 @@ private fun <T> EnumDropdownFilterChip(
 private fun ExerciseSummaryCard(
     exercise: Exercise,
     onClick: () -> Unit,
+    onToggleFavorite: () -> Unit,
 ) {
     Card(
         modifier = Modifier
@@ -449,6 +468,17 @@ private fun ExerciseSummaryCard(
                         text = stringResource(id = exercise.difficulty.labelRes()),
                     )
                 }
+            }
+            IconButton(onClick = onToggleFavorite) {
+                Icon(
+                    imageVector = if (exercise.isFavorite) Icons.Filled.Star else Icons.Outlined.StarBorder,
+                    contentDescription = "Favori",
+                    tint = if (exercise.isFavorite) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                )
             }
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,

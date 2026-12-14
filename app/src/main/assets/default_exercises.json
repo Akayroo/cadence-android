@@ -3811,6 +3811,1677 @@
         "récupération"
       ],
       "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000106",
+      "name": "Élévations latérales poulie basse",
+      "alternativeNames": [
+        "Cable lateral raise"
+      ],
+      "primaryMuscle": "SIDE_DELTS",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "UPPER_BACK",
+          "weightFactor": 0.3
+        }
+      ],
+      "movementPattern": "ISOLATION",
+      "trackingType": "WEIGHT_REPS",
+      "weightEntryMode": "UNILATERAL_PER_SIDE",
+      "difficulty": "BEGINNER",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000007",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Poulie réglée en bas, tirer le câble latéralement bras quasi tendu jusqu’à l’horizontale.",
+      "commonMistakes": "Tirer avec les trapèzes, balancer le buste.",
+      "variantsNotes": "Câble devant ou derrière le dos.",
+      "progressionNotes": "12–20 reps contrôlées.",
+      "tags": [
+        "musculation",
+        "isolation",
+        "épaules"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000107",
+      "name": "Élévations latérales machine",
+      "alternativeNames": [
+        "Lateral raise machine"
+      ],
+      "primaryMuscle": "SIDE_DELTS",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "FRONT_DELTS",
+          "weightFactor": 0.2
+        }
+      ],
+      "movementPattern": "ISOLATION",
+      "trackingType": "WEIGHT_REPS",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "BEGINNER",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000008",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Coudes contre les coussins, monter les bras à hauteur d’épaules sans hausser les trapèzes.",
+      "commonMistakes": "Élan excessif, amplitude incomplète.",
+      "variantsNotes": "Unilatéral ou tempo 3-1-1.",
+      "progressionNotes": "12–18 reps avant d’augmenter.",
+      "tags": [
+        "musculation",
+        "isolation",
+        "épaules"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000108",
+      "name": "Rowing menton haltères",
+      "alternativeNames": [
+        "Dumbbell upright row"
+      ],
+      "primaryMuscle": "SIDE_DELTS",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "UPPER_BACK",
+          "weightFactor": 0.5
+        },
+        {
+          "muscleGroup": "BICEPS",
+          "weightFactor": 0.3
+        }
+      ],
+      "movementPattern": "VERTICAL_PULL",
+      "trackingType": "WEIGHT_REPS",
+      "weightEntryMode": "PER_DUMBBELL_BILATERAL",
+      "difficulty": "INTERMEDIATE",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000002",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Tirer les haltères le long du buste en montant les coudes vers l’extérieur.",
+      "commonMistakes": "Monter trop haut en rotation interne forcée.",
+      "variantsNotes": "Prise large pour limiter la gêne d’épaule.",
+      "progressionNotes": "10–15 reps.",
+      "tags": [
+        "musculation",
+        "épaules"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000109",
+      "name": "Oiseau poulie vis-à-vis",
+      "alternativeNames": [
+        "Cable rear delt fly"
+      ],
+      "primaryMuscle": "REAR_DELTS",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "UPPER_BACK",
+          "weightFactor": 0.5
+        }
+      ],
+      "movementPattern": "HORIZONTAL_PULL",
+      "trackingType": "WEIGHT_REPS",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "BEGINNER",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000007",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Saisir les câbles croisés à hauteur d’épaules, ouvrir les bras en arc sans cambrer.",
+      "commonMistakes": "Tirer avec les lombaires ou plier excessivement les coudes.",
+      "variantsNotes": "Assis sur banc incliné.",
+      "progressionNotes": "12–20 reps.",
+      "tags": [
+        "musculation",
+        "épaules",
+        "posture"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000110",
+      "name": "Reverse pec deck",
+      "alternativeNames": [
+        "Pec deck inversé"
+      ],
+      "primaryMuscle": "REAR_DELTS",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "UPPER_BACK",
+          "weightFactor": 0.5
+        }
+      ],
+      "movementPattern": "HORIZONTAL_PULL",
+      "trackingType": "WEIGHT_REPS",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "BEGINNER",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000008",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Poitrine contre le dossier, ouvrir les bras en arrière en gardant les coudes souples.",
+      "commonMistakes": "Hausser les épaules.",
+      "variantsNotes": "Prise neutre ou pronation.",
+      "progressionNotes": "12–20 reps.",
+      "tags": [
+        "musculation",
+        "épaules"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000111",
+      "name": "Face pull élastique",
+      "alternativeNames": [
+        "Band face pull"
+      ],
+      "primaryMuscle": "REAR_DELTS",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "UPPER_BACK",
+          "weightFactor": 0.5
+        }
+      ],
+      "movementPattern": "HORIZONTAL_PULL",
+      "trackingType": "BODYWEIGHT_REPS",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "BEGINNER",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000010",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Tirer l’élastique vers le front en effectuant une rotation externe des épaules.",
+      "commonMistakes": "Laisser les coudes tomber sous les poignets.",
+      "variantsNotes": "Idéal en échauffement.",
+      "progressionNotes": "15–25 reps.",
+      "tags": [
+        "échauffement",
+        "épaules",
+        "mobilité"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000112",
+      "name": "Leg curl assis",
+      "alternativeNames": [
+        "Seated leg curl"
+      ],
+      "primaryMuscle": "HAMSTRINGS",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "CALVES",
+          "weightFactor": 0.2
+        }
+      ],
+      "movementPattern": "ISOLATION",
+      "trackingType": "WEIGHT_REPS",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "BEGINNER",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000008",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Bassin plaqué au siège, fléchir les genoux sous contrôle jusqu’en bas puis freiner la remontée.",
+      "commonMistakes": "Décoller le bassin en fin de série.",
+      "variantsNotes": "Pause 1s en contraction.",
+      "progressionNotes": "10–15 reps.",
+      "tags": [
+        "musculation",
+        "jambes",
+        "isolation"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000113",
+      "name": "Nordic hamstring curl",
+      "alternativeNames": [
+        "Nordic curl"
+      ],
+      "primaryMuscle": "HAMSTRINGS",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "GLUTES",
+          "weightFactor": 0.4
+        },
+        {
+          "muscleGroup": "CALVES",
+          "weightFactor": 0.3
+        }
+      ],
+      "movementPattern": "HINGE",
+      "trackingType": "BODYWEIGHT_REPS",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "ADVANCED",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000012",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Chevilles bloquées, descendre le buste vers le sol le plus lentement possible en gainant les hanches.",
+      "commonMistakes": "Casser au niveau des hanches au lieu de garder le corps aligné.",
+      "variantsNotes": "Avec élastique d’assistance.",
+      "progressionNotes": "3–8 excentriques lentes.",
+      "tags": [
+        "musculation",
+        "ischios",
+        "prévention"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000114",
+      "name": "Hyperextension inverse (Reverse hyper)",
+      "alternativeNames": [
+        "Reverse hyperextension"
+      ],
+      "primaryMuscle": "GLUTES",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "HAMSTRINGS",
+          "weightFactor": 0.5
+        },
+        {
+          "muscleGroup": "LOWER_BACK",
+          "weightFactor": 0.5
+        }
+      ],
+      "movementPattern": "HINGE",
+      "trackingType": "WEIGHT_REPS",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "INTERMEDIATE",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000003",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Buste allongé sur le banc face vers le bas, monter les jambes tendues jusqu’à l’horizontale.",
+      "commonMistakes": "Cambrer excessivement le bas du dos en haut.",
+      "variantsNotes": "Au poids du corps ou avec élastique.",
+      "progressionNotes": "12–15 reps.",
+      "tags": [
+        "musculation",
+        "chaîne postérieure",
+        "lombaires"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000115",
+      "name": "Extensions lombaires 45°",
+      "alternativeNames": [
+        "Back extension"
+      ],
+      "primaryMuscle": "LOWER_BACK",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "GLUTES",
+          "weightFactor": 0.5
+        },
+        {
+          "muscleGroup": "HAMSTRINGS",
+          "weightFactor": 0.4
+        }
+      ],
+      "movementPattern": "HINGE",
+      "trackingType": "WEIGHTED_BODYWEIGHT",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "BEGINNER",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000003",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Bassin calé sur le banc, fléchir aux hanches puis remonter jusqu’à l’alignement du buste.",
+      "commonMistakes": "Hyper-extension lombaire exagérée en haut.",
+      "variantsNotes": "Lesté avec disque contre la poitrine.",
+      "progressionNotes": "10–15 reps.",
+      "tags": [
+        "musculation",
+        "lombaires",
+        "prévention"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000116",
+      "name": "Superman au sol",
+      "alternativeNames": [
+        "Extension lombaire au sol"
+      ],
+      "primaryMuscle": "LOWER_BACK",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "GLUTES",
+          "weightFactor": 0.4
+        },
+        {
+          "muscleGroup": "UPPER_BACK",
+          "weightFactor": 0.3
+        }
+      ],
+      "movementPattern": "CORE",
+      "trackingType": "BODYWEIGHT_REPS",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "BEGINNER",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000012",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Allongé sur le ventre, décoller simultanément bras, poitrine et jambes 2 secondes.",
+      "commonMistakes": "À-coups cervicaux en regardant trop haut.",
+      "variantsNotes": "Alterné bras/jambe opposés (Bird-dog).",
+      "progressionNotes": "12–20 reps.",
+      "tags": [
+        "gainage",
+        "lombaires",
+        "réathlétisation"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000117",
+      "name": "Good morning élastique",
+      "alternativeNames": [
+        "Band good morning"
+      ],
+      "primaryMuscle": "LOWER_BACK",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "HAMSTRINGS",
+          "weightFactor": 0.5
+        },
+        {
+          "muscleGroup": "GLUTES",
+          "weightFactor": 0.4
+        }
+      ],
+      "movementPattern": "HINGE",
+      "trackingType": "BODYWEIGHT_REPS",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "BEGINNER",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000010",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Élastique sous les pieds et autour de la nuque, pousser les hanches en arrière dos droit.",
+      "commonMistakes": "Tirer sur la nuque.",
+      "variantsNotes": "Idéal en échauffement squat/soulevé.",
+      "progressionNotes": "15–20 reps.",
+      "tags": [
+        "échauffement",
+        "lombaires"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000118",
+      "name": "Hip thrust haltère",
+      "alternativeNames": [
+        "Dumbbell hip thrust"
+      ],
+      "primaryMuscle": "GLUTES",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "HAMSTRINGS",
+          "weightFactor": 0.4
+        },
+        {
+          "muscleGroup": "QUADS",
+          "weightFactor": 0.3
+        }
+      ],
+      "movementPattern": "HINGE",
+      "trackingType": "WEIGHT_REPS",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "BEGINNER",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000002",
+          "isRequired": true
+        },
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000003",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Omoplates sur le banc, haltère sur les hanches, pousser par les talons jusqu’à extension complète.",
+      "commonMistakes": "Cambrer les lombaires en haut.",
+      "variantsNotes": "Unilatéral au poids du corps.",
+      "progressionNotes": "10–15 reps.",
+      "tags": [
+        "musculation",
+        "fessiers"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000119",
+      "name": "Pull-through poulie basse",
+      "alternativeNames": [
+        "Cable pull-through"
+      ],
+      "primaryMuscle": "GLUTES",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "HAMSTRINGS",
+          "weightFactor": 0.5
+        },
+        {
+          "muscleGroup": "LOWER_BACK",
+          "weightFactor": 0.3
+        }
+      ],
+      "movementPattern": "HINGE",
+      "trackingType": "WEIGHT_REPS",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "BEGINNER",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000007",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Dos à la poulie, corde entre les jambes, pousser les hanches en arrière puis contracter les fessiers.",
+      "commonMistakes": "Tirer avec les bras.",
+      "variantsNotes": "Excellent pour apprendre le hinge.",
+      "progressionNotes": "12–15 reps.",
+      "tags": [
+        "musculation",
+        "fessiers",
+        "hinge"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000120",
+      "name": "Mollets debout haltères",
+      "alternativeNames": [
+        "Standing dumbbell calf raise"
+      ],
+      "primaryMuscle": "CALVES",
+      "secondaryMuscles": [],
+      "movementPattern": "ISOLATION",
+      "trackingType": "WEIGHT_REPS",
+      "weightEntryMode": "PER_DUMBBELL_BILATERAL",
+      "difficulty": "BEGINNER",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000002",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Debout sur une cale, haltères en main, descendre les talons à fond puis pousser sur la pointe.",
+      "commonMistakes": "Rebondir en bas sans étirement.",
+      "variantsNotes": "Unilatéral pour corriger les asymétries.",
+      "progressionNotes": "12–20 reps.",
+      "tags": [
+        "musculation",
+        "mollets"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000121",
+      "name": "Mollets à la presse",
+      "alternativeNames": [
+        "Leg press calf raise"
+      ],
+      "primaryMuscle": "CALVES",
+      "secondaryMuscles": [],
+      "movementPattern": "ISOLATION",
+      "trackingType": "WEIGHT_REPS",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "BEGINNER",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000008",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Pointes de pieds en bas du plateau, genoux quasi tendus, amplitude complète cheville.",
+      "commonMistakes": "Plier les genoux pendant la poussée.",
+      "variantsNotes": "Tempo lent 2-2-1.",
+      "progressionNotes": "12–20 reps.",
+      "tags": [
+        "musculation",
+        "mollets"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000122",
+      "name": "Mollets unilatéral marche / step",
+      "alternativeNames": [
+        "Single-leg calf raise"
+      ],
+      "primaryMuscle": "CALVES",
+      "secondaryMuscles": [],
+      "movementPattern": "ISOLATION",
+      "trackingType": "WEIGHTED_BODYWEIGHT",
+      "weightEntryMode": "UNILATERAL_PER_SIDE",
+      "difficulty": "BEGINNER",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000002",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Sur une marche, descendre le talon au maximum puis monter sur la pointe d’un pied.",
+      "commonMistakes": "Amplitude raccourcie.",
+      "variantsNotes": "Poids du corps ou haltère en main.",
+      "progressionNotes": "12–20 reps par côté.",
+      "tags": [
+        "musculation",
+        "mollets",
+        "course"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000123",
+      "name": "Adducteurs poulie basse",
+      "alternativeNames": [
+        "Cable hip adduction"
+      ],
+      "primaryMuscle": "ADDUCTORS",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "GLUTES",
+          "weightFactor": 0.2
+        }
+      ],
+      "movementPattern": "ISOLATION",
+      "trackingType": "WEIGHT_REPS",
+      "weightEntryMode": "UNILATERAL_PER_SIDE",
+      "difficulty": "BEGINNER",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000007",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Sangle à la cheville, ramener la jambe vers l’intérieur devant l’autre jambe.",
+      "commonMistakes": "Pivoter le bassin.",
+      "variantsNotes": "Avec élastique à domicile.",
+      "progressionNotes": "12–18 reps par côté.",
+      "tags": [
+        "musculation",
+        "adducteurs",
+        "prévention"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000124",
+      "name": "Copenhague plank",
+      "alternativeNames": [
+        "Planche Copenhague"
+      ],
+      "primaryMuscle": "ADDUCTORS",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "OBLIQUES",
+          "weightFactor": 0.6
+        },
+        {
+          "muscleGroup": "ABS",
+          "weightFactor": 0.4
+        }
+      ],
+      "movementPattern": "CORE",
+      "trackingType": "TIME",
+      "weightEntryMode": "UNILATERAL_PER_SIDE",
+      "difficulty": "INTERMEDIATE",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000003",
+          "isRequired": true
+        }
+      ],
+      "instructions": "En appui latéral sur l’avant-bras, pied supérieur posé sur un banc, maintenir le bassin aligné.",
+      "commonMistakes": "Laisser les hanches s’affaisser.",
+      "variantsNotes": "Genou sur le banc pour débuter.",
+      "progressionNotes": "20–40 s par côté.",
+      "tags": [
+        "gainage",
+        "adducteurs",
+        "prévention"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000125",
+      "name": "Curl inversé barre",
+      "alternativeNames": [
+        "Reverse barbell curl"
+      ],
+      "primaryMuscle": "FOREARMS",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "BICEPS",
+          "weightFactor": 0.6
+        }
+      ],
+      "movementPattern": "ISOLATION",
+      "trackingType": "WEIGHT_REPS",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "BEGINNER",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000001",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Prise en pronation (paumes vers le bas), fléchir les coudes en gardant les poignets neutres.",
+      "commonMistakes": "Casser les poignets ou balancer le buste.",
+      "variantsNotes": "À la barre EZ ou poulie.",
+      "progressionNotes": "10–15 reps.",
+      "tags": [
+        "musculation",
+        "avant-bras"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000126",
+      "name": "Marche du fermier (Farmer's walk)",
+      "alternativeNames": [
+        "Farmer carry"
+      ],
+      "primaryMuscle": "FOREARMS",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "UPPER_BACK",
+          "weightFactor": 0.6
+        },
+        {
+          "muscleGroup": "ABS",
+          "weightFactor": 0.5
+        },
+        {
+          "muscleGroup": "GLUTES",
+          "weightFactor": 0.3
+        }
+      ],
+      "movementPattern": "CARRY",
+      "trackingType": "WEIGHT_DISTANCE",
+      "weightEntryMode": "PER_DUMBBELL_BILATERAL",
+      "difficulty": "BEGINNER",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000002",
+          "isRequired": true
+        },
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000009",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Saisir deux charges lourdes, épaules basses et buste droit, marcher d’un pas fluide.",
+      "commonMistakes": "Laisser le buste pencher d’un côté ou courber le dos.",
+      "variantsNotes": "Unilatéral (Suitcase carry) pour les obliques.",
+      "progressionNotes": "20–40 m.",
+      "tags": [
+        "force",
+        "grip",
+        "gainage"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000127",
+      "name": "Suspension barre fixe",
+      "alternativeNames": [
+        "Dead hang"
+      ],
+      "primaryMuscle": "FOREARMS",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "LATS",
+          "weightFactor": 0.3
+        },
+        {
+          "muscleGroup": "UPPER_BACK",
+          "weightFactor": 0.3
+        }
+      ],
+      "movementPattern": "CARRY",
+      "trackingType": "TIME",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "BEGINNER",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000005",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Suspendu bras tendus à la barre, épaules actives ou relâchées selon l’objectif.",
+      "commonMistakes": "Se balancer.",
+      "variantsNotes": "Unilatéral ou lesté.",
+      "progressionNotes": "30–60 s.",
+      "tags": [
+        "grip",
+        "mobilité",
+        "épaules"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000128",
+      "name": "L-sit (équerre)",
+      "alternativeNames": [
+        "L-sit"
+      ],
+      "primaryMuscle": "ABS",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "QUADS",
+          "weightFactor": 0.3
+        },
+        {
+          "muscleGroup": "TRICEPS",
+          "weightFactor": 0.3
+        }
+      ],
+      "movementPattern": "CORE",
+      "trackingType": "TIME",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "ADVANCED",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000006",
+          "isRequired": true
+        }
+      ],
+      "instructions": "En appui sur les mains sur barres parallèles, maintenir les jambes tendues à l’horizontale.",
+      "commonMistakes": "Arrondir les épaules vers les oreilles.",
+      "variantsNotes": "Une jambe tendue ou genoux groupés (tuck L-sit).",
+      "progressionNotes": "10–30 s.",
+      "tags": [
+        "gainage",
+        "calisthénie",
+        "abdos"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000129",
+      "name": "Pallof press poulie",
+      "alternativeNames": [
+        "Cable Pallof press"
+      ],
+      "primaryMuscle": "OBLIQUES",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "ABS",
+          "weightFactor": 0.6
+        }
+      ],
+      "movementPattern": "CORE",
+      "trackingType": "WEIGHT_REPS",
+      "weightEntryMode": "UNILATERAL_PER_SIDE",
+      "difficulty": "BEGINNER",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000007",
+          "isRequired": true
+        }
+      ],
+      "instructions": "De profil face à la poulie, tendre les bras devant la poitrine en résistant à la rotation.",
+      "commonMistakes": "Laisser le buste tourner vers la poulie.",
+      "variantsNotes": "Avec élastique, ou en tenant 2s bras tendus.",
+      "progressionNotes": "10–15 reps par côté.",
+      "tags": [
+        "gainage",
+        "obliques",
+        "anti-rotation"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000130",
+      "name": "Russian twist lesté",
+      "alternativeNames": [
+        "Rotation russe"
+      ],
+      "primaryMuscle": "OBLIQUES",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "ABS",
+          "weightFactor": 0.5
+        }
+      ],
+      "movementPattern": "CORE",
+      "trackingType": "WEIGHT_REPS",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "BEGINNER",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000002",
+          "isRequired": true
+        },
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000009",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Assis en équilibre sur les fessiers, pivoter les épaules de chaque côté avec contrôle.",
+      "commonMistakes": "Bouger uniquement les bras sans tourner le buste.",
+      "variantsNotes": "Pieds au sol pour débuter.",
+      "progressionNotes": "16–24 reps totales.",
+      "tags": [
+        "abdos",
+        "obliques"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000131",
+      "name": "Woodchopper poulie",
+      "alternativeNames": [
+        "Bûcheron poulie"
+      ],
+      "primaryMuscle": "OBLIQUES",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "ABS",
+          "weightFactor": 0.5
+        },
+        {
+          "muscleGroup": "FRONT_DELTS",
+          "weightFactor": 0.2
+        }
+      ],
+      "movementPattern": "CORE",
+      "trackingType": "WEIGHT_REPS",
+      "weightEntryMode": "UNILATERAL_PER_SIDE",
+      "difficulty": "INTERMEDIATE",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000007",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Tirer le câble en diagonale de haut en bas (ou inversement) par rotation du tronc.",
+      "commonMistakes": "Tirer uniquement avec les bras.",
+      "variantsNotes": "En fente ou debout.",
+      "progressionNotes": "10–15 reps par côté.",
+      "tags": [
+        "gainage",
+        "obliques",
+        "explosivité"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000132",
+      "name": "Dragon flag (progression)",
+      "alternativeNames": [
+        "Dragon flag"
+      ],
+      "primaryMuscle": "ABS",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "LATS",
+          "weightFactor": 0.3
+        },
+        {
+          "muscleGroup": "OBLIQUES",
+          "weightFactor": 0.4
+        }
+      ],
+      "movementPattern": "CORE",
+      "trackingType": "BODYWEIGHT_REPS",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "ADVANCED",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000003",
+          "isRequired": true
+        }
+      ],
+      "instructions": "En appui sur les omoplates sur un banc, descendre le corps gainé sans plier aux hanches.",
+      "commonMistakes": "Cambrer ou plier les hanches.",
+      "variantsNotes": "Jambes groupées (tuck) pour débuter.",
+      "progressionNotes": "5–10 reps.",
+      "tags": [
+        "gainage",
+        "calisthénie"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000133",
+      "name": "Kettlebell snatch",
+      "alternativeNames": [
+        "Arraché kettlebell"
+      ],
+      "primaryMuscle": "FULL_BODY",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "GLUTES",
+          "weightFactor": 0.6
+        },
+        {
+          "muscleGroup": "HAMSTRINGS",
+          "weightFactor": 0.5
+        },
+        {
+          "muscleGroup": "FRONT_DELTS",
+          "weightFactor": 0.5
+        }
+      ],
+      "movementPattern": "HINGE",
+      "trackingType": "WEIGHT_REPS",
+      "weightEntryMode": "UNILATERAL_PER_SIDE",
+      "difficulty": "ADVANCED",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000009",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Propulser le kettlebell d’entre les jambes jusqu’au verrouillage au-dessus de la tête d’un mouvement fluide.",
+      "commonMistakes": "Frapper l’avant-bras en haut faute d’insertion précoce de la main.",
+      "variantsNotes": "Commencer par le swing à une main.",
+      "progressionNotes": "10–15 reps par bras.",
+      "tags": [
+        "kettlebell",
+        "explosivité",
+        "conditionnement"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000134",
+      "name": "Turkish get-up",
+      "alternativeNames": [
+        "Relevé turc"
+      ],
+      "primaryMuscle": "FULL_BODY",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "FRONT_DELTS",
+          "weightFactor": 0.5
+        },
+        {
+          "muscleGroup": "ABS",
+          "weightFactor": 0.6
+        },
+        {
+          "muscleGroup": "GLUTES",
+          "weightFactor": 0.4
+        }
+      ],
+      "movementPattern": "CORE",
+      "trackingType": "WEIGHT_REPS",
+      "weightEntryMode": "UNILATERAL_PER_SIDE",
+      "difficulty": "ADVANCED",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000009",
+          "isRequired": true
+        },
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000002",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Passer de la position allongée à debout et revenir au sol en gardant le bras verrouillé à la verticale.",
+      "commonMistakes": "Quitter le poids des yeux ou précipiter les étapes.",
+      "variantsNotes": "À vide ou léger au début.",
+      "progressionNotes": "3–5 reps par côté.",
+      "tags": [
+        "kettlebell",
+        "mobilité",
+        "gainage"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000135",
+      "name": "Thrusters barre / haltères",
+      "alternativeNames": [
+        "Thruster"
+      ],
+      "primaryMuscle": "FULL_BODY",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "QUADS",
+          "weightFactor": 0.7
+        },
+        {
+          "muscleGroup": "FRONT_DELTS",
+          "weightFactor": 0.6
+        },
+        {
+          "muscleGroup": "GLUTES",
+          "weightFactor": 0.5
+        }
+      ],
+      "movementPattern": "SQUAT",
+      "trackingType": "WEIGHT_REPS",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "INTERMEDIATE",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000001",
+          "isRequired": true
+        },
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000002",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Front squat complet suivi d’une poussée fluide au-dessus de la tête en utilisant l’élan des jambes.",
+      "commonMistakes": "Pousser avec les bras avant la fin de l’extension des jambes.",
+      "variantsNotes": "Avec haltères ou kettlebells.",
+      "progressionNotes": "8–15 reps.",
+      "tags": [
+        "cross-training",
+        "conditionnement",
+        "polyarticulaire"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000136",
+      "name": "Wall balls",
+      "alternativeNames": [
+        "Lancer ballon mur"
+      ],
+      "primaryMuscle": "FULL_BODY",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "QUADS",
+          "weightFactor": 0.6
+        },
+        {
+          "muscleGroup": "FRONT_DELTS",
+          "weightFactor": 0.5
+        },
+        {
+          "muscleGroup": "GLUTES",
+          "weightFactor": 0.4
+        }
+      ],
+      "movementPattern": "CONDITIONING",
+      "trackingType": "WEIGHT_REPS",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "BEGINNER",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000009",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Squat complet puis lancer la médecine-ball sur la cible murale à la remontée.",
+      "commonMistakes": "Ne pas casser la parallèle au squat.",
+      "variantsNotes": "Ajuster le poids et la hauteur de cible.",
+      "progressionNotes": "15–30 reps.",
+      "tags": [
+        "hyrox",
+        "conditionnement"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000137",
+      "name": "Muscle-up barre",
+      "alternativeNames": [
+        "Bar muscle-up"
+      ],
+      "primaryMuscle": "FULL_BODY",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "LATS",
+          "weightFactor": 0.7
+        },
+        {
+          "muscleGroup": "CHEST",
+          "weightFactor": 0.4
+        },
+        {
+          "muscleGroup": "TRICEPS",
+          "weightFactor": 0.5
+        }
+      ],
+      "movementPattern": "VERTICAL_PULL",
+      "trackingType": "BODYWEIGHT_REPS",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "ADVANCED",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000005",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Traction explosive suivie d’une transition rapide du buste au-dessus de la barre puis d’un dip.",
+      "commonMistakes": "Passer un coude après l’autre (chicken wing).",
+      "variantsNotes": "Strict ou kipping.",
+      "progressionNotes": "1–5 reps.",
+      "tags": [
+        "calisthénie",
+        "force"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000138",
+      "name": "Dips aux anneaux / barres",
+      "alternativeNames": [
+        "Dips triceps/pectoraux"
+      ],
+      "primaryMuscle": "CHEST",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "TRICEPS",
+          "weightFactor": 0.7
+        },
+        {
+          "muscleGroup": "FRONT_DELTS",
+          "weightFactor": 0.5
+        }
+      ],
+      "movementPattern": "VERTICAL_PUSH",
+      "trackingType": "WEIGHTED_BODYWEIGHT",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "INTERMEDIATE",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000006",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Descendre épaules sous les coudes en contrôlant la stabilité puis pousser bras tendus.",
+      "commonMistakes": "Épaules qui partent en avant sans contrôle.",
+      "variantsNotes": "Lesté à la ceinture.",
+      "progressionNotes": "6–12 reps.",
+      "tags": [
+        "musculation",
+        "calisthénie"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000139",
+      "name": "Développé incliné machine / Smith",
+      "alternativeNames": [
+        "Machine incline press"
+      ],
+      "primaryMuscle": "CHEST",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "FRONT_DELTS",
+          "weightFactor": 0.5
+        },
+        {
+          "muscleGroup": "TRICEPS",
+          "weightFactor": 0.4
+        }
+      ],
+      "movementPattern": "HORIZONTAL_PUSH",
+      "trackingType": "WEIGHT_REPS",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "BEGINNER",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000008",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Omoplates fixées au dossier, pousser dans l’axe sans décoller les épaules.",
+      "commonMistakes": "Verrouiller brutalement les coudes.",
+      "variantsNotes": "Prise convergente.",
+      "progressionNotes": "8–12 reps.",
+      "tags": [
+        "musculation",
+        "pectoraux"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000140",
+      "name": "Tirage vertical prise neutre",
+      "alternativeNames": [
+        "Neutral-grip lat pulldown"
+      ],
+      "primaryMuscle": "LATS",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "BICEPS",
+          "weightFactor": 0.5
+        },
+        {
+          "muscleGroup": "UPPER_BACK",
+          "weightFactor": 0.4
+        }
+      ],
+      "movementPattern": "VERTICAL_PULL",
+      "trackingType": "WEIGHT_REPS",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "BEGINNER",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000007",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Poitrine haute, tirer la poignée vers le haut des pectoraux en abaissant les épaules.",
+      "commonMistakes": "Tirer derrière la nuque ou arrondir le haut du dos.",
+      "variantsNotes": "Unilatéral à la poulie.",
+      "progressionNotes": "8–12 reps.",
+      "tags": [
+        "musculation",
+        "dos"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000141",
+      "name": "Rowing poitrine appuyée (Chest-supported)",
+      "alternativeNames": [
+        "Chest-supported row"
+      ],
+      "primaryMuscle": "UPPER_BACK",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "LATS",
+          "weightFactor": 0.6
+        },
+        {
+          "muscleGroup": "REAR_DELTS",
+          "weightFactor": 0.4
+        },
+        {
+          "muscleGroup": "BICEPS",
+          "weightFactor": 0.4
+        }
+      ],
+      "movementPattern": "HORIZONTAL_PULL",
+      "trackingType": "WEIGHT_REPS",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "BEGINNER",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000002",
+          "isRequired": true
+        },
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000003",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Buste posé sur banc incliné à 30–45°, tirer les haltères vers les hanches en serrant les omoplates.",
+      "commonMistakes": "Donner des à-coups avec la nuque.",
+      "variantsNotes": "Sur machine dédiée.",
+      "progressionNotes": "8–12 reps.",
+      "tags": [
+        "musculation",
+        "dos"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000142",
+      "name": "Curl marteau corde poulie",
+      "alternativeNames": [
+        "Cable hammer curl"
+      ],
+      "primaryMuscle": "BICEPS",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "FOREARMS",
+          "weightFactor": 0.6
+        }
+      ],
+      "movementPattern": "ISOLATION",
+      "trackingType": "WEIGHT_REPS",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "BEGINNER",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000007",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Prise neutre sur la corde, coudes fixes le long du buste, fléchir avec tension continue.",
+      "commonMistakes": "Avancer les coudes.",
+      "variantsNotes": "En unilatéral.",
+      "progressionNotes": "10–15 reps.",
+      "tags": [
+        "musculation",
+        "bras"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000143",
+      "name": "Kickback triceps poulie",
+      "alternativeNames": [
+        "Cable triceps kickback"
+      ],
+      "primaryMuscle": "TRICEPS",
+      "secondaryMuscles": [],
+      "movementPattern": "ISOLATION",
+      "trackingType": "WEIGHT_REPS",
+      "weightEntryMode": "UNILATERAL_PER_SIDE",
+      "difficulty": "BEGINNER",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000007",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Buste penché, bras parallèle au sol, tendre l’avant-bras en arrière sans bouger le coude.",
+      "commonMistakes": "Balancer l’épaule.",
+      "variantsNotes": "Sans poignée, directement sur la boule du câble.",
+      "progressionNotes": "12–15 reps par bras.",
+      "tags": [
+        "musculation",
+        "triceps"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000144",
+      "name": "Sissy squat",
+      "alternativeNames": [
+        "Sissy squat guidé / poids du corps"
+      ],
+      "primaryMuscle": "QUADS",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "ABS",
+          "weightFactor": 0.3
+        }
+      ],
+      "movementPattern": "SQUAT",
+      "trackingType": "BODYWEIGHT_REPS",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "INTERMEDIATE",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000012",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Bassin en extension aligné avec le buste, avancer les genoux en se penchant en arrière.",
+      "commonMistakes": "Plier aux hanches.",
+      "variantsNotes": "En se tenant d’une main à un support.",
+      "progressionNotes": "8–15 reps.",
+      "tags": [
+        "musculation",
+        "quadriceps"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000145",
+      "name": "Goblet squat kettlebell / haltère",
+      "alternativeNames": [
+        "Goblet squat"
+      ],
+      "primaryMuscle": "QUADS",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "GLUTES",
+          "weightFactor": 0.6
+        },
+        {
+          "muscleGroup": "ABS",
+          "weightFactor": 0.4
+        }
+      ],
+      "movementPattern": "SQUAT",
+      "trackingType": "WEIGHT_REPS",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "BEGINNER",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000009",
+          "isRequired": true
+        },
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000002",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Charge collée contre la poitrine, coudes entre les genoux en bas, buste droit.",
+      "commonMistakes": "Talons qui décollent.",
+      "variantsNotes": "Pause 2s en bas.",
+      "progressionNotes": "10–15 reps.",
+      "tags": [
+        "musculation",
+        "jambes"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000146",
+      "name": "Rameur — Fractionné 500 m",
+      "alternativeNames": [
+        "Rowing 500m intervals"
+      ],
+      "primaryMuscle": "CARDIO",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "LATS",
+          "weightFactor": 0.4
+        },
+        {
+          "muscleGroup": "QUADS",
+          "weightFactor": 0.4
+        }
+      ],
+      "movementPattern": "CONDITIONING",
+      "trackingType": "DISTANCE_TIME",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "INTERMEDIATE",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000015",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Enchaîner des blocs de 500 m à allure soutenue avec 1:30–2:00 de récupération.",
+      "commonMistakes": "Tirer avec les bras avant de pousser avec les jambes.",
+      "variantsNotes": "5 × 500 m ou 8 × 250 m.",
+      "progressionNotes": "Viser un split régulier sur toutes les séries.",
+      "tags": [
+        "cardio",
+        "rameur",
+        "endurance"
+      ],
+      "isBuiltIn": true,
+      "paceUnit": "MIN_PER_500M"
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000147",
+      "name": "Vélo — Intervalles PMA (30/30)",
+      "alternativeNames": [
+        "Cycling VO2max intervals"
+      ],
+      "primaryMuscle": "CARDIO",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "QUADS",
+          "weightFactor": 0.5
+        },
+        {
+          "muscleGroup": "CALVES",
+          "weightFactor": 0.3
+        }
+      ],
+      "movementPattern": "CONDITIONING",
+      "trackingType": "DISTANCE_TIME",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "INTERMEDIATE",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000014",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Alterner 30 s à haute cadence/puissance et 30 s de récupération active souple.",
+      "commonMistakes": "Partir trop fort et s’effondrer sur les dernières répétitions.",
+      "variantsNotes": "2 à 3 blocs de 8–10 minutes.",
+      "progressionNotes": "Maintenir la cadence cible (> 90 rpm).",
+      "tags": [
+        "cardio",
+        "vélo",
+        "endurance"
+      ],
+      "isBuiltIn": true,
+      "paceUnit": "KM_PER_H"
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000148",
+      "name": "Natation — Pull-buoy & technique",
+      "alternativeNames": [
+        "Swimming pull-buoy"
+      ],
+      "primaryMuscle": "CARDIO",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "LATS",
+          "weightFactor": 0.6
+        },
+        {
+          "muscleGroup": "TRICEPS",
+          "weightFactor": 0.4
+        }
+      ],
+      "movementPattern": "CONDITIONING",
+      "trackingType": "DISTANCE_TIME",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "BEGINNER",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000013",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Pull-buoy entre les cuisses, travailler l’allonge, la prise d’eau et la respiration bilatérale.",
+      "commonMistakes": "Croiser les bras devant l’axe du corps.",
+      "variantsNotes": "Avec plaquettes légères.",
+      "progressionNotes": "Séries de 100 m à 400 m.",
+      "tags": [
+        "natation",
+        "endurance",
+        "technique"
+      ],
+      "isBuiltIn": true,
+      "paceUnit": "MIN_PER_100M"
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000149",
+      "name": "Course à pied — Côtes courtes",
+      "alternativeNames": [
+        "Hill sprints"
+      ],
+      "primaryMuscle": "CARDIO",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "GLUTES",
+          "weightFactor": 0.5
+        },
+        {
+          "muscleGroup": "CALVES",
+          "weightFactor": 0.5
+        },
+        {
+          "muscleGroup": "QUADS",
+          "weightFactor": 0.4
+        }
+      ],
+      "movementPattern": "CONDITIONING",
+      "trackingType": "DISTANCE_TIME",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "INTERMEDIATE",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000012",
+          "isRequired": true
+        }
+      ],
+      "instructions": "En côte (5–8 %), sprints de 10 à 20 s avec montée de genoux dynamique et récup en descente.",
+      "commonMistakes": "Se pencher trop en avant ou taper du talon.",
+      "variantsNotes": "6 à 10 répétitions.",
+      "progressionNotes": "Récupération complète entre sprints.",
+      "tags": [
+        "course",
+        "trail",
+        "explosivité"
+      ],
+      "isBuiltIn": true,
+      "paceUnit": "MIN_PER_KM"
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000150",
+      "name": "Corde à sauter — Double-unders",
+      "alternativeNames": [
+        "Double-unders"
+      ],
+      "primaryMuscle": "CARDIO",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "CALVES",
+          "weightFactor": 0.6
+        },
+        {
+          "muscleGroup": "FOREARMS",
+          "weightFactor": 0.3
+        }
+      ],
+      "movementPattern": "CONDITIONING",
+      "trackingType": "BODYWEIGHT_REPS",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "INTERMEDIATE",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000016",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Saut droit et léger, rotation rapide des poignets pour faire passer la corde deux fois par saut.",
+      "commonMistakes": "Lever les genoux ou écarter les bras.",
+      "variantsNotes": "Alterner 2 simples / 1 double pour apprendre.",
+      "progressionNotes": "Séries de 20–50 reps.",
+      "tags": [
+        "cardio",
+        "conditionnement",
+        "cross-training"
+      ],
+      "isBuiltIn": true
     }
   ]
 }

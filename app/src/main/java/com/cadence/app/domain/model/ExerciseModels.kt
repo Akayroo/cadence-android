@@ -51,6 +51,7 @@ data class Exercise(
     val mediaType: MediaType = MediaType.NONE,
     val mediaLicense: String = "",
     val isBuiltIn: Boolean = false,
+    val isFavorite: Boolean = false,
     val isArchived: Boolean = false,
     val updatedAt: Instant,
 )
@@ -63,5 +64,6 @@ data class ExerciseFilter(
     val difficulty: DifficultyLevel? = null,
     val equipmentId: String? = null,
     val onlyAvailableEquipment: Boolean = false,
+    val favoritesOnly: Boolean = false,
     val includeArchived: Boolean = false,
 )

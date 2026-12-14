@@ -41,6 +41,7 @@ object DatabaseModule {
             CadenceMigrations.MIGRATION_4_5,
             CadenceMigrations.MIGRATION_5_6,
             CadenceMigrations.MIGRATION_6_7,
+            CadenceMigrations.MIGRATION_7_8,
         )
         .build()
 

@@ -101,6 +101,16 @@ class ExerciseListViewModel @Inject constructor(
         filterState.update { it.copy(onlyAvailableEquipment = !it.onlyAvailableEquipment) }
     }
 
+    fun toggleFavoritesOnly() {
+        filterState.update { it.copy(favoritesOnly = !it.favoritesOnly) }
+    }
+
+    fun toggleFavorite(exercise: Exercise) {
+        viewModelScope.launch {
+            exerciseRepository.setFavorite(exercise.id, !exercise.isFavorite)
+        }
+    }
+
     fun toggleIncludeArchived() {
         filterState.update { it.copy(includeArchived = !it.includeArchived) }
     }

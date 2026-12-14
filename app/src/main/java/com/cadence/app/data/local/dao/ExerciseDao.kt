@@ -52,6 +52,9 @@ interface ExerciseDao {
     @Query("UPDATE exercises SET is_archived = :isArchived, updated_at = :updatedAt WHERE id = :exerciseId")
     suspend fun updateArchived(exerciseId: String, isArchived: Boolean, updatedAt: Long)
 
+    @Query("UPDATE exercises SET is_favorite = :isFavorite, updated_at = :updatedAt WHERE id = :exerciseId")
+    suspend fun updateFavorite(exerciseId: String, isFavorite: Boolean, updatedAt: Long)
+
     @Transaction
     suspend fun upsertExerciseWithDetails(
         exercise: ExerciseEntity,
