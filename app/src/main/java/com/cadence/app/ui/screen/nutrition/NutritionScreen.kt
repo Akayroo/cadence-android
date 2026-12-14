@@ -18,8 +18,14 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Analytics
+import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Flag
+import androidx.compose.material.icons.filled.QrCodeScanner
+import androidx.compose.material.icons.filled.RestaurantMenu
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -41,8 +47,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -229,34 +237,52 @@ fun NutritionScreen(
             }
         }
 
-        // Quick navigation pills
+        // Quick navigation grid (3x2 tiles, icon + single-line label)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            OutlinedButton(onClick = onOpenFoods, modifier = Modifier.weight(1f)) {
-                Text(text = stringResource(id = R.string.nutrition_action_foods))
-            }
-            OutlinedButton(onClick = onOpenTemplates, modifier = Modifier.weight(1f)) {
-                Text(text = stringResource(id = R.string.nutrition_action_templates))
-            }
-            OutlinedButton(onClick = onOpenGoals, modifier = Modifier.weight(1f)) {
-                Text(text = stringResource(id = R.string.nutrition_action_goals))
-            }
+            NutritionQuickTile(
+                icon = Icons.Filled.RestaurantMenu,
+                label = stringResource(id = R.string.nutrition_action_foods),
+                onClick = onOpenFoods,
+                modifier = Modifier.weight(1f),
+            )
+            NutritionQuickTile(
+                icon = Icons.Filled.Bookmark,
+                label = stringResource(id = R.string.nutrition_action_templates),
+                onClick = onOpenTemplates,
+                modifier = Modifier.weight(1f),
+            )
+            NutritionQuickTile(
+                icon = Icons.Filled.Flag,
+                label = stringResource(id = R.string.nutrition_action_goals),
+                onClick = onOpenGoals,
+                modifier = Modifier.weight(1f),
+            )
         }
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            OutlinedButton(onClick = onOpenRecipes, modifier = Modifier.weight(1f)) {
-                Text(text = stringResource(id = R.string.nutrition_action_recipes))
-            }
-            OutlinedButton(onClick = onOpenScanner, modifier = Modifier.weight(1f)) {
-                Text(text = stringResource(id = R.string.nutrition_action_scanner))
-            }
-            OutlinedButton(onClick = onOpenInsights, modifier = Modifier.weight(1f)) {
-                Text(text = stringResource(id = R.string.nutrition_action_insights))
-            }
+            NutritionQuickTile(
+                icon = Icons.AutoMirrored.Filled.MenuBook,
+                label = stringResource(id = R.string.nutrition_action_recipes),
+                onClick = onOpenRecipes,
+                modifier = Modifier.weight(1f),
+            )
+            NutritionQuickTile(
+                icon = Icons.Filled.QrCodeScanner,
+                label = stringResource(id = R.string.nutrition_action_scanner),
+                onClick = onOpenScanner,
+                modifier = Modifier.weight(1f),
+            )
+            NutritionQuickTile(
+                icon = Icons.Filled.Analytics,
+                label = stringResource(id = R.string.nutrition_action_insights),
+                onClick = onOpenInsights,
+                modifier = Modifier.weight(1f),
+            )
         }
 
         // Meals by MealType
@@ -383,6 +409,42 @@ fun NutritionScreen(
                 savingTemplateMeal = null
             },
         )
+    }
+}
+
+@Composable
+private fun NutritionQuickTile(
+    icon: ImageVector,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Card(
+        modifier = modifier.clickable(onClick = onClick),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        ),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp, vertical = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 

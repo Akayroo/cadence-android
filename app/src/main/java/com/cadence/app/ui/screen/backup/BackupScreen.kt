@@ -152,16 +152,16 @@ fun BackupScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Row(
+            Column(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Button(
                     onClick = {
                         exportJsonLauncher.launch("cadence_backup_${LocalDate.now()}.json")
                     },
                     enabled = !uiState.isBusy,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(text = stringResource(id = R.string.backup_export_json_button))
                 }
@@ -170,7 +170,7 @@ fun BackupScreen(
                         importJsonLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
                     },
                     enabled = !uiState.isBusy,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(text = stringResource(id = R.string.backup_import_json_button))
                 }
@@ -192,21 +192,21 @@ fun BackupScreen(
                     MaterialTheme.colorScheme.onSurfaceVariant
                 },
             )
-            Row(
+            Column(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 OutlinedButton(
                     onClick = { pickSafFolderLauncher.launch(null) },
                     enabled = !uiState.isBusy,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(text = stringResource(id = R.string.backup_saf_pick_folder_button))
                 }
                 Button(
                     onClick = viewModel::quickBackupToFolder,
                     enabled = hasFolder && !uiState.isBusy,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(text = stringResource(id = R.string.backup_quick_save_button))
                 }

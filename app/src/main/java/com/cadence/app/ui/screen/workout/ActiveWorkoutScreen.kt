@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -566,15 +568,28 @@ private fun SetLogRow(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Box {
-                    TextButton(onClick = { showSetMenu = true }) {
-                        val badge = when (setLog.setType) {
-                            SetType.NORMAL -> "${setLog.setNumber}"
-                            SetType.WARMUP -> "É"
-                            SetType.FAILURE -> "${setLog.setNumber}*"
-                            SetType.DROP_SET -> "${setLog.setNumber}D"
-                            SetType.AMRAP -> "${setLog.setNumber}+"
+                    val badge = when (setLog.setType) {
+                        SetType.NORMAL -> "${setLog.setNumber}"
+                        SetType.WARMUP -> "É"
+                        SetType.FAILURE -> "${setLog.setNumber}*"
+                        SetType.DROP_SET -> "${setLog.setNumber}D"
+                        SetType.AMRAP -> "${setLog.setNumber}+"
+                    }
+                    Surface(
+                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier
+                            .size(width = 34.dp, height = 34.dp)
+                            .clickable { showSetMenu = true },
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(
+                                text = badge,
+                                style = MaterialTheme.typography.titleSmall,
+                                maxLines = 1,
+                                softWrap = false,
+                            )
                         }
-                        Text(text = badge, style = MaterialTheme.typography.titleMedium)
                     }
                     DropdownMenu(
                         expanded = showSetMenu,
@@ -605,71 +620,90 @@ private fun SetLogRow(
                         UnitFormatter.formatWeight(kg, weightUnit)
                     } ?: "—"
                     val headerWeight = stringResource(id = R.string.workout_set_header_weight)
-                    Row(
-                        modifier = Modifier.weight(1f),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(2.dp),
-                    ) {
-                        TextButton(onClick = { onAdjustWeight(-weightStepKg) }) { Text(text = "−") }
-                        Text(
-                            text = weightLabel,
-                            style = MaterialTheme.typography.bodyLarge,
-                            modifier = Modifier
-                                .clickable { onOpenKeypad(KeypadField.WEIGHT, headerWeight) }
-                                .padding(horizontal = 4.dp, vertical = 8.dp),
-                        )
-                        TextButton(onClick = { onAdjustWeight(weightStepKg) }) { Text(text = "+") }
-                    }
+                    CompactValueStepper(
+                        label = weightLabel,
+                        onDecrement = { onAdjustWeight(-weightStepKg) },
+                        onIncrement = { onAdjustWeight(weightStepKg) },
+                        onTapValue = { onOpenKeypad(KeypadField.WEIGHT, headerWeight) },
+                        modifier = Modifier.weight(1.25f),
+                    )
                 }
 
                 if (showsReps) {
                     val repsLabel = setLog.reps?.let { "$it r" } ?: "— r"
                     val headerReps = stringResource(id = R.string.workout_set_header_reps)
-                    Row(
+                    CompactValueStepper(
+                        label = repsLabel,
+                        onDecrement = { onAdjustReps(-1) },
+                        onIncrement = { onAdjustReps(1) },
+                        onTapValue = { onOpenKeypad(KeypadField.REPS, headerReps) },
                         modifier = Modifier.weight(1f),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(2.dp),
-                    ) {
-                        TextButton(onClick = { onAdjustReps(-1) }) { Text(text = "−") }
-                        Text(
-                            text = repsLabel,
-                            style = MaterialTheme.typography.bodyLarge,
-                            modifier = Modifier
-                                .clickable { onOpenKeypad(KeypadField.REPS, headerReps) }
-                                .padding(horizontal = 4.dp, vertical = 8.dp),
-                        )
-                        TextButton(onClick = { onAdjustReps(1) }) { Text(text = "+") }
-                    }
+                    )
                 }
 
                 if (showsDistance) {
                     val distLabel = setLog.distanceMeters?.let { UnitFormatter.formatDistance(it) } ?: "— m"
                     val headerDist = stringResource(id = R.string.workout_set_header_distance)
-                    TextButton(
-                        onClick = { onOpenKeypad(KeypadField.DISTANCE_METERS, headerDist) },
-                        modifier = Modifier.weight(1f),
+                    Surface(
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .clickable { onOpenKeypad(KeypadField.DISTANCE_METERS, headerDist) },
                     ) {
-                        Text(text = distLabel)
+                        Box(
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = distLabel,
+                                style = MaterialTheme.typography.bodyMedium,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                     }
                 }
 
                 if (showsDuration) {
                     val durLabel = setLog.durationSeconds?.let { UnitFormatter.formatDuration(it) } ?: "— s"
                     val headerDur = stringResource(id = R.string.workout_set_header_time)
-                    TextButton(
-                        onClick = { onOpenKeypad(KeypadField.DURATION_SECONDS, headerDur) },
-                        modifier = Modifier.weight(1f),
+                    Surface(
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .clickable { onOpenKeypad(KeypadField.DURATION_SECONDS, headerDur) },
                     ) {
-                        Text(text = durLabel)
+                        Box(
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = durLabel,
+                                style = MaterialTheme.typography.bodyMedium,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                     }
                 }
 
                 // 1-tap RIR selector (0..4)
                 Box {
-                    TextButton(onClick = { showRirMenu = true }) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier.clickable { showRirMenu = true },
+                    ) {
                         Text(
-                            text = setLog.rir?.let { "RIR $it" } ?: "RIR",
+                            text = setLog.rir?.let { "R$it" } ?: "RIR",
                             style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
                         )
                     }
                     DropdownMenu(
@@ -695,7 +729,10 @@ private fun SetLogRow(
                     }
                 }
 
-                IconButton(onClick = onToggleCompleted) {
+                IconButton(
+                    onClick = onToggleCompleted,
+                    modifier = Modifier.size(36.dp),
+                ) {
                     Icon(
                         imageVector = if (setLog.isCompleted) {
                             Icons.Filled.CheckCircle
@@ -743,6 +780,67 @@ private fun SetLogRow(
                         )
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CompactValueStepper(
+    label: String,
+    onDecrement: () -> Unit,
+    onIncrement: () -> Unit,
+    onTapValue: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = RoundedCornerShape(8.dp),
+        modifier = modifier,
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(width = 28.dp, height = 34.dp)
+                    .clickable(onClick = onDecrement),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = "−",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .clickable(onClick = onTapValue)
+                    .padding(vertical = 7.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .size(width = 28.dp, height = 34.dp)
+                    .clickable(onClick = onIncrement),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = "+",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
             }
         }
     }
