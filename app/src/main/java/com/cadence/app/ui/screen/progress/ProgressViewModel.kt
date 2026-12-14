@@ -9,6 +9,7 @@ import com.cadence.app.core.model.SetType
 import com.cadence.app.core.model.WeightUnit
 import com.cadence.app.data.preferences.UserPreferencesRepository
 import com.cadence.app.domain.model.BodyMetric
+import com.cadence.app.domain.model.DailyCheckIn
 import com.cadence.app.domain.model.Exercise
 import com.cadence.app.domain.model.ExerciseSessionStats
 import com.cadence.app.domain.model.PersonalRecord
@@ -16,12 +17,17 @@ import com.cadence.app.domain.model.StagnationAlert
 import com.cadence.app.domain.model.WeightTrendPoint
 import com.cadence.app.domain.model.WorkoutSession
 import com.cadence.app.domain.repository.BodyMetricRepository
+import com.cadence.app.domain.repository.DailyCheckInRepository
 import com.cadence.app.domain.repository.ExerciseRepository
+import com.cadence.app.domain.repository.NutritionRepository
 import com.cadence.app.domain.repository.PersonalRecordRepository
 import com.cadence.app.domain.repository.WorkoutRepository
 import com.cadence.app.domain.usecase.EffectiveWeightCalculator
+import com.cadence.app.domain.usecase.NutritionCalculator
 import com.cadence.app.domain.usecase.OneRmCalculator
 import com.cadence.app.domain.usecase.StagnationDetector
+import com.cadence.app.domain.usecase.TrainingLoadSummary
+import com.cadence.app.domain.usecase.TrainingLoadUseCase
 import com.cadence.app.domain.usecase.VolumeCalculator
 import com.cadence.app.domain.usecase.WeightTrendCalculator
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -49,6 +55,8 @@ data class ProgressUiState(
     val weeklyMuscleVolume: List<Pair<MuscleGroup, Double>> = emptyList(),
     val bodyMetrics: List<BodyMetric> = emptyList(),
     val weightTrendPoints: List<WeightTrendPoint> = emptyList(),
+    val trainingLoad: TrainingLoadSummary? = null,
+    val dailyKcalHistory: List<Pair<LocalDate, Double>> = emptyList(),
 )
 
 @HiltViewModel
@@ -57,25 +65,48 @@ class ProgressViewModel @Inject constructor(
     exerciseRepository: ExerciseRepository,
     personalRecordRepository: PersonalRecordRepository,
     private val bodyMetricRepository: BodyMetricRepository,
+    dailyCheckInRepository: DailyCheckInRepository,
+    private val nutritionRepository: NutritionRepository,
     preferencesRepository: UserPreferencesRepository,
     private val effectiveWeightCalculator: EffectiveWeightCalculator,
     private val oneRmCalculator: OneRmCalculator,
     private val volumeCalculator: VolumeCalculator,
     private val stagnationDetector: StagnationDetector,
     private val weightTrendCalculator: WeightTrendCalculator,
+    private val trainingLoadUseCase: TrainingLoadUseCase,
+    private val nutritionCalculator: NutritionCalculator,
 ) : ViewModel() {
 
     private val selectedExerciseIdState = MutableStateFlow<String?>(null)
     private val selectedFormulaState = MutableStateFlow(OneRmFormula.EPLEY)
+    private val dailyKcalState = MutableStateFlow<List<Pair<LocalDate, Double>>>(emptyList())
+
+    init {
+        viewModelScope.launch {
+            val today = LocalDate.now()
+            val meals = nutritionRepository.getMealsInRange(today.minusDays(29), today)
+            val grouped = meals
+                .groupBy { it.date }
+                .entries
+                .sortedBy { it.key }
+                .map { (d, dayMeals) ->
+                    d to nutritionCalculator.calculateDailySummary(d, dayMeals, 0, null).consumed.kcal
+                }
+                .filter { it.second > 0.0 }
+            dailyKcalState.value = grouped
+        }
+    }
 
     val uiState: StateFlow<ProgressUiState> = combine(
         workoutRepository.observeCompletedSessions(),
         exerciseRepository.observeAll(),
         personalRecordRepository.observeAll(),
         bodyMetricRepository.observeAllDesc(),
+        dailyCheckInRepository.observeByDate(LocalDate.now()),
         preferencesRepository.userPreferences,
         selectedExerciseIdState,
         selectedFormulaState,
+        dailyKcalState,
     ) { values ->
         @Suppress("UNCHECKED_CAST")
         val sessions = values[0] as List<WorkoutSession>
@@ -85,9 +116,12 @@ class ProgressViewModel @Inject constructor(
         val allRecords = values[2] as List<PersonalRecord>
         @Suppress("UNCHECKED_CAST")
         val bodyMetrics = values[3] as List<BodyMetric>
-        val prefs = values[4] as com.cadence.app.data.preferences.UserPreferences
-        val requestedExId = values[5] as String?
-        val formula = values[6] as OneRmFormula
+        val todayCheckIn = values[4] as DailyCheckIn?
+        val prefs = values[5] as com.cadence.app.data.preferences.UserPreferences
+        val requestedExId = values[6] as String?
+        val formula = values[7] as OneRmFormula
+        @Suppress("UNCHECKED_CAST")
+        val kcalHistory = values[8] as List<Pair<LocalDate, Double>>
 
         val exercisesById = allExercises.associateBy { it.id }
         val performedIds = sessions
@@ -126,6 +160,7 @@ class ProgressViewModel @Inject constructor(
 
         val alerts = stagnationDetector.detectAll(sessions, exercisesById, today)
         val trendPoints = weightTrendCalculator(bodyMetrics)
+        val trainingLoad = trainingLoadUseCase(sessions, todayCheckIn, today)
 
         ProgressUiState(
             weightUnit = prefs.weightUnit,
@@ -138,6 +173,8 @@ class ProgressViewModel @Inject constructor(
             weeklyMuscleVolume = weeklyVolume,
             bodyMetrics = bodyMetrics,
             weightTrendPoints = trendPoints,
+            trainingLoad = trainingLoad,
+            dailyKcalHistory = kcalHistory,
         )
     }.stateIn(
         scope = viewModelScope,

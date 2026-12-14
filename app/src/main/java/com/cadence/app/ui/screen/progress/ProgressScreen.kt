@@ -54,6 +54,10 @@ import com.cadence.app.core.model.WeightUnit
 import com.cadence.app.domain.model.BodyMetric
 import com.cadence.app.domain.model.Exercise
 import com.cadence.app.domain.model.PersonalRecord
+import com.cadence.app.domain.usecase.TrainingLoadStatus
+import com.cadence.app.domain.usecase.TrainingLoadSummary
+import com.cadence.app.ui.components.CadenceCard
+import com.cadence.app.ui.components.CadenceProgressBar
 import com.cadence.app.ui.model.labelRes
 import com.patrykandpatrick.vico.compose.cartesian.CartesianChartHost
 import com.patrykandpatrick.vico.compose.cartesian.axis.rememberBottom
@@ -322,6 +326,12 @@ private fun WeeklyVolumeTab(uiState: ProgressUiState) {
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
+        uiState.trainingLoad?.let { load ->
+            item {
+                TrainingLoadCard(load = load)
+            }
+        }
+
         item {
             Text(
                 text = stringResource(id = R.string.progress_weekly_volume_title),
@@ -441,6 +451,16 @@ private fun BodyMetricsTab(
                 rawSeries = uiState.weightTrendPoints.map { it.rawWeightKg },
                 ewmaSeries = uiState.weightTrendPoints.map { it.ewmaKg },
             )
+        }
+
+        if (uiState.dailyKcalHistory.isNotEmpty()) {
+            item {
+                val avgKcal = uiState.dailyKcalHistory.map { it.second }.average().toInt()
+                ChartCard(
+                    title = "Apport calorique (30j · moy. $avgKcal kcal)",
+                    seriesData = uiState.dailyKcalHistory.map { it.second },
+                )
+            }
         }
 
         if (uiState.bodyMetrics.isEmpty()) {
@@ -575,6 +595,58 @@ private fun DualWeightChartCard(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun TrainingLoadCard(load: TrainingLoadSummary) {
+    val statusColor = when (load.status) {
+        TrainingLoadStatus.OPTIMAL -> MaterialTheme.colorScheme.primary
+        TrainingLoadStatus.HIGH_FATIGUE -> MaterialTheme.colorScheme.error
+        TrainingLoadStatus.UNDER_LOAD -> MaterialTheme.colorScheme.secondary
+        TrainingLoadStatus.INSUFFICIENT_DATA -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    CadenceCard {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = "Charge & Récupération",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            Text(
+                text = "${load.readinessScore}/100",
+                style = MaterialTheme.typography.titleMedium,
+                color = statusColor,
+            )
+        }
+        CadenceProgressBar(
+            progress = load.readinessScore / 100f,
+            color = statusColor,
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = "Charge 7j : ${load.acuteLoad7d.toInt()} u.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = load.acwr?.let { "ACWR : ${UnitFormatter.formatDecimal(it, 2)}" } ?: "ACWR : —",
+                style = MaterialTheme.typography.labelLarge,
+                color = statusColor,
+            )
+        }
+        Text(
+            text = load.summaryText,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

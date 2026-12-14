@@ -43,6 +43,7 @@ import com.cadence.app.R
 import com.cadence.app.core.model.MediaType
 import com.cadence.app.domain.model.Equipment
 import com.cadence.app.domain.model.Exercise
+import com.cadence.app.ui.components.MuscleMapDiagram
 import com.cadence.app.ui.model.labelRes
 import java.io.File
 
@@ -144,6 +145,10 @@ private fun ExerciseDetailContent(
         }
 
         DetailCard(title = stringResource(id = R.string.exercise_detail_primary_muscle)) {
+            MuscleMapDiagram(
+                primaryMuscle = exercise.primaryMuscle,
+                secondaryMuscles = exercise.secondaryMuscles.map { it.muscleGroup },
+            )
             DetailRow(
                 label = stringResource(id = R.string.exercise_detail_primary_muscle),
                 value = stringResource(id = exercise.primaryMuscle.labelRes()),
