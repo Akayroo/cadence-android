@@ -288,7 +288,7 @@
     <string name="action_close">Fermer</string>
 
     <string name="settings_section_about">Application &amp; confidentialité</string>
-    <string name="settings_privacy_summary">Données stockées uniquement sur cet appareil. Aucune permission réseau active dans cette version.</string>
+    <string name="settings_privacy_summary">Données stockées localement sur cet appareil. Le réseau est utilisé uniquement à votre demande (mises à jour GitHub ou IA optionnelle).</string>
     <string name="settings_version_label">Version</string>
 
     <!-- Routines & Home Program -->
