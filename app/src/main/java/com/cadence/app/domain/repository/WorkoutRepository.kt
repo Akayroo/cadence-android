@@ -23,6 +23,7 @@ interface WorkoutRepository {
     suspend fun replaceExerciseInLog(exerciseLogId: String, newExerciseId: String)
     suspend fun setExerciseSkipped(exerciseLogId: String, isSkipped: Boolean)
     suspend fun setSupersetGroup(exerciseLogId: String, supersetGroupId: String?)
+    suspend fun moveExerciseLog(sessionId: String, exerciseLogId: String, delta: Int)
     suspend fun removeExerciseLog(exerciseLogId: String)
     suspend fun upsertSetLog(setLog: SetLog)
     suspend fun deleteSetLog(setLogId: String)

@@ -556,4 +556,12 @@
     <string name="settings_ai_local_url_label">URL serveur Ollama / llama.cpp</string>
     <string name="settings_ai_save_button">Enregistrer la config IA</string>
     <string name="settings_ai_test_button">Tester un résumé hebdo IA</string>
+
+    <!-- Améliorations UX & Fonctionnelles -->
+    <string name="workout_action_move_up">Monter</string>
+    <string name="workout_action_move_down">Descendre</string>
+    <string name="workout_action_add_warmup">+ Échauffement (3 séries)</string>
+    <string name="nutrition_training_day_adjusted">Cible ajustée (jour d’entraînement) : %1$d kcal · %2$d g G</string>
+    <string name="food_import_csv_button">Importer CSV</string>
+    <string name="food_import_csv_result">%1$d aliment(s) importé(s) depuis CSV.</string>
 </resources>

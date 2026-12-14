@@ -1,11 +1,15 @@
 package com.cadence.app.ui.screen.nutrition
 
+import android.content.Context
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.cadence.app.R
 import com.cadence.app.core.model.FoodSource
 import com.cadence.app.core.model.MealType
 import com.cadence.app.core.model.NutritionGoalType
 import com.cadence.app.core.model.NutritionReferenceUnit
+import com.cadence.app.data.serialization.FoodCsvImporter
 import com.cadence.app.domain.model.DailyCheckIn
 import com.cadence.app.domain.model.DailyNutritionSummary
 import com.cadence.app.domain.model.Food
@@ -17,10 +21,16 @@ import com.cadence.app.domain.model.NutritionGoal
 import com.cadence.app.domain.model.Recipe
 import com.cadence.app.domain.model.RecipeIngredient
 import com.cadence.app.domain.model.RecipeNutritionSummary
+import com.cadence.app.domain.model.WorkoutSession
 import com.cadence.app.domain.repository.DailyCheckInRepository
 import com.cadence.app.domain.repository.NutritionRepository
+import com.cadence.app.domain.repository.WorkoutRepository
 import com.cadence.app.domain.usecase.NutritionCalculator
+import com.cadence.app.domain.usecase.TrainingDayClassification
+import com.cadence.app.domain.usecase.TrainingDayNutritionContext
+import com.cadence.app.domain.usecase.TrainingNutritionAnalyzer
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.Instant
 import java.time.LocalDate
 import java.util.UUID
@@ -53,17 +63,24 @@ data class NutritionUiState(
     val templates: List<MealTemplate> = emptyList(),
     val recentMeals: List<Meal> = emptyList(),
     val recipes: List<Recipe> = emptyList(),
+    val trainingContext: TrainingDayNutritionContext? = null,
+    val csvImportStatus: String? = null,
 )
 
 @HiltViewModel
 class NutritionViewModel @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val nutritionRepository: NutritionRepository,
     private val dailyCheckInRepository: DailyCheckInRepository,
+    private val workoutRepository: WorkoutRepository,
     private val nutritionCalculator: NutritionCalculator,
+    private val trainingNutritionAnalyzer: TrainingNutritionAnalyzer,
+    private val foodCsvImporter: FoodCsvImporter,
 ) : ViewModel() {
 
     private val selectedDateState = MutableStateFlow(LocalDate.now())
     private val recentMealsState = MutableStateFlow<List<Meal>>(emptyList())
+    private val csvStatusState = MutableStateFlow<String?>(null)
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private val mealsFlow = selectedDateState.flatMapLatest { date ->
@@ -84,6 +101,8 @@ class NutritionViewModel @Inject constructor(
         nutritionRepository.observeMealTemplates(),
         recentMealsState,
         nutritionRepository.observeActiveRecipes(),
+        workoutRepository.observeCompletedSessions(),
+        csvStatusState,
     ) { values ->
         val date = values[0] as LocalDate
         @Suppress("UNCHECKED_CAST")
@@ -98,11 +117,20 @@ class NutritionViewModel @Inject constructor(
         val recentMeals = values[6] as List<Meal>
         @Suppress("UNCHECKED_CAST")
         val recipes = values[7] as List<Recipe>
+        @Suppress("UNCHECKED_CAST")
+        val sessions = values[8] as List<WorkoutSession>
+        val csvStatus = values[9] as String?
 
         val summary = nutritionCalculator.calculateDailySummary(
             date = date,
             meals = meals,
             waterMl = checkIn?.waterMl ?: 0,
+            goal = goal,
+        )
+        val trainingContext = trainingNutritionAnalyzer.classifyTrainingDay(
+            date = date,
+            sessions = sessions,
+            meals = meals,
             goal = goal,
         )
         NutritionUiState(
@@ -113,6 +141,8 @@ class NutritionViewModel @Inject constructor(
             templates = templates,
             recentMeals = recentMeals,
             recipes = recipes,
+            trainingContext = trainingContext,
+            csvImportStatus = csvStatus,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -318,6 +348,26 @@ class NutritionViewModel @Inject constructor(
     fun archiveRecipe(recipeId: String) {
         viewModelScope.launch {
             nutritionRepository.archiveRecipe(recipeId)
+        }
+    }
+
+    fun importFoodsCsv(uri: Uri) {
+        viewModelScope.launch {
+            val result = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching {
+                    val raw = context.contentResolver.openInputStream(uri)
+                        ?.bufferedReader(Charsets.UTF_8)
+                        ?.use { it.readText() }
+                        ?: error("Impossible de lire le CSV.")
+                    val foods = foodCsvImporter.parseCsv(raw).getOrThrow()
+                    foods.forEach { nutritionRepository.saveFood(it) }
+                    foods.size
+                }
+            }
+            csvStatusState.value = result.fold(
+                onSuccess = { count -> context.getString(R.string.food_import_csv_result, count) },
+                onFailure = { err -> err.message ?: "Erreur CSV" },
+            )
         }
     }
 }

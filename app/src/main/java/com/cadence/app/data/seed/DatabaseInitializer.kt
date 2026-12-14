@@ -65,6 +65,6 @@ class DatabaseInitializer @Inject constructor(
     private companion object {
         const val DEFAULT_EXERCISES_ASSET = "default_exercises.json"
         const val KEY_SEED_VERSION = "seed_exercises_version"
-        const val CURRENT_SEED_VERSION = 1
+        const val CURRENT_SEED_VERSION = 2
     }
 }

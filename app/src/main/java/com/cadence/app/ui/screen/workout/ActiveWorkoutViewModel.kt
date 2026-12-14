@@ -257,6 +257,48 @@ class ActiveWorkoutViewModel @Inject constructor(
         }
     }
 
+    fun moveExercise(exerciseLogId: String, delta: Int) {
+        val sessionId = uiState.value.session?.id ?: return
+        viewModelScope.launch {
+            workoutRepository.moveExerciseLog(sessionId, exerciseLogId, delta)
+        }
+    }
+
+    fun generateWarmupSets(exerciseLog: ExerciseLog) {
+        val baseWeight = exerciseLog.sets
+            .firstOrNull { it.setType != SetType.WARMUP && (it.weightKg ?: 0.0) > 0.0 }
+            ?.weightKg
+            ?: 40.0
+        fun roundTo25(raw: Double): Double =
+            (kotlin.math.round(raw / 2.5) * 2.5).coerceAtLeast(0.0)
+
+        val warmupSpecs = listOf(
+            roundTo25(baseWeight * 0.50) to 8,
+            roundTo25(baseWeight * 0.70) to 4,
+            roundTo25(baseWeight * 0.85) to 2,
+        )
+        viewModelScope.launch {
+            // Shift existing sets down so warmups appear at the top.
+            exerciseLog.sets.forEach { existing ->
+                workoutRepository.upsertSetLog(existing.copy(setNumber = existing.setNumber + warmupSpecs.size))
+            }
+            warmupSpecs.forEachIndexed { idx, (weight, reps) ->
+                workoutRepository.upsertSetLog(
+                    SetLog(
+                        id = java.util.UUID.randomUUID().toString(),
+                        exerciseLogId = exerciseLog.id,
+                        setNumber = idx + 1,
+                        setType = SetType.WARMUP,
+                        reps = reps,
+                        weightKg = weight,
+                        restSeconds = 60,
+                        isCompleted = false,
+                    ),
+                )
+            }
+        }
+    }
+
     fun toggleSetCompleted(setLog: SetLog, exerciseName: String) {
         val newCompleted = !setLog.isCompleted
         viewModelScope.launch {

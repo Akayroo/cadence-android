@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.MoreVert
@@ -36,13 +37,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -173,6 +175,9 @@ fun ActiveWorkoutScreen(
                         onToggleSkip = { viewModel.toggleSkipExercise(log) },
                         onSwapSimilar = { swapTargetLog = log },
                         onToggleSuperset = { viewModel.toggleSupersetWithNext(log) },
+                        onMoveUp = { viewModel.moveExercise(log.id, -1) },
+                        onMoveDown = { viewModel.moveExercise(log.id, 1) },
+                        onAddWarmup = { viewModel.generateWarmupSets(log) },
                         onRemove = { viewModel.removeExerciseLog(log.id) },
                         onAddOrCopySet = { viewModel.addOrCopySet(log) },
                         onAdjustWeight = viewModel::adjustWeight,
@@ -296,6 +301,9 @@ private fun ExerciseLogCard(
     onToggleSkip: () -> Unit,
     onSwapSimilar: () -> Unit,
     onToggleSuperset: () -> Unit,
+    onMoveUp: () -> Unit,
+    onMoveDown: () -> Unit,
+    onAddWarmup: () -> Unit,
     onRemove: () -> Unit,
     onAddOrCopySet: () -> Unit,
     onAdjustWeight: (SetLog, Double) -> Unit,
@@ -429,6 +437,27 @@ private fun ExerciseLogCard(
                             onClick = {
                                 showMenu = false
                                 onToggleSuperset()
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(text = stringResource(id = R.string.workout_action_add_warmup)) },
+                            onClick = {
+                                showMenu = false
+                                onAddWarmup()
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(text = stringResource(id = R.string.workout_action_move_up)) },
+                            onClick = {
+                                showMenu = false
+                                onMoveUp()
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(text = stringResource(id = R.string.workout_action_move_down)) },
+                            onClick = {
+                                showMenu = false
+                                onMoveDown()
                             },
                         )
                         DropdownMenuItem(
@@ -835,7 +864,6 @@ private fun ActiveWorkoutBottomBar(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ExercisePickerBottomSheet(
     title: String,
@@ -847,87 +875,54 @@ private fun ExercisePickerBottomSheet(
     var onlyAvailable by remember { mutableStateOf(false) }
     val filtered = remember(query, onlyAvailable) { filterProvider(query, onlyAvailable) }
 
-    ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        Surface(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .padding(bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+                .fillMaxSize(0.95f),
+            shape = MaterialTheme.shapes.large,
+            color = MaterialTheme.colorScheme.surface,
         ) {
-            Text(text = title, style = MaterialTheme.typography.titleLarge)
-            OutlinedTextField(
-                value = query,
-                onValueChange = { query = it },
-                placeholder = { Text(text = stringResource(id = R.string.exercise_search_placeholder)) },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            FilterChip(
-                selected = onlyAvailable,
-                onClick = { onlyAvailable = !onlyAvailable },
-                label = { Text(text = stringResource(id = R.string.exercise_filter_available_equipment)) },
-            )
-            LazyColumn(
-                modifier = Modifier.height(340.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                items(filtered, key = { it.id }) { exercise ->
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { onSelect(exercise) },
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        ),
-                    ) {
-                        Column(modifier = Modifier.padding(12.dp)) {
-                            Text(text = exercise.name, style = MaterialTheme.typography.titleMedium)
-                            Text(
-                                text = stringResource(id = exercise.primaryMuscle.labelRes()) +
-                                    " • " + stringResource(id = exercise.trackingType.labelRes()),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(text = title, style = MaterialTheme.typography.titleLarge)
+                    IconButton(onClick = onDismiss) {
+                        Icon(
+                            imageVector = Icons.Filled.Close,
+                            contentDescription = stringResource(id = R.string.action_close),
+                        )
                     }
                 }
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun SwapSimilarBottomSheet(
-    suggestions: List<Exercise>,
-    onSelect: (Exercise) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .padding(bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Text(
-                text = stringResource(id = R.string.workout_swap_sheet_title),
-                style = MaterialTheme.typography.titleLarge,
-            )
-            if (suggestions.isEmpty()) {
-                Text(
-                    text = stringResource(id = R.string.workout_swap_sheet_empty),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    placeholder = { Text(text = stringResource(id = R.string.exercise_search_placeholder)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
                 )
-            } else {
+                FilterChip(
+                    selected = onlyAvailable,
+                    onClick = { onlyAvailable = !onlyAvailable },
+                    label = { Text(text = stringResource(id = R.string.exercise_filter_available_equipment)) },
+                )
                 LazyColumn(
-                    modifier = Modifier.height(320.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    items(suggestions, key = { it.id }) { exercise ->
+                    items(filtered, key = { it.id }) { exercise ->
                         Card(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -936,14 +931,91 @@ private fun SwapSimilarBottomSheet(
                                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                             ),
                         ) {
-                            Column(modifier = Modifier.padding(12.dp)) {
+                            Column(modifier = Modifier.padding(14.dp)) {
                                 Text(text = exercise.name, style = MaterialTheme.typography.titleMedium)
                                 Text(
                                     text = stringResource(id = exercise.primaryMuscle.labelRes()) +
-                                        " • " + stringResource(id = exercise.movementPattern.labelRes()),
+                                        " • " + stringResource(id = exercise.trackingType.labelRes()),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SwapSimilarBottomSheet(
+    suggestions: List<Exercise>,
+    onSelect: (Exercise) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        Surface(
+            modifier = Modifier.fillMaxSize(0.92f),
+            shape = MaterialTheme.shapes.large,
+            color = MaterialTheme.colorScheme.surface,
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(
+                        text = stringResource(id = R.string.workout_swap_sheet_title),
+                        style = MaterialTheme.typography.titleLarge,
+                    )
+                    IconButton(onClick = onDismiss) {
+                        Icon(
+                            imageVector = Icons.Filled.Close,
+                            contentDescription = stringResource(id = R.string.action_close),
+                        )
+                    }
+                }
+                if (suggestions.isEmpty()) {
+                    Text(
+                        text = stringResource(id = R.string.workout_swap_sheet_empty),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                } else {
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        items(suggestions, key = { it.id }) { exercise ->
+                            Card(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { onSelect(exercise) },
+                                colors = CardDefaults.cardColors(
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                ),
+                            ) {
+                                Column(modifier = Modifier.padding(14.dp)) {
+                                    Text(text = exercise.name, style = MaterialTheme.typography.titleMedium)
+                                    Text(
+                                        text = stringResource(id = exercise.primaryMuscle.labelRes()) +
+                                            " • " + stringResource(id = exercise.movementPattern.labelRes()),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
                             }
                         }
                     }

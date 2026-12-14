@@ -1,5 +1,8 @@
 package com.cadence.app.ui.screen.nutrition
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -24,6 +27,7 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -55,6 +59,12 @@ fun FoodLibraryScreen(
     var favoritesOnly by remember { mutableStateOf(false) }
     var editingFood by remember { mutableStateOf<Food?>(null) }
     var isCreating by remember { mutableStateOf(false) }
+
+    val importCsvLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument(),
+    ) { uri: Uri? ->
+        if (uri != null) viewModel.importFoodsCsv(uri)
+    }
 
     val filtered = remember(uiState.foods, query, favoritesOnly) {
         val q = query.trim().lowercase()
@@ -89,11 +99,29 @@ fun FoodLibraryScreen(
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
-            FilterChip(
-                selected = favoritesOnly,
-                onClick = { favoritesOnly = !favoritesOnly },
-                label = { Text(text = stringResource(id = R.string.nutrition_favorites_only)) },
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                FilterChip(
+                    selected = favoritesOnly,
+                    onClick = { favoritesOnly = !favoritesOnly },
+                    label = { Text(text = stringResource(id = R.string.nutrition_favorites_only)) },
+                )
+                OutlinedButton(
+                    onClick = { importCsvLauncher.launch(arrayOf("text/csv", "text/plain", "*/*")) },
+                ) {
+                    Text(text = stringResource(id = R.string.food_import_csv_button))
+                }
+            }
+            uiState.csvImportStatus?.let { msg ->
+                Text(
+                    text = msg,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(8.dp),

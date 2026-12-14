@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -124,6 +125,8 @@ fun NutritionScreen(
             ) {
                 val summary = uiState.summary
                 val goal = summary.activeGoal
+                val ctx = uiState.trainingContext
+                val effectiveKcalTarget = ctx?.adjustedTargetKcal ?: goal?.targetKcal
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -135,11 +138,11 @@ fun NutritionScreen(
                         color = MaterialTheme.colorScheme.primary,
                     )
                     Text(
-                        text = if (goal != null) {
+                        text = if (effectiveKcalTarget != null) {
                             stringResource(
                                 id = R.string.nutrition_kcal_target,
                                 summary.consumed.kcal.roundToInt(),
-                                goal.targetKcal,
+                                effectiveKcalTarget,
                             )
                         } else {
                             stringResource(
@@ -151,10 +154,25 @@ fun NutritionScreen(
                     )
                 }
 
-                if (goal != null) {
+                if (goal != null && goal.useTrainingDaySplit && ctx != null &&
+                    ctx.classification != com.cadence.app.domain.usecase.TrainingDayClassification.REST &&
+                    ctx.adjustedTargetKcal != null && ctx.adjustedTargetCarbsG != null
+                ) {
+                    Text(
+                        text = stringResource(
+                            id = R.string.nutrition_training_day_adjusted,
+                            ctx.adjustedTargetKcal,
+                            ctx.adjustedTargetCarbsG,
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+
+                if (effectiveKcalTarget != null) {
                     LinearProgressIndicator(
                         progress = {
-                            (summary.consumed.kcal / goal.targetKcal.coerceAtLeast(1))
+                            (summary.consumed.kcal / effectiveKcalTarget.coerceAtLeast(1))
                                 .toFloat()
                                 .coerceIn(0f, 1f)
                         },
@@ -434,6 +452,7 @@ private fun AddFoodToMealDialog(
                     LazyColumn(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .heightIn(max = 300.dp)
                             .padding(top = 4.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
@@ -533,7 +552,12 @@ private fun DuplicateMealDialog(
         onDismissRequest = onDismiss,
         title = { Text(text = stringResource(id = R.string.nutrition_duplicate_prev_button)) },
         text = {
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 300.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 items(recentMeals, key = { it.id }) { meal ->
                     val kcal = meal.items.sumOf { it.kcalSnapshot }.roundToInt()
                     Card(

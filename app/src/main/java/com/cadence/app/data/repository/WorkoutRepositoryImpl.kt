@@ -295,6 +295,20 @@ class WorkoutRepositoryImpl @Inject constructor(
         workoutDao.updateSupersetGroup(exerciseLogId, supersetGroupId)
     }
 
+    override suspend fun moveExerciseLog(sessionId: String, exerciseLogId: String, delta: Int) {
+        val session = getSessionById(sessionId) ?: return
+        val ordered = session.exerciseLogs.sortedBy { it.orderIndex }
+        val index = ordered.indexOfFirst { it.id == exerciseLogId }
+        if (index < 0) return
+        val targetIndex = (index + delta).coerceIn(0, ordered.lastIndex)
+        if (index == targetIndex) return
+
+        val first = ordered[index]
+        val second = ordered[targetIndex]
+        workoutDao.upsertExerciseLog(first.copy(orderIndex = second.orderIndex).toEntity())
+        workoutDao.upsertExerciseLog(second.copy(orderIndex = first.orderIndex).toEntity())
+    }
+
     override suspend fun removeExerciseLog(exerciseLogId: String) {
         workoutDao.deleteExerciseLogById(exerciseLogId)
     }
