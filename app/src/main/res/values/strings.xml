@@ -564,4 +564,12 @@
     <string name="nutrition_training_day_adjusted">Cible ajustée (jour d’entraînement) : %1$d kcal · %2$d g G</string>
     <string name="food_import_csv_button">Importer CSV</string>
     <string name="food_import_csv_result">%1$d aliment(s) importé(s) depuis CSV.</string>
+
+    <!-- Mises à jour in-app GitHub -->
+    <string name="settings_section_updates">Mises à jour (GitHub)</string>
+    <string name="settings_update_token_label">Token GitHub (requis si dépôt privé)</string>
+    <string name="settings_update_check_button">Vérifier les mises à jour</string>
+    <string name="settings_update_install_button">Télécharger &amp; installer (%1$s)</string>
+    <string name="settings_update_up_to_date">Application à jour (%1$s).</string>
+    <string name="settings_update_available">Nouvelle version disponible : %1$s</string>
 </resources>

@@ -11,6 +11,8 @@ import com.cadence.app.core.model.WeightUnit
 import com.cadence.app.data.preferences.UserPreferences
 import com.cadence.app.data.preferences.UserPreferencesRepository
 import com.cadence.app.data.reminder.WorkoutReminderScheduler
+import com.cadence.app.data.update.AppUpdateInfo
+import com.cadence.app.data.update.AppUpdateManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlin.math.abs
@@ -21,15 +23,27 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
+data class UpdateUiState(
+    val isChecking: Boolean = false,
+    val isDownloading: Boolean = false,
+    val downloadProgressPercent: Int = 0,
+    val updateInfo: AppUpdateInfo? = null,
+    val statusMessage: String? = null,
+)
+
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val preferencesRepository: UserPreferencesRepository,
     private val reminderScheduler: WorkoutReminderScheduler,
     private val aiAssistant: AiAssistant,
+    private val appUpdateManager: AppUpdateManager,
 ) : ViewModel() {
 
     private val _aiTestStatus = MutableStateFlow<String?>(null)
     val aiTestStatus: StateFlow<String?> = _aiTestStatus.asStateFlow()
+
+    private val _updateState = MutableStateFlow(UpdateUiState())
+    val updateState: StateFlow<UpdateUiState> = _updateState.asStateFlow()
 
     val preferences: StateFlow<UserPreferences> = preferencesRepository.userPreferences
         .stateIn(
@@ -146,6 +160,66 @@ class SettingsViewModel @Inject constructor(
                 is AiResult.Success -> result.data.summaryText
                 is AiResult.Error -> "Erreur : ${result.message}"
             }
+        }
+    }
+
+    fun saveGithubUpdateToken(token: String) {
+        viewModelScope.launch {
+            preferencesRepository.setGithubUpdateToken(token)
+        }
+    }
+
+    fun checkForUpdate(tokenOverride: String? = null) {
+        val token = tokenOverride ?: preferences.value.githubUpdateToken
+        viewModelScope.launch {
+            if (tokenOverride != null) {
+                preferencesRepository.setGithubUpdateToken(tokenOverride)
+            }
+            _updateState.value = _updateState.value.copy(
+                isChecking = true,
+                statusMessage = null,
+            )
+            val result = appUpdateManager.checkForUpdate(token)
+            _updateState.value = result.fold(
+                onSuccess = { info ->
+                    UpdateUiState(
+                        updateInfo = info,
+                        statusMessage = if (info.isUpdateAvailable) {
+                            "Nouvelle version disponible : ${info.tagName}"
+                        } else {
+                            "Application à jour (${com.cadence.app.BuildConfig.VERSION_NAME})."
+                        },
+                    )
+                },
+                onFailure = { err ->
+                    UpdateUiState(statusMessage = err.message ?: "Erreur vérification mise à jour")
+                },
+            )
+        }
+    }
+
+    fun downloadAndInstallUpdate(tokenOverride: String? = null) {
+        val info = _updateState.value.updateInfo ?: return
+        val token = tokenOverride ?: preferences.value.githubUpdateToken
+        viewModelScope.launch {
+            _updateState.value = _updateState.value.copy(
+                isDownloading = true,
+                downloadProgressPercent = 0,
+            )
+            val result = appUpdateManager.downloadAndLaunchInstall(
+                update = info,
+                githubToken = token,
+                onProgressPercent = { pct ->
+                    _updateState.value = _updateState.value.copy(downloadProgressPercent = pct)
+                },
+            )
+            _updateState.value = _updateState.value.copy(
+                isDownloading = false,
+                statusMessage = result.fold(
+                    onSuccess = { "Installeur lancé pour ${info.tagName}." },
+                    onFailure = { err -> err.message ?: "Échec du téléchargement" },
+                ),
+            )
         }
     }
 }

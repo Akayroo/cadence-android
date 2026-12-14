@@ -60,6 +60,7 @@ class UserPreferencesRepository @Inject constructor(
                 aiCloudModel = preferences[KEY_AI_CLOUD_MODEL]?.takeIf { it.isNotBlank() } ?: "gemini-2.0-flash",
                 aiLocalServerUrl = preferences[KEY_AI_LOCAL_URL]?.takeIf { it.isNotBlank() } ?: "http://192.168.1.10:11434",
                 aiLocalModel = preferences[KEY_AI_LOCAL_MODEL]?.takeIf { it.isNotBlank() } ?: "llama3.2",
+                githubUpdateToken = preferences[KEY_GITHUB_UPDATE_TOKEN].orEmpty(),
             )
         }
 
@@ -168,6 +169,12 @@ class UserPreferencesRepository @Inject constructor(
         }
     }
 
+    suspend fun setGithubUpdateToken(token: String) {
+        dataStore.edit { preferences ->
+            preferences[KEY_GITHUB_UPDATE_TOKEN] = token.trim()
+        }
+    }
+
     private fun parsePlates(raw: String?): List<Double> {
         if (raw.isNullOrBlank()) return UserPreferences.DEFAULT_AVAILABLE_PLATES_KG
         return raw.split(",")
@@ -199,5 +206,6 @@ class UserPreferencesRepository @Inject constructor(
         val KEY_AI_CLOUD_MODEL = stringPreferencesKey("ai_cloud_model")
         val KEY_AI_LOCAL_URL = stringPreferencesKey("ai_local_server_url")
         val KEY_AI_LOCAL_MODEL = stringPreferencesKey("ai_local_model")
+        val KEY_GITHUB_UPDATE_TOKEN = stringPreferencesKey("github_update_token")
     }
 }

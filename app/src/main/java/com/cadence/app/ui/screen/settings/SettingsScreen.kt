@@ -19,6 +19,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -69,6 +70,7 @@ fun SettingsScreen(
 ) {
     val preferences by viewModel.preferences.collectAsStateWithLifecycle()
     val aiTestStatus by viewModel.aiTestStatus.collectAsStateWithLifecycle()
+    val updateState by viewModel.updateState.collectAsStateWithLifecycle()
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
     ) { granted ->
@@ -493,6 +495,64 @@ fun SettingsScreen(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.primary,
                 )
+            }
+        }
+
+        SettingsSectionCard(title = stringResource(id = R.string.settings_section_updates)) {
+            var githubToken by remember { mutableStateOf(preferences.githubUpdateToken) }
+            LaunchedEffect(preferences.githubUpdateToken) {
+                githubToken = preferences.githubUpdateToken
+            }
+            OutlinedTextField(
+                value = githubToken,
+                onValueChange = { githubToken = it },
+                label = { Text(text = stringResource(id = R.string.settings_update_token_label)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            OutlinedButton(
+                onClick = { viewModel.checkForUpdate(githubToken) },
+                enabled = !updateState.isChecking && !updateState.isDownloading,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(
+                    text = stringResource(id = R.string.settings_update_check_button),
+                    maxLines = 1,
+                    softWrap = false,
+                )
+            }
+            if (updateState.isChecking) {
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            }
+            if (updateState.isDownloading) {
+                LinearProgressIndicator(
+                    progress = { (updateState.downloadProgressPercent / 100f).coerceIn(0f, 1f) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            updateState.statusMessage?.let { msg ->
+                Text(
+                    text = msg,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+            val info = updateState.updateInfo
+            if (info != null && info.isUpdateAvailable) {
+                Button(
+                    onClick = { viewModel.downloadAndInstallUpdate(githubToken) },
+                    enabled = !updateState.isDownloading,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(
+                        text = stringResource(
+                            id = R.string.settings_update_install_button,
+                            info.tagName,
+                        ),
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                }
             }
         }
 

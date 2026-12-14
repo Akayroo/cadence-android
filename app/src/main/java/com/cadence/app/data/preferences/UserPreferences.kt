@@ -25,6 +25,7 @@ data class UserPreferences(
     val aiCloudModel: String = "gemini-2.0-flash",
     val aiLocalServerUrl: String = "http://192.168.1.10:11434",
     val aiLocalModel: String = "llama3.2",
+    val githubUpdateToken: String = "",
 ) {
     companion object {
         val ALL_PLATE_OPTIONS_KG: List<Double> = listOf(25.0, 20.0, 15.0, 10.0, 5.0, 2.5, 1.25)
