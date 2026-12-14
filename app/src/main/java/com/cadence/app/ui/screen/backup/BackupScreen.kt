@@ -30,6 +30,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cadence.app.R
 import com.cadence.app.data.serialization.BackupImportMode
+import com.cadence.app.ui.components.CadenceCard
+import com.cadence.app.ui.components.CadenceSingleLineButton
+import com.cadence.app.ui.components.CadenceSingleLineOutlinedButton
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -311,21 +314,22 @@ fun BackupScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    CadenceSingleLineButton(
+                        text = stringResource(id = R.string.backup_import_merge_button),
+                        onClick = { viewModel.confirmImport(BackupImportMode.MERGE_BY_UUID) },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    CadenceSingleLineOutlinedButton(
+                        text = stringResource(id = R.string.backup_import_replace_button),
+                        onClick = { viewModel.confirmImport(BackupImportMode.REPLACE_ALL) },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
             },
-            confirmButton = {
-                Button(onClick = { viewModel.confirmImport(BackupImportMode.MERGE_BY_UUID) }) {
-                    Text(text = stringResource(id = R.string.backup_import_merge_button))
-                }
-            },
+            confirmButton = {},
             dismissButton = {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton(onClick = viewModel::dismissImportPreview) {
-                        Text(text = stringResource(id = R.string.action_cancel))
-                    }
-                    OutlinedButton(onClick = { viewModel.confirmImport(BackupImportMode.REPLACE_ALL) }) {
-                        Text(text = stringResource(id = R.string.backup_import_replace_button))
-                    }
+                TextButton(onClick = viewModel::dismissImportPreview) {
+                    Text(text = stringResource(id = R.string.action_cancel))
                 }
             },
         )
@@ -337,23 +341,13 @@ private fun BackupCard(
     title: String,
     content: @Composable () -> Unit,
 ) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-        ),
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary,
-            )
-            content()
-        }
+    CadenceCard {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        content()
     }
 }
 

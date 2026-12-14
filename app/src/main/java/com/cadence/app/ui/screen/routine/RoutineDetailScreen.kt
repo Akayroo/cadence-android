@@ -44,11 +44,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cadence.app.R
 import com.cadence.app.core.format.UnitFormatter
+import com.cadence.app.ui.components.CadenceStepper
 import com.cadence.app.core.model.RoutineGoal
 import com.cadence.app.domain.model.Exercise
 import com.cadence.app.domain.model.RoutineDay
@@ -322,10 +324,16 @@ private fun RoutineDayCard(
                     singleLine = true,
                     modifier = Modifier.weight(1f),
                 )
-                Button(onClick = onStartDay) {
+                Button(
+                    onClick = onStartDay,
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                ) {
                     Icon(imageVector = Icons.Filled.PlayArrow, contentDescription = null)
                     Text(
                         text = stringResource(id = R.string.routine_day_start),
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(start = 4.dp),
                     )
                 }
@@ -361,8 +369,11 @@ private fun RoutineDayCard(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    TextButton(onClick = { onAdjustSets(routineEx.id, -1) }) { Text("−") }
-                    TextButton(onClick = { onAdjustSets(routineEx.id, 1) }) { Text("+") }
+                    CadenceStepper(
+                        valueText = "${routineEx.targetSets}",
+                        onDecrement = { onAdjustSets(routineEx.id, -1) },
+                        onIncrement = { onAdjustSets(routineEx.id, 1) },
+                    )
                     IconButton(onClick = { onRemoveExercise(routineEx.id) }) {
                         Icon(imageVector = Icons.Filled.DeleteOutline, contentDescription = null)
                     }

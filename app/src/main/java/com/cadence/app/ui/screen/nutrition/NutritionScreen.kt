@@ -1,10 +1,12 @@
 package com.cadence.app.ui.screen.nutrition
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -61,6 +63,7 @@ import com.cadence.app.core.model.NutritionReferenceUnit
 import com.cadence.app.domain.model.Food
 import com.cadence.app.domain.model.FoodServing
 import com.cadence.app.domain.model.Meal
+import com.cadence.app.ui.components.CadenceStatTile
 import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
 
@@ -188,24 +191,30 @@ fun NutritionScreen(
                     )
                 }
 
-                MacroProgressRow(
-                    label = stringResource(id = R.string.nutrition_protein_label),
-                    consumed = summary.consumed.proteinG,
-                    target = goal?.targetProteinG,
-                    unit = "g",
-                )
-                MacroProgressRow(
-                    label = stringResource(id = R.string.nutrition_carbs_label),
-                    consumed = summary.consumed.carbsG,
-                    target = goal?.targetCarbsG,
-                    unit = "g",
-                )
-                MacroProgressRow(
-                    label = stringResource(id = R.string.nutrition_fat_label),
-                    consumed = summary.consumed.fatG,
-                    target = goal?.targetFatG,
-                    unit = "g",
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    CadenceStatTile(
+                        label = stringResource(id = R.string.nutrition_protein_label),
+                        value = "${summary.consumed.proteinG.roundToInt()} g",
+                        subtitle = goal?.let { "/ ${it.targetProteinG} g" },
+                        modifier = Modifier.weight(1f),
+                    )
+                    CadenceStatTile(
+                        label = stringResource(id = R.string.nutrition_carbs_label),
+                        value = "${summary.consumed.carbsG.roundToInt()} g",
+                        subtitle = goal?.let { "/ ${it.targetCarbsG} g" },
+                        modifier = Modifier.weight(1f),
+                    )
+                    CadenceStatTile(
+                        label = stringResource(id = R.string.nutrition_fat_label),
+                        value = "${summary.consumed.fatG.roundToInt()} g",
+                        subtitle = goal?.let { "/ ${it.targetFatG} g" },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+
                 MacroProgressRow(
                     label = stringResource(id = R.string.nutrition_fiber_label),
                     consumed = summary.consumed.fiberG,
@@ -220,17 +229,44 @@ fun NutritionScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(
-                        text = "${stringResource(id = R.string.nutrition_water_label)} : ${summary.waterMl} ml" +
-                            (goal?.let { " / ${it.targetWaterMl} ml" } ?: ""),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(end = 8.dp),
+                    ) {
+                        Text(
+                            text = stringResource(id = R.string.nutrition_water_label),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            text = "${summary.waterMl} ml" + (goal?.let { " / ${it.targetWaterMl} ml" } ?: ""),
+                            style = MaterialTheme.typography.titleSmall,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        OutlinedButton(onClick = { viewModel.addWater(250) }) {
-                            Text(text = stringResource(id = R.string.nutrition_add_water_250))
+                        OutlinedButton(
+                            onClick = { viewModel.addWater(250) },
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                        ) {
+                            Text(
+                                text = stringResource(id = R.string.nutrition_add_water_250),
+                                maxLines = 1,
+                                softWrap = false,
+                            )
                         }
-                        OutlinedButton(onClick = { viewModel.addWater(500) }) {
-                            Text(text = stringResource(id = R.string.nutrition_add_water_500))
+                        OutlinedButton(
+                            onClick = { viewModel.addWater(500) },
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                        ) {
+                            Text(
+                                text = stringResource(id = R.string.nutrition_add_water_500),
+                                maxLines = 1,
+                                softWrap = false,
+                            )
                         }
                     }
                 }
@@ -421,9 +457,11 @@ private fun NutritionQuickTile(
 ) {
     Card(
         modifier = modifier.clickable(onClick = onClick),
+        shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
         ),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
     ) {
         Column(
             modifier = Modifier

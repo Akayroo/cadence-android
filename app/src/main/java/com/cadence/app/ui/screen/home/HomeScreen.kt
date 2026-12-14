@@ -25,12 +25,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cadence.app.R
 import com.cadence.app.core.format.UnitFormatter
 import com.cadence.app.core.model.WeightUnit
+import com.cadence.app.ui.components.CadenceCard
+import com.cadence.app.ui.components.CadenceSingleLineOutlinedButton
+import com.cadence.app.ui.components.CadenceStatTile
+import com.cadence.app.ui.components.CadenceStepper
 import kotlin.math.roundToInt
 
 @Composable
@@ -62,45 +67,40 @@ fun HomeScreen(
         )
 
         uiState.todayNutrition?.let { nutrition ->
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                ),
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+            CadenceCard {
+                Text(
+                    text = stringResource(id = R.string.home_nutrition_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Text(
-                        text = stringResource(id = R.string.home_nutrition_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.primary,
+                    val kcalValue = nutrition.remainingKcal?.let { "${it.roundToInt()} kcal" }
+                        ?: "${nutrition.consumed.kcal.roundToInt()} kcal"
+                    val kcalSub = if (nutrition.remainingKcal != null) "restantes" else "consommées"
+                    CadenceStatTile(
+                        label = "Calories",
+                        value = kcalValue,
+                        subtitle = kcalSub,
+                        modifier = Modifier.weight(1f),
                     )
-                    val summaryText = if (nutrition.remainingKcal != null && nutrition.remainingProteinG != null) {
-                        stringResource(
-                            id = R.string.home_nutrition_remaining,
-                            nutrition.remainingKcal.roundToInt(),
-                            nutrition.remainingProteinG.roundToInt(),
-                        )
-                    } else {
-                        stringResource(
-                            id = R.string.home_nutrition_consumed,
-                            nutrition.consumed.kcal.roundToInt(),
-                            nutrition.consumed.proteinG.roundToInt(),
-                        )
-                    }
-                    Text(
-                        text = summaryText,
-                        style = MaterialTheme.typography.bodyMedium,
+                    val protValue = nutrition.remainingProteinG?.let { "${it.roundToInt()} g" }
+                        ?: "${nutrition.consumed.proteinG.roundToInt()} g"
+                    val protSub = if (nutrition.remainingProteinG != null) "restantes" else "consommées"
+                    CadenceStatTile(
+                        label = stringResource(id = R.string.nutrition_protein_label),
+                        value = protValue,
+                        subtitle = protSub,
+                        modifier = Modifier.weight(1f),
                     )
-                    OutlinedButton(
-                        onClick = onOpenNutrition,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text(text = stringResource(id = R.string.home_nutrition_open))
-                    }
                 }
+                CadenceSingleLineOutlinedButton(
+                    text = stringResource(id = R.string.home_nutrition_open),
+                    onClick = onOpenNutrition,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         }
 
@@ -222,22 +222,17 @@ fun HomeScreen(
                     Text(
                         text = stringResource(id = R.string.checkin_sleep_hours),
                         style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(end = 8.dp),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        OutlinedButton(onClick = { viewModel.adjustSleepHours(-0.5) }) {
-                            Text(text = "-0,5")
-                        }
-                        Text(
-                            text = UnitFormatter.formatDecimal(checkIn?.sleepHours ?: 7.5, 1) + " h",
-                            style = MaterialTheme.typography.titleMedium,
-                        )
-                        OutlinedButton(onClick = { viewModel.adjustSleepHours(0.5) }) {
-                            Text(text = "+0,5")
-                        }
-                    }
+                    CadenceStepper(
+                        valueText = UnitFormatter.formatDecimal(checkIn?.sleepHours ?: 7.5, 1) + " h",
+                        onDecrement = { viewModel.adjustSleepHours(-0.5) },
+                        onIncrement = { viewModel.adjustSleepHours(0.5) },
+                    )
                 }
 
                 RatingRow(
@@ -264,10 +259,16 @@ fun HomeScreen(
                     Text(
                         text = stringResource(id = R.string.checkin_water, checkIn?.waterMl ?: 0),
                         style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(end = 8.dp),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
-                    OutlinedButton(onClick = { viewModel.addWaterMl(250) }) {
-                        Text(text = stringResource(id = R.string.checkin_water_add))
-                    }
+                    CadenceSingleLineOutlinedButton(
+                        text = stringResource(id = R.string.checkin_water_add),
+                        onClick = { viewModel.addWaterMl(250) },
+                    )
                 }
             }
         }

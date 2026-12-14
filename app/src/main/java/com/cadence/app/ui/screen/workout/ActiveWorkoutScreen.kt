@@ -939,12 +939,14 @@ private fun ActiveWorkoutBottomBar(
                     onClick = onAddExercise,
                     modifier = Modifier
                         .weight(1f)
-                        .height(48.dp),
+                        .height(46.dp),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                 ) {
                     Icon(imageVector = Icons.Filled.Add, contentDescription = null)
                     Text(
                         text = stringResource(id = R.string.workout_add_exercise),
                         maxLines = 1,
+                        softWrap = false,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(start = 4.dp),
                     )
@@ -953,9 +955,15 @@ private fun ActiveWorkoutBottomBar(
                     onClick = onFinish,
                     modifier = Modifier
                         .weight(1f)
-                        .height(48.dp),
+                        .height(46.dp),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                 ) {
-                    Text(text = stringResource(id = R.string.workout_finish))
+                    Text(
+                        text = stringResource(id = R.string.workout_finish),
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
         }
