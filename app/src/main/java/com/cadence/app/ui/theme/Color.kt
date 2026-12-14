@@ -2,30 +2,30 @@ package com.cadence.app.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Dark theme palette: graphite / slate surfaces with crisp teal-steel accent
-val DarkBackground = Color(0xFF0E1114)
-val DarkSurface = Color(0xFF14181D)
-val DarkSurfaceVariant = Color(0xFF1E252C)
-val DarkSurfaceContainer = Color(0xFF181E24)
-val DarkSurfaceContainerHigh = Color(0xFF232B33)
-val DarkOnBackground = Color(0xFFE7ECEF)
-val DarkOnSurface = Color(0xFFE7ECEF)
-val DarkOnSurfaceVariant = Color(0xFFA2B0BC)
-val DarkOutline = Color(0xFF34404B)
-val DarkOutlineVariant = Color(0xFF252E37)
+// Dark theme palette: deep OLED graphite surfaces with crisp emerald-teal accent
+val DarkBackground = Color(0xFF090C10)
+val DarkSurface = Color(0xFF0F141A)
+val DarkSurfaceVariant = Color(0xFF1A222B)
+val DarkSurfaceContainer = Color(0xFF141A21)
+val DarkSurfaceContainerHigh = Color(0xFF1D2630)
+val DarkOnBackground = Color(0xFFEDF2F7)
+val DarkOnSurface = Color(0xFFEDF2F7)
+val DarkOnSurfaceVariant = Color(0xFF94A3B8)
+val DarkOutline = Color(0xFF334155)
+val DarkOutlineVariant = Color(0xFF222C38)
 
-val DarkPrimary = Color(0xFF4CC9B0)
-val DarkOnPrimary = Color(0xFF00372E)
-val DarkPrimaryContainer = Color(0xFF144D42)
-val DarkOnPrimaryContainer = Color(0xFF9DF2DF)
+val DarkPrimary = Color(0xFF34D399)
+val DarkOnPrimary = Color(0xFF022C22)
+val DarkPrimaryContainer = Color(0xFF0F3D31)
+val DarkOnPrimaryContainer = Color(0xFFA7F3D0)
 
-val DarkSecondary = Color(0xFF8AA8BE)
-val DarkOnSecondary = Color(0xFF142736)
-val DarkSecondaryContainer = Color(0xFF253A4B)
-val DarkOnSecondaryContainer = Color(0xFFD0E4F5)
+val DarkSecondary = Color(0xFF60A5FA)
+val DarkOnSecondary = Color(0xFF0F2942)
+val DarkSecondaryContainer = Color(0xFF1B334D)
+val DarkOnSecondaryContainer = Color(0xFFBFDBFE)
 
-val DarkTertiary = Color(0xFFE5A952)
-val DarkOnTertiary = Color(0xFF3D2500)
+val DarkTertiary = Color(0xFFFBBF24)
+val DarkOnTertiary = Color(0xFF3B2500)
 
 val DarkError = Color(0xFFFF6B6B)
 val DarkOnError = Color(0xFF4A0A0A)

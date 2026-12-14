@@ -32,6 +32,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -63,6 +64,8 @@ import com.cadence.app.core.model.NutritionReferenceUnit
 import com.cadence.app.domain.model.Food
 import com.cadence.app.domain.model.FoodServing
 import com.cadence.app.domain.model.Meal
+import com.cadence.app.ui.components.CadenceIconBadge
+import com.cadence.app.ui.components.CadenceProgressBar
 import com.cadence.app.ui.components.CadenceStatTile
 import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
@@ -181,13 +184,10 @@ fun NutritionScreen(
                 }
 
                 if (effectiveKcalTarget != null) {
-                    LinearProgressIndicator(
-                        progress = {
-                            (summary.consumed.kcal / effectiveKcalTarget.coerceAtLeast(1))
-                                .toFloat()
-                                .coerceIn(0f, 1f)
-                        },
-                        modifier = Modifier.fillMaxWidth(),
+                    CadenceProgressBar(
+                        progress = (summary.consumed.kcal / effectiveKcalTarget.coerceAtLeast(1))
+                            .toFloat()
+                            .coerceIn(0f, 1f),
                     )
                 }
 
@@ -224,33 +224,41 @@ fun NutritionScreen(
 
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-                Row(
+                Column(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Column(
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(end = 8.dp),
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
                             text = stringResource(id = R.string.nutrition_water_label),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodyMedium,
                         )
                         Text(
                             text = "${summary.waterMl} ml" + (goal?.let { " / ${it.targetWaterMl} ml" } ?: ""),
                             style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.secondary,
                             maxLines = 1,
                             softWrap = false,
-                            overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        OutlinedButton(
+                    if (goal != null && goal.targetWaterMl > 0) {
+                        CadenceProgressBar(
+                            progress = summary.waterMl.toFloat() / goal.targetWaterMl.toFloat(),
+                            color = MaterialTheme.colorScheme.secondary,
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        FilledTonalButton(
                             onClick = { viewModel.addWater(250) },
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                            modifier = Modifier.weight(1f),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                         ) {
                             Text(
                                 text = stringResource(id = R.string.nutrition_add_water_250),
@@ -258,9 +266,10 @@ fun NutritionScreen(
                                 softWrap = false,
                             )
                         }
-                        OutlinedButton(
+                        FilledTonalButton(
                             onClick = { viewModel.addWater(500) },
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                            modifier = Modifier.weight(1f),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                         ) {
                             Text(
                                 text = stringResource(id = R.string.nutrition_add_water_500),
@@ -390,22 +399,39 @@ fun NutritionScreen(
                     FlowRow(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        TextButton(onClick = { addingForMealType = mealType }) {
+                        FilledTonalButton(
+                            onClick = { addingForMealType = mealType },
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                        ) {
                             Icon(imageVector = Icons.Filled.Add, contentDescription = null)
                             Text(
                                 text = stringResource(id = R.string.nutrition_add_food_button),
+                                maxLines = 1,
+                                softWrap = false,
                                 modifier = Modifier.padding(start = 4.dp),
                             )
                         }
                         if (uiState.recentMeals.isNotEmpty()) {
-                            TextButton(onClick = { duplicatingForMealType = mealType }) {
-                                Text(text = stringResource(id = R.string.nutrition_duplicate_prev_button))
+                            OutlinedButton(
+                                onClick = { duplicatingForMealType = mealType },
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                            ) {
+                                Text(
+                                    text = stringResource(id = R.string.nutrition_duplicate_prev_button),
+                                    maxLines = 1,
+                                    softWrap = false,
+                                )
                             }
                         }
                         if (meal != null && meal.items.isNotEmpty()) {
                             TextButton(onClick = { savingTemplateMeal = meal }) {
-                                Text(text = stringResource(id = R.string.nutrition_save_as_template_button))
+                                Text(
+                                    text = stringResource(id = R.string.nutrition_save_as_template_button),
+                                    maxLines = 1,
+                                    softWrap = false,
+                                )
                             }
                         }
                     }
@@ -466,15 +492,11 @@ private fun NutritionQuickTile(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 12.dp),
+                .padding(horizontal = 8.dp, vertical = 14.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-            )
+            CadenceIconBadge(icon = icon)
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelMedium,

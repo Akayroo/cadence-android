@@ -2,11 +2,14 @@ package com.cadence.app.ui.screen.exercise
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,11 +19,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
@@ -56,6 +59,7 @@ import com.cadence.app.core.model.ExerciseTrackingType
 import com.cadence.app.core.model.MovementPattern
 import com.cadence.app.core.model.MuscleGroup
 import com.cadence.app.domain.model.Exercise
+import com.cadence.app.ui.components.CadenceBadgePill
 import com.cadence.app.ui.model.labelRes
 
 @Composable
@@ -344,7 +348,11 @@ private fun <T> EnumDropdownFilterChip(
             selected = selected != null,
             onClick = { expanded = true },
             label = {
-                Text(text = if (selected != null) labelFor(selected) else defaultLabel)
+                Text(
+                    text = if (selected != null) labelFor(selected) else defaultLabel,
+                    maxLines = 1,
+                    softWrap = false,
+                )
             },
         )
         DropdownMenu(
@@ -371,6 +379,7 @@ private fun <T> EnumDropdownFilterChip(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ExerciseSummaryCard(
     exercise: Exercise,
@@ -380,63 +389,72 @@ private fun ExerciseSummaryCard(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
+        shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainer,
         ),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
     ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text(
-                    text = exercise.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
-                )
-                if (exercise.isArchived) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Text(
-                        text = stringResource(id = R.string.exercise_badge_archived),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.tertiary,
+                        text = exercise.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
                     )
-                } else if (!exercise.isBuiltIn) {
-                    Text(
-                        text = stringResource(id = R.string.exercise_badge_custom),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary,
+                    if (exercise.isArchived) {
+                        CadenceBadgePill(
+                            text = stringResource(id = R.string.exercise_badge_archived),
+                            containerColor = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.16f),
+                            contentColor = MaterialTheme.colorScheme.tertiary,
+                        )
+                    } else if (!exercise.isBuiltIn) {
+                        CadenceBadgePill(
+                            text = stringResource(id = R.string.exercise_badge_custom),
+                            containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
+                            contentColor = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
+
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    CadenceBadgePill(
+                        text = stringResource(id = exercise.primaryMuscle.labelRes()),
+                        containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
+                    CadenceBadgePill(
+                        text = stringResource(id = exercise.trackingType.labelRes()),
+                    )
+                    CadenceBadgePill(
+                        text = stringResource(id = exercise.difficulty.labelRes()),
                     )
                 }
             }
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                AssistChip(
-                    onClick = onClick,
-                    label = {
-                        Text(text = stringResource(id = exercise.primaryMuscle.labelRes()))
-                    },
-                )
-                AssistChip(
-                    onClick = onClick,
-                    label = {
-                        Text(text = stringResource(id = exercise.trackingType.labelRes()))
-                    },
-                )
-                AssistChip(
-                    onClick = onClick,
-                    label = {
-                        Text(text = stringResource(id = exercise.difficulty.labelRes()))
-                    },
-                )
-            }
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

@@ -48,6 +48,7 @@ import com.cadence.app.core.format.UnitFormatter
 import com.cadence.app.core.model.ThemeMode
 import com.cadence.app.core.model.WeightUnit
 import com.cadence.app.data.preferences.UserPreferences
+import com.cadence.app.ui.components.CadenceCard
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -585,22 +586,12 @@ private fun SettingsSectionCard(
     title: String,
     content: @Composable () -> Unit,
 ) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-        ),
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary,
-            )
-            content()
-        }
+    CadenceCard {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        content()
     }
 }
