@@ -16,16 +16,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Fill
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 import com.cadence.app.core.model.MuscleGroup
 
 /**
- * Schematic front & back muscle highlight diagram for exercise detail cards.
+ * Anatomical front & back muscle diagram rendered with Bezier silhouette and sculpted muscle paths.
  */
 @Composable
 fun MuscleMapDiagram(
@@ -34,9 +37,10 @@ fun MuscleMapDiagram(
     modifier: Modifier = Modifier,
 ) {
     val primaryColor = MaterialTheme.colorScheme.primary
-    val secondaryColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.72f)
-    val baseColor = MaterialTheme.colorScheme.surfaceContainerHigh
-    val silhouetteColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+    val secondaryColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.78f)
+    val baseMuscleColor = MaterialTheme.colorScheme.surfaceContainerHigh
+    val silhouetteFill = MaterialTheme.colorScheme.surfaceContainer
+    val outlineColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
 
     val secondarySet = secondaryMuscles.toSet()
 
@@ -47,7 +51,7 @@ fun MuscleMapDiagram(
         }
         if (groups.any { it == primaryMuscle }) return primaryColor
         if (groups.any { it in secondarySet }) return secondaryColor
-        return baseColor
+        return baseMuscleColor
     }
 
     Column(
@@ -58,186 +62,178 @@ fun MuscleMapDiagram(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Column(
+            BodyFigure(
+                label = "Face",
                 modifier = Modifier.weight(1f),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                Canvas(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(176.dp),
-                ) {
-                    drawBodySilhouette(silhouetteColor)
-                    // Front delts & side delts
-                    drawPairedMuscle(
-                        color = colorFor(MuscleGroup.FRONT_DELTS, MuscleGroup.SIDE_DELTS),
-                        leftX = 0.25f,
-                        topY = 0.20f,
-                        width = 0.11f,
-                        height = 0.09f,
-                    )
-                    // Chest
-                    drawPairedMuscle(
-                        color = colorFor(MuscleGroup.CHEST),
-                        leftX = 0.37f,
-                        topY = 0.22f,
-                        width = 0.12f,
-                        height = 0.10f,
-                    )
-                    // Biceps
-                    drawPairedMuscle(
-                        color = colorFor(MuscleGroup.BICEPS),
-                        leftX = 0.22f,
-                        topY = 0.30f,
-                        width = 0.08f,
-                        height = 0.12f,
-                    )
-                    // Forearms
-                    drawPairedMuscle(
-                        color = colorFor(MuscleGroup.FOREARMS),
-                        leftX = 0.19f,
-                        topY = 0.43f,
-                        width = 0.07f,
-                        height = 0.13f,
-                    )
-                    // Abs
-                    drawSingleMuscle(
-                        color = colorFor(MuscleGroup.ABS),
-                        x = 0.43f,
-                        y = 0.34f,
-                        w = 0.14f,
-                        h = 0.16f,
-                    )
-                    // Obliques
-                    drawPairedMuscle(
-                        color = colorFor(MuscleGroup.OBLIQUES),
-                        leftX = 0.36f,
-                        topY = 0.36f,
-                        width = 0.06f,
-                        height = 0.14f,
-                    )
-                    // Quads
-                    drawPairedMuscle(
-                        color = colorFor(MuscleGroup.QUADS),
-                        leftX = 0.34f,
-                        topY = 0.54f,
-                        width = 0.12f,
-                        height = 0.21f,
-                    )
-                    // Adductors
-                    drawPairedMuscle(
-                        color = colorFor(MuscleGroup.ADDUCTORS),
-                        leftX = 0.44f,
-                        topY = 0.56f,
-                        width = 0.05f,
-                        height = 0.15f,
-                    )
-                    // Calves (front/shin view hint)
-                    drawPairedMuscle(
-                        color = colorFor(MuscleGroup.CALVES),
-                        leftX = 0.36f,
-                        topY = 0.77f,
-                        width = 0.08f,
-                        height = 0.15f,
-                    )
+                drawHumanSilhouette(silhouetteFill, outlineColor)
+
+                // Shoulders (Front / Side Delts)
+                drawMirroredPath(colorFor(MuscleGroup.FRONT_DELTS, MuscleGroup.SIDE_DELTS), outlineColor) { w, h, m ->
+                    moveTo(m(0.32f) * w, 0.19f * h)
+                    cubicTo(m(0.24f) * w, 0.19f * h, m(0.22f) * w, 0.24f * h, m(0.24f) * w, 0.28f * h)
+                    quadraticTo(m(0.29f) * w, 0.28f * h, m(0.33f) * w, 0.24f * h)
+                    close()
                 }
-                Text(
-                    text = "Face",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+
+                // Chest (Pectorals)
+                drawMirroredPath(colorFor(MuscleGroup.CHEST), outlineColor) { w, h, m ->
+                    moveTo(m(0.49f) * w, 0.22f * h)
+                    cubicTo(m(0.43f) * w, 0.21f * h, m(0.35f) * w, 0.21f * h, m(0.33f) * w, 0.25f * h)
+                    cubicTo(m(0.33f) * w, 0.30f * h, m(0.41f) * w, 0.31f * h, m(0.49f) * w, 0.30f * h)
+                    close()
+                }
+
+                // Biceps
+                drawMirroredPath(colorFor(MuscleGroup.BICEPS), outlineColor) { w, h, m ->
+                    moveTo(m(0.24f) * w, 0.29f * h)
+                    cubicTo(m(0.20f) * w, 0.32f * h, m(0.20f) * w, 0.39f * h, m(0.23f) * w, 0.42f * h)
+                    cubicTo(m(0.27f) * w, 0.41f * h, m(0.28f) * w, 0.33f * h, m(0.27f) * w, 0.29f * h)
+                    close()
+                }
+
+                // Forearms
+                drawMirroredPath(colorFor(MuscleGroup.FOREARMS), outlineColor) { w, h, m ->
+                    moveTo(m(0.22f) * w, 0.43f * h)
+                    cubicTo(m(0.18f) * w, 0.46f * h, m(0.16f) * w, 0.52f * h, m(0.17f) * w, 0.56f * h)
+                    lineTo(m(0.21f) * w, 0.56f * h)
+                    cubicTo(m(0.23f) * w, 0.51f * h, m(0.25f) * w, 0.46f * h, m(0.24f) * w, 0.43f * h)
+                    close()
+                }
+
+                // Abs (6-pack segmented)
+                val absColor = colorFor(MuscleGroup.ABS)
+                listOf(0.32f to 0.365f, 0.375f to 0.42f, 0.43f to 0.49f).forEach { (y1, y2) ->
+                    drawMirroredPath(absColor, outlineColor) { w, h, m ->
+                        moveTo(m(0.49f) * w, y1 * h)
+                        lineTo(m(0.43f) * w, y1 * h)
+                        quadraticTo(m(0.42f) * w, ((y1 + y2) / 2f) * h, m(0.435f) * w, y2 * h)
+                        lineTo(m(0.49f) * w, y2 * h)
+                        close()
+                    }
+                }
+
+                // Obliques
+                drawMirroredPath(colorFor(MuscleGroup.OBLIQUES), outlineColor) { w, h, m ->
+                    moveTo(m(0.35f) * w, 0.32f * h)
+                    cubicTo(m(0.34f) * w, 0.38f * h, m(0.35f) * w, 0.45f * h, m(0.38f) * w, 0.50f * h)
+                    lineTo(m(0.42f) * w, 0.49f * h)
+                    cubicTo(m(0.41f) * w, 0.42f * h, m(0.41f) * w, 0.36f * h, m(0.41f) * w, 0.32f * h)
+                    close()
+                }
+
+                // Quadriceps (sculpted teardrop)
+                drawMirroredPath(colorFor(MuscleGroup.QUADS), outlineColor) { w, h, m ->
+                    moveTo(m(0.35f) * w, 0.53f * h)
+                    cubicTo(m(0.31f) * w, 0.59f * h, m(0.32f) * w, 0.69f * h, m(0.36f) * w, 0.74f * h)
+                    lineTo(m(0.43f) * w, 0.74f * h)
+                    cubicTo(m(0.45f) * w, 0.67f * h, m(0.45f) * w, 0.59f * h, m(0.43f) * w, 0.54f * h)
+                    close()
+                }
+
+                // Adductors
+                drawMirroredPath(colorFor(MuscleGroup.ADDUCTORS), outlineColor) { w, h, m ->
+                    moveTo(m(0.44f) * w, 0.54f * h)
+                    lineTo(m(0.485f) * w, 0.55f * h)
+                    quadraticTo(m(0.47f) * w, 0.64f * h, m(0.445f) * w, 0.69f * h)
+                    close()
+                }
+
+                // Calves (front lateral)
+                drawMirroredPath(colorFor(MuscleGroup.CALVES), outlineColor) { w, h, m ->
+                    moveTo(m(0.35f) * w, 0.77f * h)
+                    cubicTo(m(0.32f) * w, 0.81f * h, m(0.33f) * w, 0.87f * h, m(0.36f) * w, 0.92f * h)
+                    lineTo(m(0.41f) * w, 0.92f * h)
+                    cubicTo(m(0.43f) * w, 0.87f * h, m(0.43f) * w, 0.81f * h, m(0.41f) * w, 0.77f * h)
+                    close()
+                }
             }
 
-            Column(
+            BodyFigure(
+                label = "Dos",
                 modifier = Modifier.weight(1f),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                Canvas(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(176.dp),
-                ) {
-                    drawBodySilhouette(silhouetteColor)
-                    // Rear delts & side delts
-                    drawPairedMuscle(
-                        color = colorFor(MuscleGroup.REAR_DELTS, MuscleGroup.SIDE_DELTS),
-                        leftX = 0.25f,
-                        topY = 0.20f,
-                        width = 0.11f,
-                        height = 0.09f,
-                    )
-                    // Upper back / Traps
-                    drawSingleMuscle(
-                        color = colorFor(MuscleGroup.UPPER_BACK),
-                        x = 0.38f,
-                        y = 0.20f,
-                        w = 0.24f,
-                        h = 0.10f,
-                    )
-                    // Lats
-                    drawPairedMuscle(
-                        color = colorFor(MuscleGroup.LATS),
-                        leftX = 0.35f,
-                        topY = 0.30f,
-                        width = 0.12f,
-                        height = 0.13f,
-                    )
-                    // Lower back
-                    drawSingleMuscle(
-                        color = colorFor(MuscleGroup.LOWER_BACK),
-                        x = 0.43f,
-                        y = 0.41f,
-                        w = 0.14f,
-                        h = 0.10f,
-                    )
-                    // Triceps
-                    drawPairedMuscle(
-                        color = colorFor(MuscleGroup.TRICEPS),
-                        leftX = 0.22f,
-                        topY = 0.30f,
-                        width = 0.08f,
-                        height = 0.12f,
-                    )
-                    // Forearms (back)
-                    drawPairedMuscle(
-                        color = colorFor(MuscleGroup.FOREARMS),
-                        leftX = 0.19f,
-                        topY = 0.43f,
-                        width = 0.07f,
-                        height = 0.13f,
-                    )
-                    // Glutes
-                    drawPairedMuscle(
-                        color = colorFor(MuscleGroup.GLUTES),
-                        leftX = 0.35f,
-                        topY = 0.51f,
-                        width = 0.13f,
-                        height = 0.10f,
-                    )
-                    // Hamstrings
-                    drawPairedMuscle(
-                        color = colorFor(MuscleGroup.HAMSTRINGS),
-                        leftX = 0.35f,
-                        topY = 0.62f,
-                        width = 0.11f,
-                        height = 0.14f,
-                    )
-                    // Calves
-                    drawPairedMuscle(
-                        color = colorFor(MuscleGroup.CALVES),
-                        leftX = 0.36f,
-                        topY = 0.77f,
-                        width = 0.09f,
-                        height = 0.16f,
-                    )
+                drawHumanSilhouette(silhouetteFill, outlineColor)
+
+                // Rear Delts
+                drawMirroredPath(colorFor(MuscleGroup.REAR_DELTS, MuscleGroup.SIDE_DELTS), outlineColor) { w, h, m ->
+                    moveTo(m(0.32f) * w, 0.19f * h)
+                    cubicTo(m(0.24f) * w, 0.19f * h, m(0.22f) * w, 0.24f * h, m(0.24f) * w, 0.28f * h)
+                    quadraticTo(m(0.29f) * w, 0.28f * h, m(0.33f) * w, 0.24f * h)
+                    close()
                 }
-                Text(
-                    text = "Dos",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+
+                // Traps & Upper Back
+                drawPathFilledAndStroked(colorFor(MuscleGroup.UPPER_BACK), outlineColor) { w, h ->
+                    moveTo(0.46f * w, 0.16f * h)
+                    lineTo(0.54f * w, 0.16f * h)
+                    lineTo(0.65f * w, 0.22f * h)
+                    quadraticTo(0.58f * w, 0.30f * h, 0.50f * w, 0.32f * h)
+                    quadraticTo(0.42f * w, 0.30f * h, 0.35f * w, 0.22f * h)
+                    close()
+                }
+
+                // Lats (V-taper)
+                drawMirroredPath(colorFor(MuscleGroup.LATS), outlineColor) { w, h, m ->
+                    moveTo(m(0.33f) * w, 0.25f * h)
+                    cubicTo(m(0.32f) * w, 0.31f * h, m(0.34f) * w, 0.38f * h, m(0.40f) * w, 0.42f * h)
+                    lineTo(m(0.48f) * w, 0.39f * h)
+                    quadraticTo(m(0.44f) * w, 0.31f * h, m(0.36f) * w, 0.24f * h)
+                    close()
+                }
+
+                // Lower Back
+                drawPathFilledAndStroked(colorFor(MuscleGroup.LOWER_BACK), outlineColor) { w, h ->
+                    moveTo(0.43f * w, 0.40f * h)
+                    lineTo(0.57f * w, 0.40f * h)
+                    quadraticTo(0.56f * w, 0.47f * h, 0.50f * w, 0.50f * h)
+                    quadraticTo(0.44f * w, 0.47f * h, 0.43f * w, 0.40f * h)
+                    close()
+                }
+
+                // Triceps (horseshoe)
+                drawMirroredPath(colorFor(MuscleGroup.TRICEPS), outlineColor) { w, h, m ->
+                    moveTo(m(0.24f) * w, 0.29f * h)
+                    cubicTo(m(0.20f) * w, 0.32f * h, m(0.20f) * w, 0.39f * h, m(0.23f) * w, 0.42f * h)
+                    cubicTo(m(0.27f) * w, 0.40f * h, m(0.28f) * w, 0.33f * h, m(0.27f) * w, 0.29f * h)
+                    close()
+                }
+
+                // Forearms (back)
+                drawMirroredPath(colorFor(MuscleGroup.FOREARMS), outlineColor) { w, h, m ->
+                    moveTo(m(0.22f) * w, 0.43f * h)
+                    cubicTo(m(0.18f) * w, 0.46f * h, m(0.16f) * w, 0.52f * h, m(0.17f) * w, 0.56f * h)
+                    lineTo(m(0.21f) * w, 0.56f * h)
+                    cubicTo(m(0.23f) * w, 0.51f * h, m(0.25f) * w, 0.46f * h, m(0.24f) * w, 0.43f * h)
+                    close()
+                }
+
+                // Glutes
+                drawMirroredPath(colorFor(MuscleGroup.GLUTES), outlineColor) { w, h, m ->
+                    moveTo(m(0.49f) * w, 0.50f * h)
+                    lineTo(m(0.36f) * w, 0.49f * h)
+                    cubicTo(m(0.32f) * w, 0.53f * h, m(0.33f) * w, 0.60f * h, m(0.39f) * w, 0.61f * h)
+                    quadraticTo(m(0.46f) * w, 0.61f * h, m(0.49f) * w, 0.57f * h)
+                    close()
+                }
+
+                // Hamstrings
+                drawMirroredPath(colorFor(MuscleGroup.HAMSTRINGS), outlineColor) { w, h, m ->
+                    moveTo(m(0.35f) * w, 0.61f * h)
+                    cubicTo(m(0.33f) * w, 0.66f * h, m(0.34f) * w, 0.72f * h, m(0.37f) * w, 0.75f * h)
+                    lineTo(m(0.44f) * w, 0.75f * h)
+                    cubicTo(m(0.46f) * w, 0.70f * h, m(0.46f) * w, 0.64f * h, m(0.44f) * w, 0.61f * h)
+                    close()
+                }
+
+                // Calves (gastrocnemius diamond)
+                drawMirroredPath(colorFor(MuscleGroup.CALVES), outlineColor) { w, h, m ->
+                    moveTo(m(0.36f) * w, 0.77f * h)
+                    cubicTo(m(0.32f) * w, 0.80f * h, m(0.33f) * w, 0.86f * h, m(0.365f) * w, 0.92f * h)
+                    lineTo(m(0.415f) * w, 0.92f * h)
+                    cubicTo(m(0.44f) * w, 0.86f * h, m(0.44f) * w, 0.80f * h, m(0.415f) * w, 0.77f * h)
+                    close()
+                }
             }
         }
 
@@ -249,6 +245,31 @@ fun MuscleMapDiagram(
             LegendDot(color = primaryColor, label = "Principal")
             LegendDot(color = secondaryColor, label = "Secondaires")
         }
+    }
+}
+
+@Composable
+private fun BodyFigure(
+    label: String,
+    modifier: Modifier = Modifier,
+    onDraw: DrawScope.() -> Unit,
+) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Canvas(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(210.dp),
+            onDraw = onDraw,
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -272,54 +293,86 @@ private fun LegendDot(color: Color, label: String) {
     }
 }
 
-private fun DrawScope.drawBodySilhouette(color: Color) {
+private fun DrawScope.drawHumanSilhouette(
+    fillColor: Color,
+    strokeColor: Color,
+) {
     val w = size.width
     val h = size.height
+
     // Head
     drawOval(
-        color = color,
-        topLeft = Offset(w * 0.43f, h * 0.04f),
-        size = Size(w * 0.14f, h * 0.12f),
+        color = fillColor,
+        topLeft = Offset(w * 0.43f, h * 0.03f),
+        size = androidx.compose.ui.geometry.Size(w * 0.14f, h * 0.11f),
     )
-    // Neck
-    drawRoundRect(
-        color = color,
-        topLeft = Offset(w * 0.46f, h * 0.15f),
-        size = Size(w * 0.08f, h * 0.05f),
-        cornerRadius = CornerRadius(4f, 4f),
+    drawOval(
+        color = strokeColor,
+        topLeft = Offset(w * 0.43f, h * 0.03f),
+        size = androidx.compose.ui.geometry.Size(w * 0.14f, h * 0.11f),
+        style = Stroke(width = 1.5f),
     )
-    // Torso outline
-    drawRoundRect(
-        color = color.copy(alpha = 0.25f),
-        topLeft = Offset(w * 0.33f, h * 0.20f),
-        size = Size(w * 0.34f, h * 0.32f),
-        cornerRadius = CornerRadius(14f, 14f),
+
+    // Full body contour (neck -> shoulders -> arms -> waist -> hips -> legs)
+    val body = Path().apply {
+        // Neck & left shoulder
+        moveTo(0.46f * w, 0.135f * h)
+        lineTo(0.45f * w, 0.17f * h)
+        cubicTo(0.38f * w, 0.18f * h, 0.27f * w, 0.185f * h, 0.23f * w, 0.23f * h)
+        // Left outer arm -> hand
+        cubicTo(0.20f * w, 0.31f * h, 0.18f * w, 0.45f * h, 0.15f * w, 0.58f * h)
+        quadraticTo(0.16f * w, 0.61f * h, 0.19f * w, 0.60f * h)
+        // Left inner arm -> armpit
+        cubicTo(0.23f * w, 0.49f * h, 0.27f * w, 0.37f * h, 0.31f * w, 0.31f * h)
+        // Left torso -> hip -> outer leg -> ankle
+        cubicTo(0.32f * w, 0.39f * h, 0.34f * w, 0.46f * h, 0.32f * w, 0.55f * h)
+        cubicTo(0.30f * w, 0.66f * h, 0.32f * w, 0.80f * h, 0.35f * w, 0.94f * h)
+        lineTo(0.42f * w, 0.94f * h)
+        // Left inner leg -> crotch
+        cubicTo(0.44f * w, 0.80f * h, 0.46f * w, 0.68f * h, 0.49f * w, 0.56f * h)
+        lineTo(0.51f * w, 0.56f * h)
+        // Right inner leg -> ankle
+        cubicTo(0.54f * w, 0.68f * h, 0.56f * w, 0.80f * h, 0.58f * w, 0.94f * h)
+        lineTo(0.65f * w, 0.94f * h)
+        // Right outer leg -> hip -> torso -> armpit
+        cubicTo(0.68f * w, 0.80f * h, 0.70f * w, 0.66f * h, 0.68f * w, 0.55f * h)
+        cubicTo(0.66f * w, 0.46f * h, 0.68f * w, 0.39f * h, 0.69f * w, 0.31f * h)
+        // Right inner arm -> hand
+        cubicTo(0.73f * w, 0.37f * h, 0.77f * w, 0.49f * h, 0.81f * w, 0.60f * h)
+        quadraticTo(0.84f * w, 0.61f * h, 0.85f * w, 0.58f * h)
+        // Right outer arm -> shoulder -> neck
+        cubicTo(0.82f * w, 0.45f * h, 0.80f * w, 0.31f * h, 0.77f * w, 0.23f * h)
+        cubicTo(0.73f * w, 0.185f * h, 0.62f * w, 0.18f * h, 0.55f * w, 0.17f * h)
+        lineTo(0.54f * w, 0.135f * h)
+        close()
+    }
+    drawPath(body, color = fillColor, style = Fill)
+    drawPath(
+        body,
+        color = strokeColor,
+        style = Stroke(width = 1.6f, cap = StrokeCap.Round, join = StrokeJoin.Round),
     )
 }
 
-private fun DrawScope.drawSingleMuscle(
-    color: Color,
-    x: Float,
-    y: Float,
-    w: Float,
-    h: Float,
+private inline fun DrawScope.drawPathFilledAndStroked(
+    fillColor: Color,
+    strokeColor: Color,
+    build: Path.(w: Float, h: Float) -> Unit,
 ) {
-    drawRoundRect(
-        color = color,
-        topLeft = Offset(size.width * x, size.height * y),
-        size = Size(size.width * w, size.height * h),
-        cornerRadius = CornerRadius(10f, 10f),
-    )
+    val path = Path().apply { build(size.width, size.height) }
+    drawPath(path, color = fillColor, style = Fill)
+    drawPath(path, color = strokeColor, style = Stroke(width = 1.1f, join = StrokeJoin.Round))
 }
 
-private fun DrawScope.drawPairedMuscle(
-    color: Color,
-    leftX: Float,
-    topY: Float,
-    width: Float,
-    height: Float,
+private inline fun DrawScope.drawMirroredPath(
+    fillColor: Color,
+    strokeColor: Color,
+    build: Path.(w: Float, h: Float, mirror: (Float) -> Float) -> Unit,
 ) {
-    val rightX = 1f - leftX - width
-    drawSingleMuscle(color, leftX, topY, width, height)
-    drawSingleMuscle(color, rightX, topY, width, height)
+    val left = Path().apply { build(size.width, size.height) { x -> x } }
+    val right = Path().apply { build(size.width, size.height) { x -> 1f - x } }
+    drawPath(left, color = fillColor, style = Fill)
+    drawPath(left, color = strokeColor, style = Stroke(width = 1.0f, join = StrokeJoin.Round))
+    drawPath(right, color = fillColor, style = Fill)
+    drawPath(right, color = strokeColor, style = Stroke(width = 1.0f, join = StrokeJoin.Round))
 }
