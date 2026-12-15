@@ -98,6 +98,8 @@ fun WorkoutGeneratorScreen(
                                     GenerationMode.WEEKLY_PROGRAM ->
                                         stringResource(id = R.string.generator_mode_weekly)
                                 },
+                                maxLines = 1,
+                                softWrap = false,
                             )
                         }
                     }
@@ -124,15 +126,16 @@ fun WorkoutGeneratorScreen(
                     text = stringResource(id = R.string.generator_duration_label),
                     style = MaterialTheme.typography.labelLarge,
                 )
-                Row(
+                FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     DURATION_OPTIONS.forEach { minutes ->
                         FilterChip(
                             selected = uiState.availableMinutes == minutes,
                             onClick = { viewModel.setDuration(minutes) },
-                            label = { Text(text = "$minutes min") },
+                            label = { Text(text = "$minutes min", maxLines = 1, softWrap = false) },
                         )
                     }
                 }
@@ -142,15 +145,16 @@ fun WorkoutGeneratorScreen(
                         text = stringResource(id = R.string.generator_frequency_label),
                         style = MaterialTheme.typography.labelLarge,
                     )
-                    Row(
+                    FlowRow(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         FREQUENCY_OPTIONS.forEach { freq ->
                             FilterChip(
                                 selected = uiState.sessionsPerWeek == freq,
                                 onClick = { viewModel.setFrequency(freq) },
-                                label = { Text(text = "$freq j/sem") },
+                                label = { Text(text = "$freq j/sem", maxLines = 1, softWrap = false) },
                             )
                         }
                     }
@@ -160,15 +164,16 @@ fun WorkoutGeneratorScreen(
                     text = stringResource(id = R.string.generator_fatigue_label),
                     style = MaterialTheme.typography.labelLarge,
                 )
-                Row(
+                FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     FATIGUE_OPTIONS.forEach { level ->
                         FilterChip(
                             selected = uiState.fatigueLevel == level,
                             onClick = { viewModel.setFatigue(level) },
-                            label = { Text(text = "$level") },
+                            label = { Text(text = "$level", maxLines = 1, softWrap = false) },
                         )
                     }
                 }

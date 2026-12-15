@@ -403,30 +403,30 @@ fun SettingsScreen(
             }
 
             val aiModes = AiMode.entries
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                aiModes.forEachIndexed { index, mode ->
-                    SegmentedButton(
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                aiModes.forEach { mode ->
+                    FilterChip(
                         selected = selectedAiMode == mode,
                         onClick = {
                             selectedAiMode = mode
                             viewModel.saveAiConfig(mode, cloudKey, cloudModel, localUrl, localModel)
                         },
-                        shape = SegmentedButtonDefaults.itemShape(
-                            index = index,
-                            count = aiModes.size,
-                        ),
-                    ) {
-                        Text(
-                            text = when (mode) {
-                                AiMode.DISABLED -> stringResource(id = R.string.settings_ai_disabled)
-                                AiMode.CLOUD_API -> stringResource(id = R.string.settings_ai_cloud)
-                                AiMode.REMOTE_LOCAL -> stringResource(id = R.string.settings_ai_local)
-                            },
-                            maxLines = 1,
-                            softWrap = false,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
+                        label = {
+                            Text(
+                                text = when (mode) {
+                                    AiMode.DISABLED -> stringResource(id = R.string.settings_ai_disabled)
+                                    AiMode.CLOUD_API -> stringResource(id = R.string.settings_ai_cloud)
+                                    AiMode.REMOTE_LOCAL -> stringResource(id = R.string.settings_ai_local)
+                                },
+                                maxLines = 1,
+                                softWrap = false,
+                            )
+                        },
+                    )
                 }
             }
 
