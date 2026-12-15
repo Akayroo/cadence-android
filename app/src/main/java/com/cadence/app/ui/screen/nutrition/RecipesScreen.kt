@@ -177,7 +177,7 @@ private fun CreateRecipeDialog(
                     OutlinedTextField(
                         value = servingsText,
                         onValueChange = { servingsText = it },
-                        label = { Text(text = stringResource(id = R.string.recipe_servings_label)) },
+                        label = { Text(text = "Portions", maxLines = 1) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                         modifier = Modifier.weight(1f),
@@ -185,7 +185,7 @@ private fun CreateRecipeDialog(
                     OutlinedTextField(
                         value = gramsText,
                         onValueChange = { gramsText = it },
-                        label = { Text(text = "g / ml à ajouter") },
+                        label = { Text(text = "Qté (g/ml)", maxLines = 1) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
                         modifier = Modifier.weight(1f),

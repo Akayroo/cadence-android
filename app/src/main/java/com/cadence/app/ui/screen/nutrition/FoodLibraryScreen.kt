@@ -235,7 +235,7 @@ private fun FoodEditDialog(
                     OutlinedTextField(
                         value = kcal,
                         onValueChange = { kcal = it },
-                        label = { Text(text = stringResource(id = R.string.nutrition_food_kcal_label)) },
+                        label = { Text(text = "Kcal", maxLines = 1) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
                         modifier = Modifier.weight(1f),
@@ -243,7 +243,7 @@ private fun FoodEditDialog(
                     OutlinedTextField(
                         value = protein,
                         onValueChange = { protein = it },
-                        label = { Text(text = stringResource(id = R.string.nutrition_food_protein_label)) },
+                        label = { Text(text = "Prot. (g)", maxLines = 1) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
                         modifier = Modifier.weight(1f),
@@ -253,7 +253,7 @@ private fun FoodEditDialog(
                     OutlinedTextField(
                         value = carbs,
                         onValueChange = { carbs = it },
-                        label = { Text(text = stringResource(id = R.string.nutrition_food_carbs_label)) },
+                        label = { Text(text = "Gluc. (g)", maxLines = 1) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
                         modifier = Modifier.weight(1f),
@@ -261,7 +261,7 @@ private fun FoodEditDialog(
                     OutlinedTextField(
                         value = fat,
                         onValueChange = { fat = it },
-                        label = { Text(text = stringResource(id = R.string.nutrition_food_fat_label)) },
+                        label = { Text(text = "Lip. (g)", maxLines = 1) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
                         modifier = Modifier.weight(1f),

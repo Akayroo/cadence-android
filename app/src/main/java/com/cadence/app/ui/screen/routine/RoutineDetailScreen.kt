@@ -85,7 +85,7 @@ fun RoutineDetailScreen(
 
         else -> {
             val routine = uiState.routine!!
-            var nameDraft by remember(routine.id, routine.name) { mutableStateOf(routine.name) }
+            var nameDraft by remember(routine.id) { mutableStateOf(routine.name) }
 
             LazyColumn(
                 modifier = modifier.fillMaxSize(),
@@ -149,33 +149,28 @@ fun RoutineDetailScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(
-                                    text = stringResource(
-                                        id = R.string.routine_frequency_label,
-                                        routine.weeklyFrequency,
-                                    ),
+                                    text = "Séances par semaine",
+                                    style = MaterialTheme.typography.bodyMedium,
                                 )
-                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    OutlinedButton(
-                                        onClick = {
-                                            viewModel.updateRoutineMeta(
-                                                nameDraft,
-                                                routine.goal,
-                                                routine.weeklyFrequency - 1,
-                                                routine.estimatedDurationMinutes,
-                                            )
-                                        },
-                                    ) { Text("−") }
-                                    OutlinedButton(
-                                        onClick = {
-                                            viewModel.updateRoutineMeta(
-                                                nameDraft,
-                                                routine.goal,
-                                                routine.weeklyFrequency + 1,
-                                                routine.estimatedDurationMinutes,
-                                            )
-                                        },
-                                    ) { Text("+") }
-                                }
+                                CadenceStepper(
+                                    valueText = "${routine.weeklyFrequency}",
+                                    onDecrement = {
+                                        viewModel.updateRoutineMeta(
+                                            nameDraft,
+                                            routine.goal,
+                                            (routine.weeklyFrequency - 1).coerceAtLeast(1),
+                                            routine.estimatedDurationMinutes,
+                                        )
+                                    },
+                                    onIncrement = {
+                                        viewModel.updateRoutineMeta(
+                                            nameDraft,
+                                            routine.goal,
+                                            (routine.weeklyFrequency + 1).coerceAtMost(7),
+                                            routine.estimatedDurationMinutes,
+                                        )
+                                    },
+                                )
                             }
                         }
                     }
@@ -297,7 +292,7 @@ private fun RoutineDayCard(
     onAdjustSets: (String, Int) -> Unit,
     onRemoveExercise: (String) -> Unit,
 ) {
-    var nameDraft by remember(day.id, day.name) { mutableStateOf(day.name) }
+    var nameDraft by remember(day.id) { mutableStateOf(day.name) }
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -309,24 +304,24 @@ private fun RoutineDayCard(
             modifier = Modifier.padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
+            OutlinedTextField(
+                value = nameDraft,
+                onValueChange = {
+                    nameDraft = it
+                    onRenameDay(it)
+                },
+                label = { Text(text = stringResource(id = R.string.routine_day_name_label)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                OutlinedTextField(
-                    value = nameDraft,
-                    onValueChange = {
-                        nameDraft = it
-                        onRenameDay(it)
-                    },
-                    label = { Text(text = stringResource(id = R.string.routine_day_name_label)) },
-                    singleLine = true,
-                    modifier = Modifier.weight(1f),
-                )
                 Button(
                     onClick = onStartDay,
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                 ) {
                     Icon(imageVector = Icons.Filled.PlayArrow, contentDescription = null)
                     Text(
@@ -334,7 +329,7 @@ private fun RoutineDayCard(
                         maxLines = 1,
                         softWrap = false,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(start = 4.dp),
+                        modifier = Modifier.padding(start = 6.dp),
                     )
                 }
                 IconButton(onClick = onRemoveDay) {
