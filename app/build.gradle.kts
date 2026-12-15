@@ -1,3 +1,4 @@
+import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -18,14 +19,49 @@ android {
         applicationId = "com.cadence.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 7
-        versionName = "1.8.1"
+        versionCode = 8
+        versionName = "1.8.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    val signingProps = Properties().apply {
+        val localFile = File(System.getProperty("user.home"), ".android/cadence-signing.properties")
+        if (localFile.exists()) {
+            localFile.inputStream().use(::load)
+        }
+    }
+    val ksPath = System.getenv("CADENCE_KEYSTORE_PATH") ?: signingProps.getProperty("storeFile")
+    val ksPass = System.getenv("CADENCE_KEYSTORE_PASSWORD") ?: signingProps.getProperty("storePassword")
+    val ksAlias = System.getenv("CADENCE_KEY_ALIAS") ?: signingProps.getProperty("keyAlias")
+    val ksKeyPass = System.getenv("CADENCE_KEY_PASSWORD") ?: signingProps.getProperty("keyPassword")
+    val hasFixedSigning = !ksPath.isNullOrBlank() &&
+        !ksPass.isNullOrBlank() &&
+        !ksAlias.isNullOrBlank() &&
+        !ksKeyPass.isNullOrBlank() &&
+        file(ksPath).exists()
+
+    signingConfigs {
+        if (hasFixedSigning) {
+            create("cadence") {
+                storeFile = file(ksPath!!)
+                storePassword = ksPass
+                keyAlias = ksAlias
+                keyPassword = ksKeyPass
+            }
+        }
+    }
+
     buildTypes {
+        debug {
+            if (hasFixedSigning) {
+                signingConfig = signingConfigs.getByName("cadence")
+            }
+        }
         release {
+            if (hasFixedSigning) {
+                signingConfig = signingConfigs.getByName("cadence")
+            }
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
