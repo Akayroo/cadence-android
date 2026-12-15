@@ -25,6 +25,7 @@ import com.cadence.app.domain.model.WorkoutSession
 import com.cadence.app.domain.repository.DailyCheckInRepository
 import com.cadence.app.domain.repository.NutritionRepository
 import com.cadence.app.domain.repository.WorkoutRepository
+import com.cadence.app.domain.usecase.CalorieBurnEstimator
 import com.cadence.app.domain.usecase.NutritionCalculator
 import com.cadence.app.domain.usecase.TrainingDayClassification
 import com.cadence.app.domain.usecase.TrainingDayNutritionContext
@@ -64,6 +65,7 @@ data class NutritionUiState(
     val recentMeals: List<Meal> = emptyList(),
     val recipes: List<Recipe> = emptyList(),
     val trainingContext: TrainingDayNutritionContext? = null,
+    val estimatedWorkoutKcal: Int = 0,
     val csvImportStatus: String? = null,
 )
 
@@ -75,6 +77,7 @@ class NutritionViewModel @Inject constructor(
     private val workoutRepository: WorkoutRepository,
     private val nutritionCalculator: NutritionCalculator,
     private val trainingNutritionAnalyzer: TrainingNutritionAnalyzer,
+    private val calorieBurnEstimator: CalorieBurnEstimator,
     private val foodCsvImporter: FoodCsvImporter,
 ) : ViewModel() {
 
@@ -133,6 +136,9 @@ class NutritionViewModel @Inject constructor(
             meals = meals,
             goal = goal,
         )
+        val workoutKcal = sessions
+            .filter { it.date == date }
+            .sumOf { calorieBurnEstimator.estimateKcal(it) }
         NutritionUiState(
             selectedDate = date,
             summary = summary,
@@ -142,6 +148,7 @@ class NutritionViewModel @Inject constructor(
             recentMeals = recentMeals,
             recipes = recipes,
             trainingContext = trainingContext,
+            estimatedWorkoutKcal = workoutKcal,
             csvImportStatus = csvStatus,
         )
     }.stateIn(

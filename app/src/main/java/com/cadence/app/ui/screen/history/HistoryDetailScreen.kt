@@ -1,5 +1,6 @@
 package com.cadence.app.ui.screen.history
 
+import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -35,18 +37,26 @@ import com.cadence.app.core.format.UnitFormatter
 import com.cadence.app.core.model.WeightUnit
 import com.cadence.app.domain.model.Exercise
 import com.cadence.app.domain.model.SetLog
+import com.cadence.app.ui.components.CadenceSingleLineButton
+import com.cadence.app.ui.components.CadenceSingleLineOutlinedButton
+import com.cadence.app.ui.components.CadenceStatTile
 
 @Composable
 fun HistoryDetailScreen(
     onDeleted: () -> Unit,
+    onRepeatStarted: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: HistoryDetailViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     var showDeleteDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         viewModel.deletedEvent.collect { onDeleted() }
+    }
+    LaunchedEffect(Unit) {
+        viewModel.repeatStartedEvent.collect { onRepeatStarted() }
     }
 
     when {
@@ -80,6 +90,44 @@ fun HistoryDetailScreen(
                     } ?: ""),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    CadenceStatTile(
+                        label = "Durée",
+                        value = "${uiState.durationMinutes} min",
+                        modifier = Modifier.weight(1f),
+                    )
+                    CadenceStatTile(
+                        label = "Tonnage",
+                        value = UnitFormatter.formatWeight(uiState.totalTonnageKg, uiState.weightUnit),
+                        modifier = Modifier.weight(1f),
+                    )
+                    CadenceStatTile(
+                        label = "Dépense est.",
+                        value = "~${uiState.estimatedKcal} kcal",
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+
+                CadenceSingleLineButton(
+                    text = "Refaire cette séance",
+                    onClick = viewModel::repeatSession,
+                )
+                CadenceSingleLineOutlinedButton(
+                    text = "Partager le résumé",
+                    onClick = {
+                        val summary = buildSessionShareText(uiState)
+                        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_SUBJECT, "Cadence — ${session.name}")
+                            putExtra(Intent.EXTRA_TEXT, summary)
+                        }
+                        context.startActivity(Intent.createChooser(shareIntent, "Partager la séance"))
+                    },
                 )
 
                 session.exerciseLogs.forEach { log ->
@@ -194,4 +242,22 @@ private fun formatHistorySetLine(
     }
     if (setLog.rir != null) parts += "RIR ${setLog.rir}"
     return parts.joinToString(" • ")
+}
+
+private fun buildSessionShareText(uiState: HistoryDetailUiState): String {
+    val session = uiState.session ?: return ""
+    val sb = StringBuilder()
+    sb.appendLine("${session.name} — ${session.date}")
+    sb.append("Durée : ${uiState.durationMinutes} min | ")
+    sb.append("Tonnage : ${UnitFormatter.formatWeight(uiState.totalTonnageKg, uiState.weightUnit)} | ")
+    sb.appendLine("Dépense est. : ~${uiState.estimatedKcal} kcal")
+    sb.appendLine()
+    session.exerciseLogs.filter { !it.isSkipped }.forEach { log ->
+        val ex = uiState.exercisesById[log.exerciseId]
+        sb.appendLine("• ${ex?.name ?: log.exerciseId}")
+        log.sets.filter { it.isCompleted }.forEach { set ->
+            sb.appendLine("   - ${formatHistorySetLine(set, ex, uiState.weightUnit)}")
+        }
+    }
+    return sb.toString().trim()
 }

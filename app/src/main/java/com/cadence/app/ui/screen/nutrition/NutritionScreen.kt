@@ -221,6 +221,23 @@ fun NutritionScreen(
                     target = goal?.targetFiberG,
                     unit = "g",
                 )
+                if (uiState.estimatedWorkoutKcal > 0) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text(
+                            text = "Dépense séance est.",
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        Text(
+                            text = "~${uiState.estimatedWorkoutKcal} kcal",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            maxLines = 1,
+                        )
+                    }
+                }
 
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 

@@ -147,6 +147,49 @@ class RoutineDetailViewModel @Inject constructor(
         }
     }
 
+    fun updateExerciseTargets(
+        dayId: String,
+        routineExerciseId: String,
+        targetSets: Int,
+        repsMin: Int?,
+        repsMax: Int?,
+        weightKg: Double?,
+        restSeconds: Int,
+        notes: String,
+    ) {
+        updateRoutineExercise(dayId, routineExerciseId) { ex ->
+            ex.copy(
+                targetSets = targetSets.coerceIn(1, 20),
+                targetRepsMin = repsMin?.coerceIn(1, 100),
+                targetRepsMax = repsMax?.coerceIn(1, 100),
+                targetWeightKg = weightKg?.takeIf { it >= 0.0 },
+                restSeconds = restSeconds.coerceIn(15, 600),
+                notes = notes.trim(),
+            )
+        }
+    }
+
+    fun moveExerciseInDay(dayId: String, routineExerciseId: String, delta: Int) {
+        val current = uiState.value.routine ?: return
+        val updatedDays = current.days.map { day ->
+            if (day.id != dayId) {
+                day
+            } else {
+                val sorted = day.exercises.sortedBy { it.orderIndex }.toMutableList()
+                val idx = sorted.indexOfFirst { it.id == routineExerciseId }
+                val targetIdx = idx + delta
+                if (idx >= 0 && targetIdx in sorted.indices) {
+                    val item = sorted.removeAt(idx)
+                    sorted.add(targetIdx, item)
+                    day.copy(exercises = sorted.mapIndexed { i, ex -> ex.copy(orderIndex = i) })
+                } else {
+                    day
+                }
+            }
+        }
+        saveUpdatedRoutine(current.copy(days = updatedDays))
+    }
+
     fun removeExerciseFromDay(dayId: String, routineExerciseId: String) {
         val current = uiState.value.routine ?: return
         val updatedDays = current.days.map { day ->

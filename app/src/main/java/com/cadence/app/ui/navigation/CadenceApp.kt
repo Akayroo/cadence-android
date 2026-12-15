@@ -363,6 +363,9 @@ fun CadenceApp(
                 composable<CadenceDestination.HistoryDetailRoute> {
                     HistoryDetailScreen(
                         onDeleted = { navController.popBackStack() },
+                        onRepeatStarted = {
+                            navController.navigate(CadenceDestination.ActiveWorkoutRoute)
+                        },
                     )
                 }
                 composable<CadenceDestination.RoutineListRoute> {

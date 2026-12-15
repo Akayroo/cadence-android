@@ -4,15 +4,20 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.cadence.app.core.model.SetType
 import com.cadence.app.core.model.WeightUnit
 import com.cadence.app.data.preferences.UserPreferencesRepository
 import com.cadence.app.domain.model.Exercise
 import com.cadence.app.domain.model.WorkoutSession
+import com.cadence.app.domain.repository.BodyMetricRepository
 import com.cadence.app.domain.repository.ExerciseRepository
 import com.cadence.app.domain.repository.WorkoutRepository
+import com.cadence.app.domain.usecase.CalorieBurnEstimator
+import com.cadence.app.domain.usecase.EffectiveWeightCalculator
 import com.cadence.app.ui.navigation.CadenceDestination
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -27,6 +32,9 @@ data class HistoryDetailUiState(
     val session: WorkoutSession? = null,
     val exercisesById: Map<String, Exercise> = emptyMap(),
     val weightUnit: WeightUnit = WeightUnit.KG,
+    val estimatedKcal: Int = 0,
+    val durationMinutes: Int = 0,
+    val totalTonnageKg: Double = 0.0,
 )
 
 @HiltViewModel
@@ -34,7 +42,10 @@ class HistoryDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val workoutRepository: WorkoutRepository,
     exerciseRepository: ExerciseRepository,
+    bodyMetricRepository: BodyMetricRepository,
     preferencesRepository: UserPreferencesRepository,
+    private val calorieBurnEstimator: CalorieBurnEstimator,
+    private val effectiveWeightCalculator: EffectiveWeightCalculator,
 ) : ViewModel() {
 
     private val route: CadenceDestination.HistoryDetailRoute = savedStateHandle.toRoute()
@@ -42,16 +53,36 @@ class HistoryDetailViewModel @Inject constructor(
     private val _deletedEvent = MutableSharedFlow<Unit>()
     val deletedEvent: SharedFlow<Unit> = _deletedEvent.asSharedFlow()
 
+    private val _repeatStartedEvent = MutableSharedFlow<Unit>()
+    val repeatStartedEvent: SharedFlow<Unit> = _repeatStartedEvent.asSharedFlow()
+
     val uiState: StateFlow<HistoryDetailUiState> = combine(
         workoutRepository.observeSessionById(route.sessionId),
         exerciseRepository.observeAll(),
+        bodyMetricRepository.observeAllDesc(),
         preferencesRepository.userPreferences,
-    ) { session, exercises, prefs ->
+    ) { session, exercises, metrics, prefs ->
+        val exercisesById = exercises.associateBy { it.id }
+        val latestWeight = metrics.firstOrNull { it.weightKg != null }?.weightKg
+        val kcal = session?.let { calorieBurnEstimator.estimateKcal(it, latestWeight) } ?: 0
+        val durationMin = session?.let { calorieBurnEstimator.sessionDurationMinutes(it).roundToInt() } ?: 0
+        val tonnage = session?.exerciseLogs
+            ?.filter { !it.isSkipped }
+            ?.sumOf { log ->
+                val ex = exercisesById[log.exerciseId] ?: return@sumOf 0.0
+                log.sets.filter { it.isCompleted && it.setType != SetType.WARMUP }.sumOf { set ->
+                    effectiveWeightCalculator.setTonnageKg(ex, set)
+                }
+            } ?: 0.0
+
         HistoryDetailUiState(
             isLoading = false,
             session = session,
-            exercisesById = exercises.associateBy { it.id },
+            exercisesById = exercisesById,
             weightUnit = prefs.weightUnit,
+            estimatedKcal = kcal,
+            durationMinutes = durationMin,
+            totalTonnageKg = tonnage,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -69,6 +100,23 @@ class HistoryDetailViewModel @Inject constructor(
         viewModelScope.launch {
             workoutRepository.deleteSession(route.sessionId)
             _deletedEvent.emit(Unit)
+        }
+    }
+
+    fun repeatSession() {
+        val source = uiState.value.session ?: return
+        viewModelScope.launch {
+            val newSession = workoutRepository.startOrResumeFreeSession(
+                name = source.name,
+                sessionType = source.sessionType,
+            )
+            source.exerciseLogs
+                .filter { !it.isSkipped }
+                .sortedBy { it.orderIndex }
+                .forEach { log ->
+                    workoutRepository.addExerciseToSession(newSession.id, log.exerciseId)
+                }
+            _repeatStartedEvent.emit(Unit)
         }
     }
 }
