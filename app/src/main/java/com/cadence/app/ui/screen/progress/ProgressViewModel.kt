@@ -24,6 +24,8 @@ import com.cadence.app.domain.repository.NutritionRepository
 import com.cadence.app.domain.repository.PersonalRecordRepository
 import com.cadence.app.domain.repository.WorkoutRepository
 import com.cadence.app.domain.usecase.EffectiveWeightCalculator
+import com.cadence.app.domain.usecase.EnduranceRecordsSummary
+import com.cadence.app.domain.usecase.EnduranceRecordsUseCase
 import com.cadence.app.domain.usecase.NutritionCalculator
 import com.cadence.app.domain.usecase.OneRmCalculator
 import com.cadence.app.domain.usecase.StagnationDetector
@@ -75,6 +77,7 @@ data class ProgressUiState(
     val dailyKcalHistory: List<Pair<LocalDate, Double>> = emptyList(),
     val activityHeatmap: List<Pair<LocalDate, ActivityDayKind>> = emptyList(),
     val weeklyRecap: WeeklyRecapSummary? = null,
+    val enduranceRecords: EnduranceRecordsSummary? = null,
 )
 
 @HiltViewModel
@@ -92,6 +95,7 @@ class ProgressViewModel @Inject constructor(
     private val stagnationDetector: StagnationDetector,
     private val weightTrendCalculator: WeightTrendCalculator,
     private val trainingLoadUseCase: TrainingLoadUseCase,
+    private val enduranceRecordsUseCase: EnduranceRecordsUseCase,
     private val nutritionCalculator: NutritionCalculator,
 ) : ViewModel() {
 
@@ -179,6 +183,7 @@ class ProgressViewModel @Inject constructor(
         val alerts = stagnationDetector.detectAll(sessions, exercisesById, today)
         val trendPoints = weightTrendCalculator(bodyMetrics)
         val trainingLoad = trainingLoadUseCase(sessions, todayCheckIn, today)
+        val enduranceRecords = enduranceRecordsUseCase(sessions, today)
 
         val prevWeekStart = startOfWeek.minusWeeks(1)
         val prevWeekEnd = startOfWeek.minusDays(1)
@@ -251,6 +256,7 @@ class ProgressViewModel @Inject constructor(
             dailyKcalHistory = kcalHistory,
             activityHeatmap = activityHeatmap,
             weeklyRecap = weeklyRecap,
+            enduranceRecords = enduranceRecords,
         )
     }.stateIn(
         scope = viewModelScope,

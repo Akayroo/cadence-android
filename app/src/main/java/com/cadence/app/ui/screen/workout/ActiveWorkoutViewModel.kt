@@ -86,7 +86,7 @@ sealed interface ActiveWorkoutEvent {
 class ActiveWorkoutViewModel @Inject constructor(
     private val workoutRepository: WorkoutRepository,
     private val routineRepository: RoutineRepository,
-    exerciseRepository: ExerciseRepository,
+    private val exerciseRepository: ExerciseRepository,
     equipmentRepository: EquipmentRepository,
     personalRecordRepository: PersonalRecordRepository,
     preferencesRepository: UserPreferencesRepository,
@@ -213,6 +213,12 @@ class ActiveWorkoutViewModel @Inject constructor(
         viewModelScope.launch {
             workoutRepository.replaceExerciseInLog(exerciseLogId, newExerciseId)
             loadPreviousPerformance(newExerciseId)
+        }
+    }
+
+    fun updateExercisePinnedNote(exerciseId: String, note: String) {
+        viewModelScope.launch {
+            exerciseRepository.updatePinnedNote(exerciseId, note.trim())
         }
     }
 

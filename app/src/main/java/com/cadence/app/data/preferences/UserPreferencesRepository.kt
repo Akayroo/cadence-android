@@ -37,6 +37,7 @@ class UserPreferencesRepository @Inject constructor(
                 themeMode = preferences[KEY_THEME_MODE]
                     ?.let { raw -> runCatching { ThemeMode.valueOf(raw) }.getOrNull() }
                     ?: ThemeMode.DARK,
+                showNutritionModule = preferences[KEY_SHOW_NUTRITION_MODULE] ?: true,
                 weightUnit = preferences[KEY_WEIGHT_UNIT]
                     ?.let { raw -> runCatching { WeightUnit.valueOf(raw) }.getOrNull() }
                     ?: WeightUnit.KG,
@@ -67,6 +68,12 @@ class UserPreferencesRepository @Inject constructor(
     suspend fun setThemeMode(themeMode: ThemeMode) {
         dataStore.edit { preferences ->
             preferences[KEY_THEME_MODE] = themeMode.name
+        }
+    }
+
+    suspend fun setShowNutritionModule(enabled: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[KEY_SHOW_NUTRITION_MODULE] = enabled
         }
     }
 
@@ -187,6 +194,7 @@ class UserPreferencesRepository @Inject constructor(
 
     private companion object {
         val KEY_THEME_MODE = stringPreferencesKey("theme_mode")
+        val KEY_SHOW_NUTRITION_MODULE = booleanPreferencesKey("show_nutrition_module")
         val KEY_WEIGHT_UNIT = stringPreferencesKey("weight_unit")
         val KEY_WEIGHT_STEP_KG = doublePreferencesKey("weight_step_kg")
         val KEY_KEEP_SCREEN_ON = booleanPreferencesKey("keep_screen_on_during_workout")

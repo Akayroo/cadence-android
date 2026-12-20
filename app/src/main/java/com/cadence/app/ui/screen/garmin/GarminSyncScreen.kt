@@ -1,5 +1,6 @@
 package com.cadence.app.ui.screen.garmin
 
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -37,6 +38,8 @@ import com.cadence.app.data.garmin.HealthConnectAvailability
 
 @Composable
 fun GarminSyncScreen(
+    pendingSharedUri: Uri? = null,
+    onConsumePendingUri: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: GarminSyncViewModel = hiltViewModel(),
 ) {
@@ -56,6 +59,13 @@ fun GarminSyncScreen(
         contract = PermissionController.createRequestPermissionResultContract(),
     ) {
         viewModel.refreshHealthConnectStatus()
+    }
+
+    LaunchedEffect(pendingSharedUri) {
+        if (pendingSharedUri != null) {
+            viewModel.importFileFromUri(pendingSharedUri)
+            onConsumePendingUri()
+        }
     }
 
     LaunchedEffect(Unit) {

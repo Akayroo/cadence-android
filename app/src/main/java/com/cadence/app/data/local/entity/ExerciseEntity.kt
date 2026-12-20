@@ -53,6 +53,8 @@ data class ExerciseEntity(
     val isBuiltIn: Boolean,
     @ColumnInfo(name = "is_favorite")
     val isFavorite: Boolean = false,
+    @ColumnInfo(name = "pinned_note")
+    val pinnedNote: String = "",
     @ColumnInfo(name = "is_archived")
     val isArchived: Boolean,
     @ColumnInfo(name = "updated_at")

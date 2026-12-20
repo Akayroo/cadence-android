@@ -6,6 +6,7 @@ import com.cadence.app.core.model.WeightUnit
 
 data class UserPreferences(
     val themeMode: ThemeMode = ThemeMode.DARK,
+    val showNutritionModule: Boolean = true,
     val weightUnit: WeightUnit = WeightUnit.KG,
     val weightStepKg: Double = 2.5,
     val keepScreenOnDuringWorkout: Boolean = true,

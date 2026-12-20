@@ -65,7 +65,7 @@ import com.cadence.app.data.local.entity.WorkoutSessionEntity
         RecipeEntity::class,
         RecipeIngredientEntity::class,
     ],
-    version = 8,
+    version = 9,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)

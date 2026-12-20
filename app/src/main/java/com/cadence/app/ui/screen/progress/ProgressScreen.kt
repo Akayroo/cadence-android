@@ -62,6 +62,7 @@ import com.cadence.app.core.model.WeightUnit
 import com.cadence.app.domain.model.BodyMetric
 import com.cadence.app.domain.model.Exercise
 import com.cadence.app.domain.model.PersonalRecord
+import com.cadence.app.domain.usecase.EnduranceRecordsSummary
 import com.cadence.app.domain.usecase.TrainingLoadStatus
 import com.cadence.app.domain.usecase.TrainingLoadSummary
 import com.cadence.app.ui.components.CadenceCard
@@ -352,6 +353,13 @@ private fun WeeklyVolumeTab(uiState: ProgressUiState) {
         if (uiState.activityHeatmap.isNotEmpty()) {
             item {
                 ActivityHeatmapCard(days = uiState.activityHeatmap)
+            }
+        }
+
+        val endurance = uiState.enduranceRecords
+        if (endurance != null && endurance.cardioSessionsCount > 0) {
+            item {
+                EnduranceRecordsCard(records = endurance)
             }
         }
 
@@ -814,6 +822,55 @@ private fun HeatmapLegendDot(color: Color, label: String) {
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+}
+
+@Composable
+private fun EnduranceRecordsCard(records: EnduranceRecordsSummary) {
+    CadenceCard {
+        Text(
+            text = "Records Endurance",
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            CadenceStatTile(
+                label = "Volume 30j",
+                value = "${UnitFormatter.formatDecimal(records.totalDistanceKm30d, 1)} km",
+                subtitle = "${records.cardioSessionsCount} sortie(s)",
+                modifier = Modifier.weight(1f),
+            )
+            CadenceStatTile(
+                label = "Plus longue",
+                value = records.longestDistanceKm?.let { "${UnitFormatter.formatDecimal(it, 1)} km" } ?: "—",
+                modifier = Modifier.weight(1f),
+            )
+            CadenceStatTile(
+                label = "Allure max",
+                value = records.bestPaceSecPerKm?.let { "${UnitFormatter.formatDuration(it)}/km" } ?: "—",
+                modifier = Modifier.weight(1f),
+            )
+        }
+        if (records.best5kSeconds != null || records.best10kSeconds != null) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                CadenceStatTile(
+                    label = "5 km est.",
+                    value = records.best5kSeconds?.let { UnitFormatter.formatDuration(it) } ?: "—",
+                    modifier = Modifier.weight(1f),
+                )
+                CadenceStatTile(
+                    label = "10 km est.",
+                    value = records.best10kSeconds?.let { UnitFormatter.formatDuration(it) } ?: "—",
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
     }
 }
 

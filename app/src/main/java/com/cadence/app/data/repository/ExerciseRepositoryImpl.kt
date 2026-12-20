@@ -60,6 +60,14 @@ class ExerciseRepositoryImpl @Inject constructor(
         )
     }
 
+    override suspend fun updatePinnedNote(exerciseId: String, pinnedNote: String) {
+        exerciseDao.updatePinnedNote(
+            exerciseId = exerciseId,
+            pinnedNote = pinnedNote,
+            updatedAt = Instant.now().toEpochMilli(),
+        )
+    }
+
     override suspend fun importExercises(
         exercises: List<Exercise>,
         overwriteExisting: Boolean,

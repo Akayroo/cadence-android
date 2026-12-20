@@ -58,6 +58,12 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    fun setShowNutritionModule(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.setShowNutritionModule(enabled)
+        }
+    }
+
     fun setWeightUnit(weightUnit: WeightUnit) {
         viewModelScope.launch {
             preferencesRepository.setWeightUnit(weightUnit)

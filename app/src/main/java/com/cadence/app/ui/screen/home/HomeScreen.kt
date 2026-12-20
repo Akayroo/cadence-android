@@ -67,7 +67,8 @@ fun HomeScreen(
             style = MaterialTheme.typography.headlineMedium,
         )
 
-        uiState.todayNutrition?.let { nutrition ->
+        if (uiState.showNutritionModule) {
+            uiState.todayNutrition?.let { nutrition ->
             CadenceCard {
                 Text(
                     text = stringResource(id = R.string.home_nutrition_title),
@@ -129,6 +130,7 @@ fun HomeScreen(
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
+        }
         }
 
         if (uiState.activeRoutine != null && uiState.suggestedDay != null) {

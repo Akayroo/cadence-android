@@ -28,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -112,6 +113,21 @@ fun CadenceApp(
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
     val activeSessionName by mainViewModel.activeSessionName.collectAsStateWithLifecycle()
+    val showNutritionModule by mainViewModel.showNutritionModule.collectAsStateWithLifecycle()
+    val pendingSharedFileUri by mainViewModel.pendingSharedFileUri.collectAsStateWithLifecycle()
+    val visibleTabs = if (showNutritionModule) {
+        TopLevelTabs
+    } else {
+        TopLevelTabs.filter { it.route != CadenceDestination.NutritionRoute }
+    }
+
+    LaunchedEffect(pendingSharedFileUri) {
+        if (pendingSharedFileUri != null) {
+            navController.navigate(CadenceDestination.GarminSyncRoute) {
+                launchSingleTop = true
+            }
+        }
+    }
 
     val isTopLevel = TopLevelTabs.any { currentDestination?.hasRoute(it.route::class) == true } ||
         currentDestination == null
@@ -190,7 +206,7 @@ fun CadenceApp(
                 NavigationBar(
                     containerColor = MaterialTheme.colorScheme.surface,
                 ) {
-                    TopLevelTabs.forEach { tab ->
+                    visibleTabs.forEach { tab ->
                         val selected = currentDestination?.hasRoute(tab.route::class) == true
                         NavigationBarItem(
                             selected = selected,
@@ -385,7 +401,10 @@ fun CadenceApp(
                     )
                 }
                 composable<CadenceDestination.GarminSyncRoute> {
-                    GarminSyncScreen()
+                    GarminSyncScreen(
+                        pendingSharedUri = pendingSharedFileUri,
+                        onConsumePendingUri = mainViewModel::consumePendingSharedFileUri,
+                    )
                 }
                 composable<CadenceDestination.BackupRoute> {
                     BackupScreen()

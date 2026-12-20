@@ -93,6 +93,7 @@ fun ActiveWorkoutScreen(
 
     var showExercisePicker by remember { mutableStateOf(false) }
     var swapTargetLog by remember { mutableStateOf<ExerciseLog?>(null) }
+    var pinnedNoteTargetExercise by remember { mutableStateOf<Exercise?>(null) }
     var showFinishDialog by remember { mutableStateOf(false) }
     var pendingRoutineUpdateSession by remember { mutableStateOf<WorkoutSession?>(null) }
 
@@ -192,6 +193,7 @@ fun ActiveWorkoutScreen(
                         onToggleCollapse = { viewModel.toggleCollapse(log.id) },
                         onToggleSkip = { viewModel.toggleSkipExercise(log) },
                         onSwapSimilar = { swapTargetLog = log },
+                        onEditPinnedNote = { exercise?.let { pinnedNoteTargetExercise = it } },
                         onToggleSuperset = { viewModel.toggleSupersetWithNext(log) },
                         onMoveUp = { viewModel.moveExercise(log.id, -1) },
                         onMoveDown = { viewModel.moveExercise(log.id, 1) },
@@ -212,6 +214,45 @@ fun ActiveWorkoutScreen(
                 }
             }
         }
+    }
+
+    pinnedNoteTargetExercise?.let { targetEx ->
+        var noteDraft by remember(targetEx.id) { mutableStateOf(targetEx.pinnedNote) }
+        AlertDialog(
+            onDismissRequest = { pinnedNoteTargetExercise = null },
+            title = {
+                Text(
+                    text = targetEx.name,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            },
+            text = {
+                OutlinedTextField(
+                    value = noteDraft,
+                    onValueChange = { noteDraft = it },
+                    label = { Text(text = "Note épinglée (banc, siège, prise…)") },
+                    modifier = Modifier.fillMaxWidth(),
+                    minLines = 2,
+                    maxLines = 4,
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        viewModel.updateExercisePinnedNote(targetEx.id, noteDraft)
+                        pinnedNoteTargetExercise = null
+                    },
+                ) {
+                    Text(text = stringResource(id = R.string.exercise_edit_save))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pinnedNoteTargetExercise = null }) {
+                    Text(text = stringResource(id = R.string.action_cancel))
+                }
+            },
+        )
     }
 
     uiState.activeKeypadTarget?.let { target ->
@@ -393,6 +434,7 @@ private fun ExerciseLogCard(
     onToggleCollapse: () -> Unit,
     onToggleSkip: () -> Unit,
     onSwapSimilar: () -> Unit,
+    onEditPinnedNote: () -> Unit,
     onToggleSuperset: () -> Unit,
     onMoveUp: () -> Unit,
     onMoveDown: () -> Unit,
@@ -465,6 +507,16 @@ private fun ExerciseLogCard(
                         }
                     }
 
+                    if (exercise?.pinnedNote?.isNotBlank() == true) {
+                        Text(
+                            text = "Note : ${exercise.pinnedNote}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.secondary,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+
                     if (exercise?.weightEntryMode == WeightEntryMode.PER_DUMBBELL_BILATERAL) {
                         Text(
                             text = stringResource(id = R.string.workout_dumbbell_each),
@@ -523,6 +575,13 @@ private fun ExerciseLogCard(
                             onClick = {
                                 showMenu = false
                                 onToggleSkip()
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(text = "Note / Réglage machine") },
+                            onClick = {
+                                showMenu = false
+                                onEditPinnedNote()
                             },
                         )
                         DropdownMenuItem(

@@ -118,7 +118,9 @@ class RestTimerService : Service() {
                 @Suppress("DEPRECATION")
                 getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
             }
-            vibrator.vibrate(VibrationEffect.createOneShot(350L, VibrationEffect.DEFAULT_AMPLITUDE))
+            vibrator.vibrate(
+                VibrationEffect.createWaveform(longArrayOf(0L, 220L, 120L, 280L), -1),
+            )
         }
     }
 
@@ -182,6 +184,7 @@ class RestTimerService : Service() {
             .setContentText(contentText)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentIntent(openAppIntent)
             .addAction(0, getString(R.string.timer_action_add_30s), add30Intent)
             .addAction(0, getString(R.string.timer_action_skip), skipIntent)

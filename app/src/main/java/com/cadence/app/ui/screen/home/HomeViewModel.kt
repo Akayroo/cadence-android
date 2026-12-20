@@ -39,6 +39,7 @@ data class HomeUiState(
     val suggestedDay: RoutineDay? = null,
     val completedSessionsThisWeek: Int = 0,
     val todayNutrition: DailyNutritionSummary? = null,
+    val showNutritionModule: Boolean = true,
 )
 
 @HiltViewModel
@@ -89,6 +90,7 @@ class HomeViewModel @Inject constructor(
             suggestedDay = suggestNextRoutineDayUseCase(activeRoutine, completedSessions, today),
             completedSessionsThisWeek = thisWeekCount,
             todayNutrition = nutritionSummary,
+            showNutritionModule = prefs.showNutritionModule,
         )
     }.stateIn(
         scope = viewModelScope,

@@ -52,6 +52,7 @@ data class Exercise(
     val mediaLicense: String = "",
     val isBuiltIn: Boolean = false,
     val isFavorite: Boolean = false,
+    val pinnedNote: String = "",
     val isArchived: Boolean = false,
     val updatedAt: Instant,
 )

@@ -117,6 +117,28 @@ fun SettingsScreen(
                     }
                 }
             }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                    Text(
+                        text = "Afficher le module Nutrition",
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                    Text(
+                        text = "Désactivez pour un mode 100 % sport (onglet et carte Accueil masqués)",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(
+                    checked = preferences.showNutritionModule,
+                    onCheckedChange = viewModel::setShowNutritionModule,
+                )
+            }
         }
 
         SettingsSectionCard(title = stringResource(id = R.string.settings_section_workout)) {
