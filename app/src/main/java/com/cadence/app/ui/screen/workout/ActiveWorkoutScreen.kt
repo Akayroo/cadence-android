@@ -51,6 +51,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -74,7 +75,11 @@ import com.cadence.app.domain.model.PreviousExercisePerformance
 import com.cadence.app.domain.model.SetLog
 import com.cadence.app.domain.model.WorkoutSession
 import com.cadence.app.domain.timer.RestTimerState
+import com.cadence.app.ui.components.CadenceBadgePill
 import com.cadence.app.ui.model.labelRes
+import java.time.Duration
+import java.time.Instant
+import kotlinx.coroutines.delay
 
 @Composable
 fun ActiveWorkoutScreen(
@@ -119,6 +124,16 @@ fun ActiveWorkoutScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
+        topBar = {
+            uiState.session?.let { session ->
+                ActiveWorkoutLiveStatsBar(
+                    startedAt = session.startedAt,
+                    completedSetsCount = uiState.completedSetsCount,
+                    liveTonnageKg = uiState.liveTonnageKg,
+                    weightUnit = uiState.preferences.weightUnit,
+                )
+            }
+        },
         bottomBar = {
             ActiveWorkoutBottomBar(
                 timerState = uiState.timerState,
@@ -171,6 +186,7 @@ fun ActiveWorkoutScreen(
                         exercise = exercise,
                         previousPerf = uiState.previousPerformances[log.exerciseId],
                         isCollapsed = isCollapsed,
+                        isLivePr = log.exerciseId in uiState.livePrExerciseIds,
                         weightUnit = uiState.preferences.weightUnit,
                         weightStepKg = uiState.preferences.weightStepKg,
                         onToggleCollapse = { viewModel.toggleCollapse(log.id) },
@@ -292,11 +308,86 @@ fun ActiveWorkoutScreen(
 }
 
 @Composable
+private fun ActiveWorkoutLiveStatsBar(
+    startedAt: Instant,
+    completedSetsCount: Int,
+    liveTonnageKg: Double,
+    weightUnit: WeightUnit,
+) {
+    var elapsedSeconds by remember(startedAt) {
+        mutableLongStateOf(Duration.between(startedAt, Instant.now()).seconds.coerceAtLeast(0L))
+    }
+    LaunchedEffect(startedAt) {
+        while (true) {
+            elapsedSeconds = Duration.between(startedAt, Instant.now()).seconds.coerceAtLeast(0L)
+            delay(1_000L)
+        }
+    }
+
+    val hours = elapsedSeconds / 3600L
+    val minutes = (elapsedSeconds % 3600L) / 60L
+    val seconds = elapsedSeconds % 60L
+    val chronoText = if (hours > 0L) {
+        "%d:%02d:%02d".format(hours, minutes, seconds)
+    } else {
+        "%02d:%02d".format(minutes, seconds)
+    }
+
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        tonalElevation = 1.dp,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Timer,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(16.dp),
+                )
+                Text(
+                    text = chronoText,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    softWrap = false,
+                )
+            }
+            Text(
+                text = "$completedSetsCount série(s)",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                softWrap = false,
+            )
+            Text(
+                text = UnitFormatter.formatWeight(liveTonnageKg, weightUnit),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary,
+                maxLines = 1,
+                softWrap = false,
+            )
+        }
+    }
+}
+
+@Composable
 private fun ExerciseLogCard(
     log: ExerciseLog,
     exercise: Exercise?,
     previousPerf: PreviousExercisePerformance?,
     isCollapsed: Boolean,
+    isLivePr: Boolean,
     weightUnit: WeightUnit,
     weightStepKg: Double,
     onToggleCollapse: () -> Unit,
@@ -348,6 +439,13 @@ private fun ExerciseLogCard(
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f, fill = false),
                         )
+                        if (isLivePr) {
+                            CadenceBadgePill(
+                                text = "Nouveau PR !",
+                                containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f),
+                                contentColor = MaterialTheme.colorScheme.primary,
+                            )
+                        }
                         if (log.supersetGroupId != null) {
                             Text(
                                 text = stringResource(

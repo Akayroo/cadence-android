@@ -1,14 +1,22 @@
 package com.cadence.app.ui.screen.progress
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
@@ -58,7 +66,10 @@ import com.cadence.app.domain.usecase.TrainingLoadStatus
 import com.cadence.app.domain.usecase.TrainingLoadSummary
 import com.cadence.app.ui.components.CadenceCard
 import com.cadence.app.ui.components.CadenceProgressBar
+import com.cadence.app.ui.components.CadenceStatTile
 import com.cadence.app.ui.model.labelRes
+import java.time.LocalDate
+import kotlin.math.roundToInt
 import com.patrykandpatrick.vico.compose.cartesian.CartesianChartHost
 import com.patrykandpatrick.vico.compose.cartesian.axis.rememberBottom
 import com.patrykandpatrick.vico.compose.cartesian.axis.rememberStart
@@ -329,6 +340,18 @@ private fun WeeklyVolumeTab(uiState: ProgressUiState) {
         uiState.trainingLoad?.let { load ->
             item {
                 TrainingLoadCard(load = load)
+            }
+        }
+
+        uiState.weeklyRecap?.let { recap ->
+            item {
+                WeeklyRecapCard(recap = recap, weightUnit = uiState.weightUnit)
+            }
+        }
+
+        if (uiState.activityHeatmap.isNotEmpty()) {
+            item {
+                ActivityHeatmapCard(days = uiState.activityHeatmap)
             }
         }
 
@@ -645,6 +668,150 @@ private fun TrainingLoadCard(load: TrainingLoadSummary) {
         Text(
             text = load.summaryText,
             style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun WeeklyRecapCard(
+    recap: WeeklyRecapSummary,
+    weightUnit: WeightUnit,
+) {
+    val sessionsDiff = recap.thisWeekSessions - recap.prevWeekSessions
+    val sessionsSub = when {
+        sessionsDiff > 0 -> "+$sessionsDiff vs sem. préc."
+        sessionsDiff < 0 -> "$sessionsDiff vs sem. préc."
+        else -> "= sem. préc."
+    }
+    val tonnageDiffKg = recap.thisWeekTonnageKg - recap.prevWeekTonnageKg
+    val tonnageDiffRounded = (if (weightUnit == WeightUnit.LBS) {
+        UnitFormatter.kgToLbs(tonnageDiffKg)
+    } else {
+        tonnageDiffKg
+    }).roundToInt()
+    val unitSuffix = if (weightUnit == WeightUnit.LBS) "lb" else "kg"
+    val tonnageSub = when {
+        tonnageDiffRounded > 0 -> "+$tonnageDiffRounded $unitSuffix"
+        tonnageDiffRounded < 0 -> "$tonnageDiffRounded $unitSuffix"
+        else -> "= sem. préc."
+    }
+
+    CadenceCard {
+        Text(
+            text = "Récapitulatif hebdomadaire",
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            CadenceStatTile(
+                label = "Séances",
+                value = "${recap.thisWeekSessions}",
+                subtitle = sessionsSub,
+                modifier = Modifier.weight(1f),
+            )
+            CadenceStatTile(
+                label = "Tonnage",
+                value = UnitFormatter.formatWeight(recap.thisWeekTonnageKg, weightUnit),
+                subtitle = tonnageSub,
+                modifier = Modifier.weight(1f),
+            )
+            CadenceStatTile(
+                label = "Séries",
+                value = "${recap.thisWeekSets}",
+                subtitle = "validées",
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+}
+
+@Composable
+private fun ActivityHeatmapCard(
+    days: List<Pair<LocalDate, ActivityDayKind>>,
+) {
+    val weeks = days.chunked(7)
+    val strengthColor = MaterialTheme.colorScheme.primary
+    val cardioColor = MaterialTheme.colorScheme.secondary
+    val hybridColor = MaterialTheme.colorScheme.tertiary
+    val emptyColor = MaterialTheme.colorScheme.surfaceContainerHigh
+    val dayLabels = listOf("L", "M", "M", "J", "V", "S", "D")
+
+    CadenceCard {
+        Text(
+            text = "Régularité (12 semaines)",
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            for (dayIndex in 0 until 7) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(
+                        modifier = Modifier.width(14.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = dayLabels[dayIndex],
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    weeks.forEach { week ->
+                        val kind = week.getOrNull(dayIndex)?.second ?: ActivityDayKind.NONE
+                        val cellColor = when (kind) {
+                            ActivityDayKind.STRENGTH -> strengthColor
+                            ActivityDayKind.CARDIO -> cardioColor
+                            ActivityDayKind.HYBRID -> hybridColor
+                            ActivityDayKind.NONE -> emptyColor
+                        }
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .aspectRatio(1f)
+                                .clip(RoundedCornerShape(3.dp))
+                                .background(cellColor),
+                        )
+                    }
+                }
+            }
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            HeatmapLegendDot(color = strengthColor, label = "Muscu")
+            HeatmapLegendDot(color = cardioColor, label = "Cardio")
+            HeatmapLegendDot(color = hybridColor, label = "Hybride")
+        }
+    }
+}
+
+@Composable
+private fun HeatmapLegendDot(color: Color, label: String) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(8.dp)
+                .clip(CircleShape)
+                .background(color),
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }

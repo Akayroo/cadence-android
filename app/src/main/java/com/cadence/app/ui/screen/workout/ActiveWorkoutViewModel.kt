@@ -3,6 +3,8 @@ package com.cadence.app.ui.screen.workout
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.cadence.app.core.format.UnitFormatter
+import com.cadence.app.core.model.OneRmFormula
+import com.cadence.app.core.model.RecordType
 import com.cadence.app.core.model.SetType
 import com.cadence.app.core.model.WeightUnit
 import com.cadence.app.data.backup.AutoBackupManager
@@ -11,16 +13,20 @@ import com.cadence.app.data.preferences.UserPreferencesRepository
 import com.cadence.app.domain.model.Equipment
 import com.cadence.app.domain.model.Exercise
 import com.cadence.app.domain.model.ExerciseLog
+import com.cadence.app.domain.model.PersonalRecord
 import com.cadence.app.domain.model.PreviousExercisePerformance
 import com.cadence.app.domain.model.SetLog
 import com.cadence.app.domain.model.WorkoutSession
 import com.cadence.app.domain.repository.EquipmentRepository
 import com.cadence.app.domain.repository.ExerciseRepository
+import com.cadence.app.domain.repository.PersonalRecordRepository
 import com.cadence.app.domain.repository.RoutineRepository
 import com.cadence.app.domain.repository.WorkoutRepository
 import com.cadence.app.domain.timer.RestTimerState
 import com.cadence.app.domain.usecase.DetectRoutineModificationsUseCase
+import com.cadence.app.domain.usecase.EffectiveWeightCalculator
 import com.cadence.app.domain.usecase.FilterExercisesUseCase
+import com.cadence.app.domain.usecase.OneRmCalculator
 import com.cadence.app.domain.usecase.PlateBreakdown
 import com.cadence.app.domain.usecase.PlateCalculatorUseCase
 import com.cadence.app.domain.usecase.SuggestSimilarExercisesUseCase
@@ -66,6 +72,9 @@ data class ActiveWorkoutUiState(
     val timerState: RestTimerState = RestTimerState.Idle,
     val activeKeypadTarget: KeypadTarget? = null,
     val plateBreakdown: PlateBreakdown? = null,
+    val liveTonnageKg: Double = 0.0,
+    val completedSetsCount: Int = 0,
+    val livePrExerciseIds: Set<String> = emptySet(),
 )
 
 sealed interface ActiveWorkoutEvent {
@@ -79,12 +88,15 @@ class ActiveWorkoutViewModel @Inject constructor(
     private val routineRepository: RoutineRepository,
     exerciseRepository: ExerciseRepository,
     equipmentRepository: EquipmentRepository,
+    personalRecordRepository: PersonalRecordRepository,
     preferencesRepository: UserPreferencesRepository,
     private val restTimerController: RestTimerController,
     private val plateCalculatorUseCase: PlateCalculatorUseCase,
     private val suggestSimilarExercisesUseCase: SuggestSimilarExercisesUseCase,
     private val filterExercisesUseCase: FilterExercisesUseCase,
     private val detectRoutineModificationsUseCase: DetectRoutineModificationsUseCase,
+    private val effectiveWeightCalculator: EffectiveWeightCalculator,
+    private val oneRmCalculator: OneRmCalculator,
     private val autoBackupManager: AutoBackupManager,
 ) : ViewModel() {
 
@@ -106,6 +118,7 @@ class ActiveWorkoutViewModel @Inject constructor(
         prevPerfCache,
         keypadTargetState,
         plateBreakdownState,
+        personalRecordRepository.observeAll(),
     ) { values ->
         val session = values[0] as WorkoutSession?
         @Suppress("UNCHECKED_CAST")
@@ -120,10 +133,41 @@ class ActiveWorkoutViewModel @Inject constructor(
         val prevPerfs = values[6] as Map<String, PreviousExercisePerformance>
         val keypadTarget = values[7] as KeypadTarget?
         val plateBreakdown = values[8] as PlateBreakdown?
+        @Suppress("UNCHECKED_CAST")
+        val existingRecords = values[9] as List<PersonalRecord>
+
+        val exercisesById = allExercises.associateBy { it.id }
+        val maxExisting1RmByExercise = existingRecords
+            .filter { it.recordType == RecordType.ESTIMATED_1RM && it.value > 0.0 }
+            .groupBy { it.exerciseId }
+            .mapValues { (_, list) -> list.maxOf { it.value } }
+
+        var liveTonnage = 0.0
+        var completedSets = 0
+        val livePrIds = mutableSetOf<String>()
+
+        session?.exerciseLogs
+            ?.filter { !it.isSkipped }
+            ?.forEach { log ->
+                val ex = exercisesById[log.exerciseId] ?: return@forEach
+                val prevBest1Rm = maxExisting1RmByExercise[log.exerciseId]
+                log.sets
+                    .filter { it.isCompleted && it.setType != SetType.WARMUP }
+                    .forEach { set ->
+                        completedSets += 1
+                        liveTonnage += effectiveWeightCalculator.setTonnageKg(ex, set)
+                        if (prevBest1Rm != null && prevBest1Rm > 0.0) {
+                            val est = oneRmCalculator.estimateSet1Rm(ex, set, OneRmFormula.EPLEY)
+                            if (est != null && est > prevBest1Rm + 0.05) {
+                                livePrIds += log.exerciseId
+                            }
+                        }
+                    }
+            }
 
         ActiveWorkoutUiState(
             session = session,
-            exercisesById = allExercises.associateBy { it.id },
+            exercisesById = exercisesById,
             allActiveExercises = allExercises.filter { !it.isArchived },
             equipmentList = equipment,
             previousPerformances = prevPerfs,
@@ -132,6 +176,9 @@ class ActiveWorkoutViewModel @Inject constructor(
             timerState = timerState,
             activeKeypadTarget = keypadTarget,
             plateBreakdown = plateBreakdown,
+            liveTonnageKg = liveTonnage,
+            completedSetsCount = completedSets,
+            livePrExerciseIds = livePrIds,
         )
     }.stateIn(
         scope = viewModelScope,

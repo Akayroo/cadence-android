@@ -195,9 +195,10 @@ class WorkoutGeneratorEngine @Inject constructor(
             muscleMatched
         }
 
-        // Prefer exercises not already used in earlier days of a multi-day program, then sort by tier.
+        // Prefer exercises not already used in earlier days of a multi-day program, then favorites, then tier.
         val prioritizedPool = pool.sortedWith(
             compareBy<Exercise> { it.id in usedExerciseIdsInProgram }
+                .thenBy { !it.isFavorite }
                 .thenBy { movementPriorityTier(it.movementPattern) }
                 .thenBy { it.name },
         )
@@ -289,23 +290,60 @@ class WorkoutGeneratorEngine @Inject constructor(
     ): List<Exercise> {
         if (pool.isEmpty() || maxCount <= 0) return emptyList()
         val chosen = mutableListOf<Exercise>()
+        val chosenIds = mutableSetOf<String>()
         val countByMuscle = mutableMapOf<MuscleGroup, Int>()
+        val patternOrder = listOf(
+            MovementPattern.SQUAT,
+            MovementPattern.HORIZONTAL_PUSH,
+            MovementPattern.HORIZONTAL_PULL,
+            MovementPattern.HINGE,
+            MovementPattern.VERTICAL_PULL,
+            MovementPattern.VERTICAL_PUSH,
+            MovementPattern.CORE,
+            MovementPattern.ISOLATION,
+            MovementPattern.CARRY,
+            MovementPattern.CONDITIONING,
+        )
+        val allowRepeatedPrimaryMuscle = targetMuscles.size == 1
 
-        // Pass 1: maximize muscle/movement diversity (at most 2 per primary muscle).
-        for (ex in pool) {
+        // Pass 1: round-robin across movement patterns (max 1 per pattern, distinct primary muscle when possible).
+        for (pattern in patternOrder) {
             if (chosen.size >= maxCount) break
-            val currentForMuscle = countByMuscle[ex.primaryMuscle] ?: 0
-            val cap = if (targetMuscles.size == 1) 3 else 2
-            if (currentForMuscle < cap) {
-                chosen += ex
-                countByMuscle[ex.primaryMuscle] = currentForMuscle + 1
+            val candidate = pool.firstOrNull { ex ->
+                ex.movementPattern == pattern &&
+                    ex.id !in chosenIds &&
+                    (allowRepeatedPrimaryMuscle || (countByMuscle[ex.primaryMuscle] ?: 0) == 0)
+            }
+            if (candidate != null) {
+                chosen += candidate
+                chosenIds += candidate.id
+                countByMuscle[candidate.primaryMuscle] = (countByMuscle[candidate.primaryMuscle] ?: 0) + 1
             }
         }
-        // Pass 2: fill remaining slots if needed.
+
+        // Pass 2: maximize muscle diversity (at most 2 per primary muscle, 3 if targeting a single muscle).
+        val muscleCap = if (allowRepeatedPrimaryMuscle) 3 else 2
         if (chosen.size < maxCount) {
             for (ex in pool) {
                 if (chosen.size >= maxCount) break
-                if (ex !in chosen) chosen += ex
+                if (ex.id in chosenIds) continue
+                val currentForMuscle = countByMuscle[ex.primaryMuscle] ?: 0
+                if (currentForMuscle < muscleCap) {
+                    chosen += ex
+                    chosenIds += ex.id
+                    countByMuscle[ex.primaryMuscle] = currentForMuscle + 1
+                }
+            }
+        }
+
+        // Pass 3: fill remaining slots if needed.
+        if (chosen.size < maxCount) {
+            for (ex in pool) {
+                if (chosen.size >= maxCount) break
+                if (ex.id !in chosenIds) {
+                    chosen += ex
+                    chosenIds += ex.id
+                }
             }
         }
 

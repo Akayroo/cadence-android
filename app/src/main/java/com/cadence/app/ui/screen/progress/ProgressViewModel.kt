@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.cadence.app.core.format.UnitFormatter
 import com.cadence.app.core.model.MuscleGroup
 import com.cadence.app.core.model.OneRmFormula
+import com.cadence.app.core.model.SessionType
 import com.cadence.app.core.model.SetType
 import com.cadence.app.core.model.WeightUnit
 import com.cadence.app.data.preferences.UserPreferencesRepository
@@ -44,6 +45,21 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
+enum class ActivityDayKind {
+    NONE,
+    STRENGTH,
+    CARDIO,
+    HYBRID,
+}
+
+data class WeeklyRecapSummary(
+    val thisWeekSessions: Int,
+    val prevWeekSessions: Int,
+    val thisWeekTonnageKg: Double,
+    val prevWeekTonnageKg: Double,
+    val thisWeekSets: Int,
+)
+
 data class ProgressUiState(
     val weightUnit: WeightUnit = WeightUnit.KG,
     val selectedFormula: OneRmFormula = OneRmFormula.EPLEY,
@@ -57,6 +73,8 @@ data class ProgressUiState(
     val weightTrendPoints: List<WeightTrendPoint> = emptyList(),
     val trainingLoad: TrainingLoadSummary? = null,
     val dailyKcalHistory: List<Pair<LocalDate, Double>> = emptyList(),
+    val activityHeatmap: List<Pair<LocalDate, ActivityDayKind>> = emptyList(),
+    val weeklyRecap: WeeklyRecapSummary? = null,
 )
 
 @HiltViewModel
@@ -162,6 +180,62 @@ class ProgressViewModel @Inject constructor(
         val trendPoints = weightTrendCalculator(bodyMetrics)
         val trainingLoad = trainingLoadUseCase(sessions, todayCheckIn, today)
 
+        val prevWeekStart = startOfWeek.minusWeeks(1)
+        val prevWeekEnd = startOfWeek.minusDays(1)
+        val prevWeekSessions = sessions.filter { !it.date.isBefore(prevWeekStart) && !it.date.isAfter(prevWeekEnd) }
+
+        fun sumTonnage(list: List<WorkoutSession>): Double = list.sumOf { s ->
+            s.exerciseLogs.filter { !it.isSkipped }.sumOf { log ->
+                val ex = exercisesById[log.exerciseId] ?: return@sumOf 0.0
+                log.sets.filter { it.isCompleted && it.setType != SetType.WARMUP }.sumOf { set ->
+                    effectiveWeightCalculator.setTonnageKg(ex, set)
+                }
+            }
+        }
+
+        val thisWeekSets = thisWeekSessions.sumOf { s ->
+            s.exerciseLogs.filter { !it.isSkipped }.sumOf { log ->
+                log.sets.count { it.isCompleted && it.setType != SetType.WARMUP }
+            }
+        }
+
+        val weeklyRecap = WeeklyRecapSummary(
+            thisWeekSessions = thisWeekSessions.size,
+            prevWeekSessions = prevWeekSessions.size,
+            thisWeekTonnageKg = sumTonnage(thisWeekSessions),
+            prevWeekTonnageKg = sumTonnage(prevWeekSessions),
+            thisWeekSets = thisWeekSets,
+        )
+
+        val heatmapStart = startOfWeek.minusWeeks(11)
+        val sessionsByDate = sessions.groupBy { it.date }
+        val activityHeatmap = (0 until 84).map { offset ->
+            val date = heatmapStart.plusDays(offset.toLong())
+            val daySessions = sessionsByDate[date].orEmpty()
+            val kind = when {
+                daySessions.isEmpty() -> ActivityDayKind.NONE
+                daySessions.size > 1 -> {
+                    val hasCardio = daySessions.any(::isCardioSession)
+                    val hasStrength = daySessions.any(::isStrengthSession)
+                    when {
+                        hasCardio && hasStrength -> ActivityDayKind.HYBRID
+                        hasCardio -> ActivityDayKind.CARDIO
+                        hasStrength -> ActivityDayKind.STRENGTH
+                        else -> ActivityDayKind.HYBRID
+                    }
+                }
+                else -> {
+                    val s = daySessions.first()
+                    when {
+                        isCardioSession(s) -> ActivityDayKind.CARDIO
+                        isStrengthSession(s) -> ActivityDayKind.STRENGTH
+                        else -> ActivityDayKind.HYBRID
+                    }
+                }
+            }
+            date to kind
+        }
+
         ProgressUiState(
             weightUnit = prefs.weightUnit,
             selectedFormula = formula,
@@ -175,6 +249,8 @@ class ProgressViewModel @Inject constructor(
             weightTrendPoints = trendPoints,
             trainingLoad = trainingLoad,
             dailyKcalHistory = kcalHistory,
+            activityHeatmap = activityHeatmap,
+            weeklyRecap = weeklyRecap,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -278,4 +354,14 @@ class ProgressViewModel @Inject constructor(
                 totalDistanceMeters = totalDistance,
             )
         }
+
+    private fun isCardioSession(session: WorkoutSession): Boolean =
+        session.sessionType == SessionType.RUNNING ||
+            session.sessionType == SessionType.SWIMMING ||
+            session.sessionType == SessionType.CYCLING ||
+            session.sessionType == SessionType.ENDURANCE
+
+    private fun isStrengthSession(session: WorkoutSession): Boolean =
+        session.sessionType == SessionType.STRENGTH ||
+            session.sessionType == SessionType.HYPERTROPHY
 }

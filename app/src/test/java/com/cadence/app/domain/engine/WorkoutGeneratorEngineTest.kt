@@ -244,4 +244,38 @@ class WorkoutGeneratorEngineTest {
         assertEquals(4, program.days.size)
         assertTrue(program.decisions.any { it.code == "WEEKLY_SPLIT" })
     }
+
+    @Test
+    fun `full-body 45min session balances movement patterns instead of stacking pushes`() {
+        val pushHeavyPool = samplePool + listOf(
+            exercise("dips", "Dips", MuscleGroup.CHEST, MovementPattern.VERTICAL_PUSH),
+            exercise("dips-rings", "Dips aux anneaux", MuscleGroup.CHEST, MovementPattern.VERTICAL_PUSH),
+            exercise("arnold", "Développé Arnold", MuscleGroup.FRONT_DELTS, MovementPattern.VERTICAL_PUSH),
+            exercise("ohp", "Développé militaire", MuscleGroup.FRONT_DELTS, MovementPattern.VERTICAL_PUSH),
+            exercise("rdl", "Soulevé de terre roumain", MuscleGroup.HAMSTRINGS, MovementPattern.HINGE),
+            exercise("pullup", "Tractions", MuscleGroup.LATS, MovementPattern.VERTICAL_PULL),
+        )
+        val request = WorkoutGenerationRequest(
+            mode = GenerationMode.SINGLE_SESSION,
+            goal = RoutineGoal.HYPERTROPHY,
+            availableMinutes = 45,
+            availableEquipmentIds = setOf("eq-barbell", "eq-dumbbell", "eq-bench"),
+            targetMuscleGroups = emptySet(),
+            fatigueLevel = 2,
+        )
+
+        val workout = engine.generate(request, pushHeavyPool, emptyList(), now).days.single()
+        val distinctPatterns = workout.items.map { it.exercise.movementPattern }.toSet()
+        assertTrue(
+            "Expected at least 3 distinct movement patterns, got $distinctPatterns (${workout.items.map { it.exercise.name }})",
+            distinctPatterns.size >= 3,
+        )
+        assertTrue(
+            "Expected at most 2 push exercises in a balanced 45min session, got ${workout.items.map { it.exercise.name }}",
+            workout.items.count {
+                it.exercise.movementPattern == MovementPattern.HORIZONTAL_PUSH ||
+                    it.exercise.movementPattern == MovementPattern.VERTICAL_PUSH
+            } <= 2,
+        )
+    }
 }
