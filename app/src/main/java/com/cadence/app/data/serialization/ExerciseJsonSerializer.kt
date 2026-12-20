@@ -73,6 +73,8 @@ data class ExerciseDto(
     val mediaType: MediaType = MediaType.NONE,
     val mediaLicense: String = "",
     val isBuiltIn: Boolean = false,
+    val isFavorite: Boolean = false,
+    val pinnedNote: String = "",
     val isArchived: Boolean = false,
     val updatedAtEpochMillis: Long? = null,
 )
@@ -132,6 +134,8 @@ class ExerciseJsonSerializer {
                     mediaType = ex.mediaType,
                     mediaLicense = ex.mediaLicense,
                     isBuiltIn = ex.isBuiltIn,
+                    isFavorite = ex.isFavorite,
+                    pinnedNote = ex.pinnedNote,
                     isArchived = ex.isArchived,
                     updatedAtEpochMillis = ex.updatedAt.toEpochMilli(),
                 )
@@ -205,6 +209,8 @@ class ExerciseJsonSerializer {
                 mediaType = dto.mediaType,
                 mediaLicense = dto.mediaLicense.trim(),
                 isBuiltIn = dto.isBuiltIn,
+                isFavorite = dto.isFavorite,
+                pinnedNote = dto.pinnedNote.trim(),
                 isArchived = dto.isArchived,
                 updatedAt = dto.updatedAtEpochMillis?.let(Instant::ofEpochMilli) ?: now,
             )

@@ -113,6 +113,9 @@ fun SettingsScreen(
                                 ThemeMode.LIGHT -> stringResource(id = R.string.settings_theme_light)
                                 ThemeMode.SYSTEM -> stringResource(id = R.string.settings_theme_system)
                             },
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
@@ -162,6 +165,9 @@ fun SettingsScreen(
                                 WeightUnit.KG -> stringResource(id = R.string.settings_unit_kg)
                                 WeightUnit.LBS -> stringResource(id = R.string.settings_unit_lbs)
                             },
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
@@ -173,9 +179,10 @@ fun SettingsScreen(
                 text = stringResource(id = R.string.settings_weight_step_label),
                 style = MaterialTheme.typography.labelLarge,
             )
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 WEIGHT_STEP_OPTIONS_KG.forEach { stepKg ->
                     val isSelected = abs(preferences.weightStepKg - stepKg) < 0.01
@@ -193,7 +200,7 @@ fun SettingsScreen(
                     FilterChip(
                         selected = isSelected,
                         onClick = { viewModel.setWeightStepKg(stepKg) },
-                        label = { Text(text = label) },
+                        label = { Text(text = label, maxLines = 1, softWrap = false) },
                     )
                 }
             }
@@ -233,15 +240,16 @@ fun SettingsScreen(
                 text = stringResource(id = R.string.settings_rest_default_label),
                 style = MaterialTheme.typography.labelLarge,
             )
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 REST_SECONDS_OPTIONS.forEach { seconds ->
                     FilterChip(
                         selected = preferences.defaultRestSeconds == seconds,
                         onClick = { viewModel.setDefaultRestSeconds(seconds) },
-                        label = { Text(text = UnitFormatter.formatDuration(seconds)) },
+                        label = { Text(text = UnitFormatter.formatDuration(seconds), maxLines = 1, softWrap = false) },
                     )
                 }
             }
@@ -250,16 +258,21 @@ fun SettingsScreen(
                 text = stringResource(id = R.string.settings_barbell_weight_label),
                 style = MaterialTheme.typography.labelLarge,
             )
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 BARBELL_OPTIONS_KG.forEach { barKg ->
                     FilterChip(
                         selected = abs(preferences.barbellWeightKg - barKg) < 0.01,
                         onClick = { viewModel.setBarbellWeightKg(barKg) },
                         label = {
-                            Text(text = UnitFormatter.formatWeight(barKg, preferences.weightUnit))
+                            Text(
+                                text = UnitFormatter.formatWeight(barKg, preferences.weightUnit),
+                                maxLines = 1,
+                                softWrap = false,
+                            )
                         },
                     )
                 }

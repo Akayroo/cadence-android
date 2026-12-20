@@ -368,7 +368,7 @@
     <string name="record_best_pace">Meilleure allure</string>
 
     <!-- Garmin & Health Connect -->
-    <string name="garmin_file_section_title">Import fichier .FIT / .GPX (100 % hors ligne)</string>
+    <string name="garmin_file_section_title" formatted="false">Import fichier .FIT / .GPX (100 % hors ligne)</string>
     <string name="garmin_file_section_body">Importez une activité exportée depuis Garmin Connect ou copiée par USB depuis votre montre.</string>
     <string name="garmin_file_pick_button">Importer un fichier .FIT ou .GPX</string>
     <string name="garmin_hc_section_title">Health Connect (Android 14+)</string>
@@ -543,7 +543,7 @@
     <string name="insights_tdee_value">%1$d kcal / jour</string>
     <string name="insights_trends_title">Tendances nutrition &amp; entraînement</string>
     <string name="insights_alerts_title">Alertes composites</string>
-    <string name="insights_alerts_none">Aucune alerte détectée (ou couverture &lt; 70 % sur 14 j).</string>
+    <string name="insights_alerts_none" formatted="false">Aucune alerte détectée (ou couverture &lt; 70 % sur 14 j).</string>
 
     <!-- Jalon 9 : Couche IA optionnelle -->
     <string name="settings_section_ai">Assistance IA optionnelle</string>

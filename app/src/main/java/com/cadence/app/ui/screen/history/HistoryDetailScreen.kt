@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -183,7 +184,12 @@ fun HistoryDetailScreen(
                         onClick = { viewModel.updateNotes(notesDraft) },
                         modifier = Modifier.weight(1f),
                     ) {
-                        Text(text = stringResource(id = R.string.exercise_edit_save))
+                        Text(
+                            text = stringResource(id = R.string.exercise_edit_save),
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                     OutlinedButton(
                         onClick = { showDeleteDialog = true },
@@ -192,6 +198,9 @@ fun HistoryDetailScreen(
                         Text(
                             text = stringResource(id = R.string.action_delete),
                             color = MaterialTheme.colorScheme.error,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }

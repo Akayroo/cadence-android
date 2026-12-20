@@ -238,6 +238,8 @@ class BackupImportExportUseCase @Inject constructor(
                 mediaType = dto.mediaType,
                 mediaLicense = dto.mediaLicense,
                 isBuiltIn = dto.isBuiltIn,
+                isFavorite = dto.isFavorite,
+                pinnedNote = dto.pinnedNote.trim(),
                 isArchived = dto.isArchived,
                 updatedAt = dto.updatedAtEpochMillis?.let(Instant::ofEpochMilli) ?: now,
             )
@@ -472,6 +474,8 @@ class BackupImportExportUseCase @Inject constructor(
                 mediaType = entity.mediaType,
                 mediaLicense = entity.mediaLicense,
                 isBuiltIn = entity.isBuiltIn,
+                isFavorite = entity.isFavorite,
+                pinnedNote = entity.pinnedNote,
                 isArchived = entity.isArchived,
                 updatedAtEpochMillis = entity.updatedAt.toEpochMilli(),
             )

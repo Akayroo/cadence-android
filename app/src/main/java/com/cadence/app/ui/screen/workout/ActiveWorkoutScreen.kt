@@ -7,6 +7,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,7 +16,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -1053,11 +1057,25 @@ private fun ActiveWorkoutBottomBar(
                             )
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedButton(onClick = onAdd30s) {
-                                Text(text = stringResource(id = R.string.timer_action_add_30s))
+                            OutlinedButton(
+                                onClick = onAdd30s,
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                            ) {
+                                Text(
+                                    text = stringResource(id = R.string.timer_action_add_30s),
+                                    maxLines = 1,
+                                    softWrap = false,
+                                )
                             }
-                            TextButton(onClick = onSkipTimer) {
-                                Text(text = stringResource(id = R.string.timer_action_skip))
+                            TextButton(
+                                onClick = onSkipTimer,
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                            ) {
+                                Text(
+                                    text = stringResource(id = R.string.timer_action_skip),
+                                    maxLines = 1,
+                                    softWrap = false,
+                                )
                             }
                         }
                     }
@@ -1288,6 +1306,7 @@ private fun SwapSimilarBottomSheet(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FinishWorkoutDialog(
     onDismiss: () -> Unit,
@@ -1302,17 +1321,23 @@ private fun FinishWorkoutDialog(
         onDismissRequest = onDismiss,
         title = { Text(text = stringResource(id = R.string.workout_finish_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
                 Text(
                     text = stringResource(id = R.string.workout_finish_rpe_label),
                     style = MaterialTheme.typography.labelLarge,
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
                     (6..10).forEach { rpe ->
                         FilterChip(
                             selected = selectedRpe == rpe,
                             onClick = { selectedRpe = if (selectedRpe == rpe) null else rpe },
-                            label = { Text(text = rpe.toString()) },
+                            label = { Text(text = rpe.toString(), maxLines = 1, softWrap = false) },
                         )
                     }
                 }
@@ -1320,12 +1345,15 @@ private fun FinishWorkoutDialog(
                     text = stringResource(id = R.string.workout_finish_fatigue_label),
                     style = MaterialTheme.typography.labelLarge,
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
                     (1..5).forEach { fatigue ->
                         FilterChip(
                             selected = selectedFatigue == fatigue,
                             onClick = { selectedFatigue = if (selectedFatigue == fatigue) null else fatigue },
-                            label = { Text(text = fatigue.toString()) },
+                            label = { Text(text = fatigue.toString(), maxLines = 1, softWrap = false) },
                         )
                     }
                 }

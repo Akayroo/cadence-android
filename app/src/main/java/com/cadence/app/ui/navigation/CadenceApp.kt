@@ -129,6 +129,17 @@ fun CadenceApp(
         }
     }
 
+    LaunchedEffect(showNutritionModule, currentDestination) {
+        if (!showNutritionModule && currentDestination?.hasRoute<CadenceDestination.NutritionRoute>() == true) {
+            navController.navigate(CadenceDestination.HomeRoute) {
+                popUpTo(navController.graph.findStartDestination().id) {
+                    inclusive = false
+                }
+                launchSingleTop = true
+            }
+        }
+    }
+
     val isTopLevel = TopLevelTabs.any { currentDestination?.hasRoute(it.route::class) == true } ||
         currentDestination == null
     val isSettingsScreen = currentDestination?.hasRoute<CadenceDestination.SettingsRoute>() == true
