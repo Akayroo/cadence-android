@@ -1,10 +1,12 @@
 package com.cadence.app.data.serialization
 
+import com.cadence.app.core.model.PulleyRatio
 import com.cadence.app.core.model.RecordType
 import com.cadence.app.core.model.RoutineGoal
 import com.cadence.app.core.model.SessionStatus
 import com.cadence.app.core.model.SessionType
 import com.cadence.app.core.model.SetType
+import com.cadence.app.core.model.WeightEntryMode
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -99,6 +101,9 @@ data class ExerciseLogBackupDto(
     val orderIndex: Int,
     val supersetGroupId: String? = null,
     val isSkipped: Boolean = false,
+    val weightEntryModeOverride: WeightEntryMode? = null,
+    val pulleyRatio: PulleyRatio? = null,
+    val gripVariant: String = "",
     val notes: String = "",
     val setLogs: List<SetLogBackupDto> = emptyList(),
 )
@@ -108,12 +113,14 @@ data class SetLogBackupDto(
     val id: String,
     val setNumber: Int,
     val setType: SetType = SetType.NORMAL,
-    val reps: Int? = null,
+    val reps: Double? = null,
+    val repsRight: Double? = null,
     val weightKg: Double? = null,
     val bodyWeightSnapshotKg: Double? = null,
     val durationSeconds: Int? = null,
     val distanceMeters: Double? = null,
     val rir: Int? = null,
+    val rirRight: Int? = null,
     val restSeconds: Int? = null,
     val isCompleted: Boolean = false,
     val isFailed: Boolean = false,

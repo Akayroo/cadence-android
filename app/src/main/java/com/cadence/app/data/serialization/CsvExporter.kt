@@ -70,7 +70,7 @@ class CsvExporter @Inject constructor() {
                         primaryMuscle,
                         set.setNumber.toString(),
                         set.setType.name,
-                        set.reps?.toString().orEmpty(),
+                        formatDouble(set.reps),
                         formatDouble(set.weightKg),
                         set.durationSeconds?.toString().orEmpty(),
                         formatDouble(set.distanceMeters),

@@ -55,7 +55,7 @@ class StagnationDetectorTest {
                 exerciseId = "ex-bench",
                 orderIndex = 0,
                 sets = listOf(
-                    SetLog("s-$id", "el-$id", 1, reps = reps, weightKg = weightKg, rir = rir, isCompleted = true),
+                    SetLog("s-$id", "el-$id", 1, reps = reps.toDouble(), weightKg = weightKg, rir = rir, isCompleted = true),
                 ),
             ),
         ),

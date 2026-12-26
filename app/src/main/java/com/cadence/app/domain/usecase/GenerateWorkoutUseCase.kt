@@ -50,7 +50,11 @@ class GenerateWorkoutUseCase @Inject constructor(
             sessionType = generatedWorkout.sessionType,
         )
         for (item in generatedWorkout.items.sortedBy { it.orderIndex }) {
-            val log = workoutRepository.addExerciseToSession(session.id, item.exercise.id)
+            val log = workoutRepository.addExerciseToSession(
+                sessionId = session.id,
+                exerciseId = item.exercise.id,
+                defaultSetCount = 0,
+            )
             for (setIndex in 1..item.sets) {
                 workoutRepository.upsertSetLog(
                     SetLog(
@@ -58,7 +62,7 @@ class GenerateWorkoutUseCase @Inject constructor(
                         exerciseLogId = log.id,
                         setNumber = setIndex,
                         setType = SetType.NORMAL,
-                        reps = item.repsMin,
+                        reps = item.repsMin?.toDouble(),
                         weightKg = item.suggestedWeightKg,
                         durationSeconds = item.durationSeconds,
                         rir = item.targetRir,

@@ -47,10 +47,22 @@ class StagnationDetector @Inject constructor(
                 if (workSets.isEmpty()) return@mapNotNull null
 
                 val bestE1Rm = workSets.mapNotNull {
-                    oneRmCalculator.estimateSet1Rm(exercise, it, OneRmFormula.EPLEY)
+                    oneRmCalculator.estimateSet1Rm(
+                        exercise = exercise,
+                        set = it,
+                        formula = OneRmFormula.EPLEY,
+                        pulleyRatio = log.pulleyRatio,
+                    )
                 }.maxOrNull() ?: return@mapNotNull null
 
-                val tonnage = workSets.sumOf { effectiveWeightCalculator.setTonnageKg(exercise, it) }
+                val tonnage = workSets.sumOf {
+                    effectiveWeightCalculator.setTonnageKg(
+                        exercise = exercise,
+                        set = it,
+                        weightEntryModeOverride = log.weightEntryModeOverride,
+                        pulleyRatio = log.pulleyRatio,
+                    )
+                }
                 val rirs = workSets.mapNotNull { it.rir }
                 val avgRir = if (rirs.isNotEmpty()) rirs.average() else null
 

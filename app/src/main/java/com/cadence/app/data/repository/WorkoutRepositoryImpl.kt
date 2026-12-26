@@ -1,9 +1,11 @@
 package com.cadence.app.data.repository
 
+import com.cadence.app.core.model.PulleyRatio
 import com.cadence.app.core.model.RoutineGoal
 import com.cadence.app.core.model.SessionStatus
 import com.cadence.app.core.model.SessionType
 import com.cadence.app.core.model.SetType
+import com.cadence.app.core.model.WeightEntryMode
 import com.cadence.app.data.local.dao.RoutineDao
 import com.cadence.app.data.local.dao.WorkoutDao
 import com.cadence.app.data.local.entity.ExerciseLogEntity
@@ -103,6 +105,7 @@ class WorkoutRepositoryImpl @Inject constructor(
 
         day.exercises.sortedBy { it.orderIndex }.forEachIndexed { index, routineEx ->
             val logId = UUID.randomUUID().toString()
+            val lastPerf = getLastPerformance(routineEx.exerciseId)
             workoutDao.upsertExerciseLog(
                 ExerciseLogEntity(
                     id = logId,
@@ -110,10 +113,12 @@ class WorkoutRepositoryImpl @Inject constructor(
                     exerciseId = routineEx.exerciseId,
                     orderIndex = index,
                     supersetGroupId = routineEx.supersetGroupId,
+                    weightEntryModeOverride = lastPerf?.weightEntryModeOverride,
+                    pulleyRatio = lastPerf?.pulleyRatio,
+                    gripVariant = lastPerf?.gripVariant.orEmpty(),
                     notes = routineEx.notes,
                 ),
             )
-            val lastPerf = getLastPerformance(routineEx.exerciseId)
             val targetCount = routineEx.targetSets.coerceAtLeast(1)
             val sets = (0 until targetCount).map { setIdx ->
                 val prev = lastPerf?.sets?.getOrNull(setIdx) ?: lastPerf?.sets?.lastOrNull()
@@ -122,11 +127,13 @@ class WorkoutRepositoryImpl @Inject constructor(
                     exerciseLogId = logId,
                     setNumber = setIdx + 1,
                     setType = SetType.NORMAL,
-                    reps = prev?.reps ?: routineEx.targetRepsMin,
+                    reps = prev?.reps ?: routineEx.targetRepsMin?.toDouble(),
+                    repsRight = prev?.repsRight,
                     weightKg = prev?.weightKg ?: routineEx.targetWeightKg,
                     durationSeconds = prev?.durationSeconds ?: routineEx.targetDurationSeconds,
                     distanceMeters = prev?.distanceMeters ?: routineEx.targetDistanceMeters,
                     rir = prev?.rir ?: routineEx.targetRir,
+                    rirRight = prev?.rirRight,
                     restSeconds = routineEx.restSeconds,
                     isCompleted = false,
                 )
@@ -159,8 +166,8 @@ class WorkoutRepositoryImpl @Inject constructor(
                     orderIndex = index,
                     supersetGroupId = log.supersetGroupId,
                     targetSets = completedSets.size.coerceAtLeast(1),
-                    targetRepsMin = prevTarget?.targetRepsMin ?: completedSets.firstOrNull()?.reps,
-                    targetRepsMax = prevTarget?.targetRepsMax ?: completedSets.firstOrNull()?.reps,
+                    targetRepsMin = prevTarget?.targetRepsMin ?: completedSets.firstOrNull()?.reps?.toInt(),
+                    targetRepsMax = prevTarget?.targetRepsMax ?: completedSets.firstOrNull()?.reps?.toInt(),
                     targetWeightKg = prevTarget?.targetWeightKg ?: completedSets.firstOrNull()?.weightKg,
                     targetDurationSeconds = prevTarget?.targetDurationSeconds ?: completedSets.firstOrNull()?.durationSeconds,
                     targetDistanceMeters = prevTarget?.targetDistanceMeters ?: completedSets.firstOrNull()?.distanceMeters,
@@ -186,27 +193,35 @@ class WorkoutRepositoryImpl @Inject constructor(
             exerciseId = exerciseId,
             date = parentSession?.session?.date ?: LocalDate.now(),
             sets = completedSets,
+            weightEntryModeOverride = lastLog.exerciseLog.weightEntryModeOverride,
+            pulleyRatio = lastLog.exerciseLog.pulleyRatio,
+            gripVariant = lastLog.exerciseLog.gripVariant,
         )
     }
 
     override suspend fun addExerciseToSession(
         sessionId: String,
         exerciseId: String,
+        defaultSetCount: Int,
     ): ExerciseLog {
         val session = workoutDao.getSessionById(sessionId)
         val nextOrder = (session?.exerciseLogs?.maxOfOrNull { it.exerciseLog.orderIndex } ?: -1) + 1
         val logId = UUID.randomUUID().toString()
+        val lastPerf = getLastPerformance(exerciseId)
         val logEntity = ExerciseLogEntity(
             id = logId,
             workoutSessionId = sessionId,
             exerciseId = exerciseId,
             orderIndex = nextOrder,
+            weightEntryModeOverride = lastPerf?.weightEntryModeOverride,
+            pulleyRatio = lastPerf?.pulleyRatio,
+            gripVariant = lastPerf?.gripVariant.orEmpty(),
         )
         workoutDao.upsertExerciseLog(logEntity)
 
-        // Smart prefill: create initial sets from last completed performance, or 1 blank set
-        val lastPerf = getLastPerformance(exerciseId)
-        val initialSets = if (lastPerf != null && lastPerf.sets.isNotEmpty()) {
+        val initialSets = if (defaultSetCount <= 0) {
+            emptyList()
+        } else if (lastPerf != null && lastPerf.sets.isNotEmpty()) {
             lastPerf.sets.mapIndexed { index, prev ->
                 SetLogEntity(
                     id = UUID.randomUUID().toString(),
@@ -214,51 +229,67 @@ class WorkoutRepositoryImpl @Inject constructor(
                     setNumber = index + 1,
                     setType = SetType.NORMAL,
                     reps = prev.reps,
+                    repsRight = prev.repsRight,
                     weightKg = prev.weightKg,
                     durationSeconds = prev.durationSeconds,
                     distanceMeters = prev.distanceMeters,
                     rir = prev.rir,
+                    rirRight = prev.rirRight,
                     isCompleted = false,
                 )
             }
         } else {
-            listOf(
+            (1..defaultSetCount).map { number ->
                 SetLogEntity(
                     id = UUID.randomUUID().toString(),
                     exerciseLogId = logId,
-                    setNumber = 1,
+                    setNumber = number,
                     setType = SetType.NORMAL,
                     isCompleted = false,
-                ),
-            )
+                )
+            }
         }
-        workoutDao.upsertSetLogs(initialSets)
+        if (initialSets.isNotEmpty()) {
+            workoutDao.upsertSetLogs(initialSets)
+        }
 
         return ExerciseLog(
             id = logId,
             workoutSessionId = sessionId,
             exerciseId = exerciseId,
             orderIndex = nextOrder,
+            weightEntryModeOverride = logEntity.weightEntryModeOverride,
+            pulleyRatio = logEntity.pulleyRatio,
+            gripVariant = logEntity.gripVariant,
             sets = initialSets.map { it.toDomain() },
         )
     }
 
-    override suspend fun replaceExerciseInLog(exerciseLogId: String, newExerciseId: String) {
+    override suspend fun replaceExerciseInLog(
+        exerciseLogId: String,
+        newExerciseId: String,
+        defaultSetCount: Int,
+    ) {
         val active = workoutDao.getActiveSession() ?: return
         val existingLog = active.exerciseLogs.firstOrNull { it.exerciseLog.id == exerciseLogId } ?: return
+        val lastPerf = getLastPerformance(newExerciseId)
 
         workoutDao.upsertExerciseLog(
             existingLog.exerciseLog.copy(
                 exerciseId = newExerciseId,
                 isSkipped = false,
+                weightEntryModeOverride = lastPerf?.weightEntryModeOverride,
+                pulleyRatio = lastPerf?.pulleyRatio,
+                gripVariant = lastPerf?.gripVariant.orEmpty(),
             ),
         )
         // Clear old uncompleted sets and prefill for new exercise if none completed yet
         val hasCompleted = existingLog.sets.any { it.isCompleted }
         if (!hasCompleted) {
             existingLog.sets.forEach { workoutDao.deleteSetLogById(it.id) }
-            val lastPerf = getLastPerformance(newExerciseId)
-            val newSets = if (lastPerf != null && lastPerf.sets.isNotEmpty()) {
+            val newSets = if (defaultSetCount <= 0) {
+                emptyList()
+            } else if (lastPerf != null && lastPerf.sets.isNotEmpty()) {
                 lastPerf.sets.mapIndexed { index, prev ->
                     SetLogEntity(
                         id = UUID.randomUUID().toString(),
@@ -266,25 +297,43 @@ class WorkoutRepositoryImpl @Inject constructor(
                         setNumber = index + 1,
                         setType = SetType.NORMAL,
                         reps = prev.reps,
+                        repsRight = prev.repsRight,
                         weightKg = prev.weightKg,
                         durationSeconds = prev.durationSeconds,
                         distanceMeters = prev.distanceMeters,
                         rir = prev.rir,
+                        rirRight = prev.rirRight,
                         isCompleted = false,
                     )
                 }
             } else {
-                listOf(
+                (1..defaultSetCount).map { number ->
                     SetLogEntity(
                         id = UUID.randomUUID().toString(),
                         exerciseLogId = exerciseLogId,
-                        setNumber = 1,
+                        setNumber = number,
                         setType = SetType.NORMAL,
-                    ),
-                )
+                    )
+                }
             }
-            workoutDao.upsertSetLogs(newSets)
+            if (newSets.isNotEmpty()) {
+                workoutDao.upsertSetLogs(newSets)
+            }
         }
+    }
+
+    override suspend fun updateExerciseLogSetup(
+        exerciseLogId: String,
+        weightEntryModeOverride: WeightEntryMode?,
+        pulleyRatio: PulleyRatio?,
+        gripVariant: String,
+    ) {
+        workoutDao.updateExerciseLogSetup(
+            exerciseLogId = exerciseLogId,
+            weightEntryModeOverride = weightEntryModeOverride,
+            pulleyRatio = pulleyRatio,
+            gripVariant = gripVariant.trim(),
+        )
     }
 
     override suspend fun setExerciseSkipped(exerciseLogId: String, isSkipped: Boolean) {
@@ -326,11 +375,13 @@ class WorkoutRepositoryImpl @Inject constructor(
         sessionRpe: Double?,
         preFatigueLevel: Int?,
         notes: String,
+        sessionType: SessionType?,
     ) {
         val current = workoutDao.getSessionById(sessionId)?.session ?: return
         val now = Instant.now()
         workoutDao.upsertSession(
             current.copy(
+                sessionType = sessionType ?: current.sessionType,
                 status = SessionStatus.COMPLETED,
                 endedAt = now,
                 sessionRpe = sessionRpe,

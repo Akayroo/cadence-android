@@ -71,7 +71,12 @@ class HistoryDetailViewModel @Inject constructor(
             ?.sumOf { log ->
                 val ex = exercisesById[log.exerciseId] ?: return@sumOf 0.0
                 log.sets.filter { it.isCompleted && it.setType != SetType.WARMUP }.sumOf { set ->
-                    effectiveWeightCalculator.setTonnageKg(ex, set)
+                    effectiveWeightCalculator.setTonnageKg(
+                        exercise = ex,
+                        set = set,
+                        weightEntryModeOverride = log.weightEntryModeOverride,
+                        pulleyRatio = log.pulleyRatio,
+                    )
                 }
             } ?: 0.0
 

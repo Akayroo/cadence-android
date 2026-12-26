@@ -33,7 +33,7 @@ data class ExerciseSessionStats(
     val bestWeightKg: Double?,
     val bestE1RmKg: Double?,
     val totalTonnageKg: Double,
-    val maxReps: Int?,
+    val maxReps: Double?,
     val totalDurationSeconds: Int,
     val totalDistanceMeters: Double,
 )

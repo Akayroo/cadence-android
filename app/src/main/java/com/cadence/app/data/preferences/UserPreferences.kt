@@ -11,6 +11,7 @@ data class UserPreferences(
     val weightStepKg: Double = 2.5,
     val keepScreenOnDuringWorkout: Boolean = true,
     val defaultRestSeconds: Int = 90,
+    val defaultSetsPerExercise: Int = 3,
     val barbellWeightKg: Double = 20.0,
     val availablePlatesKg: List<Double> = DEFAULT_AVAILABLE_PLATES_KG,
     val restTimerSoundEnabled: Boolean = true,

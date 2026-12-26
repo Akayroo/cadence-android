@@ -28,6 +28,7 @@ import com.cadence.app.domain.usecase.EnduranceRecordsSummary
 import com.cadence.app.domain.usecase.EnduranceRecordsUseCase
 import com.cadence.app.domain.usecase.NutritionCalculator
 import com.cadence.app.domain.usecase.OneRmCalculator
+import com.cadence.app.domain.usecase.SessionTypeInferrer
 import com.cadence.app.domain.usecase.StagnationDetector
 import com.cadence.app.domain.usecase.TrainingLoadSummary
 import com.cadence.app.domain.usecase.TrainingLoadUseCase
@@ -97,6 +98,7 @@ class ProgressViewModel @Inject constructor(
     private val trainingLoadUseCase: TrainingLoadUseCase,
     private val enduranceRecordsUseCase: EnduranceRecordsUseCase,
     private val nutritionCalculator: NutritionCalculator,
+    private val sessionTypeInferrer: SessionTypeInferrer,
 ) : ViewModel() {
 
     private val selectedExerciseIdState = MutableStateFlow<String?>(null)
@@ -193,7 +195,12 @@ class ProgressViewModel @Inject constructor(
             s.exerciseLogs.filter { !it.isSkipped }.sumOf { log ->
                 val ex = exercisesById[log.exerciseId] ?: return@sumOf 0.0
                 log.sets.filter { it.isCompleted && it.setType != SetType.WARMUP }.sumOf { set ->
-                    effectiveWeightCalculator.setTonnageKg(ex, set)
+                    effectiveWeightCalculator.setTonnageKg(
+                        exercise = ex,
+                        set = set,
+                        weightEntryModeOverride = log.weightEntryModeOverride,
+                        pulleyRatio = log.pulleyRatio,
+                    )
                 }
             }
         }
@@ -220,8 +227,8 @@ class ProgressViewModel @Inject constructor(
             val kind = when {
                 daySessions.isEmpty() -> ActivityDayKind.NONE
                 daySessions.size > 1 -> {
-                    val hasCardio = daySessions.any(::isCardioSession)
-                    val hasStrength = daySessions.any(::isStrengthSession)
+                    val hasCardio = daySessions.any { isCardioSession(it, exercisesById) }
+                    val hasStrength = daySessions.any { isStrengthSession(it, exercisesById) }
                     when {
                         hasCardio && hasStrength -> ActivityDayKind.HYBRID
                         hasCardio -> ActivityDayKind.CARDIO
@@ -232,8 +239,8 @@ class ProgressViewModel @Inject constructor(
                 else -> {
                     val s = daySessions.first()
                     when {
-                        isCardioSession(s) -> ActivityDayKind.CARDIO
-                        isStrengthSession(s) -> ActivityDayKind.STRENGTH
+                        isCardioSession(s, exercisesById) -> ActivityDayKind.CARDIO
+                        isStrengthSession(s, exercisesById) -> ActivityDayKind.STRENGTH
                         else -> ActivityDayKind.HYBRID
                     }
                 }
@@ -334,18 +341,32 @@ class ProgressViewModel @Inject constructor(
             if (completedSets.isEmpty()) return@mapNotNull null
 
             val bestWeight = completedSets.mapNotNull {
-                effectiveWeightCalculator.effectiveWeightKg(exercise, it)
+                effectiveWeightCalculator.effectiveWeightKg(
+                    exercise = exercise,
+                    set = it,
+                    pulleyRatio = log.pulleyRatio,
+                )
             }.maxOrNull()
 
             val bestE1Rm = completedSets.mapNotNull {
-                oneRmCalculator.estimateSet1Rm(exercise, it, formula)
+                oneRmCalculator.estimateSet1Rm(
+                    exercise = exercise,
+                    set = it,
+                    formula = formula,
+                    pulleyRatio = log.pulleyRatio,
+                )
             }.maxOrNull()
 
             val totalTonnage = completedSets.sumOf {
-                effectiveWeightCalculator.setTonnageKg(exercise, it)
+                effectiveWeightCalculator.setTonnageKg(
+                    exercise = exercise,
+                    set = it,
+                    weightEntryModeOverride = log.weightEntryModeOverride,
+                    pulleyRatio = log.pulleyRatio,
+                )
             }
 
-            val maxReps = completedSets.mapNotNull { it.reps }.maxOrNull()
+            val maxReps = completedSets.flatMap { listOfNotNull(it.reps, it.repsRight) }.maxOrNull()
             val totalDuration = completedSets.sumOf { it.durationSeconds ?: 0 }
             val totalDistance = completedSets.sumOf { it.distanceMeters ?: 0.0 }
 
@@ -361,13 +382,32 @@ class ProgressViewModel @Inject constructor(
             )
         }
 
-    private fun isCardioSession(session: WorkoutSession): Boolean =
-        session.sessionType == SessionType.RUNNING ||
-            session.sessionType == SessionType.SWIMMING ||
-            session.sessionType == SessionType.CYCLING ||
-            session.sessionType == SessionType.ENDURANCE
+    private fun effectiveSessionType(
+        session: WorkoutSession,
+        exercisesById: Map<String, Exercise>,
+    ): SessionType {
+        if (session.sessionType != SessionType.HYBRID) return session.sessionType
+        if (session.exerciseLogs.isEmpty()) return session.sessionType
+        return sessionTypeInferrer.infer(session.exerciseLogs, exercisesById)
+    }
 
-    private fun isStrengthSession(session: WorkoutSession): Boolean =
-        session.sessionType == SessionType.STRENGTH ||
-            session.sessionType == SessionType.HYPERTROPHY
+    private fun isCardioSession(
+        session: WorkoutSession,
+        exercisesById: Map<String, Exercise>,
+    ): Boolean {
+        val type = effectiveSessionType(session, exercisesById)
+        return type == SessionType.RUNNING ||
+            type == SessionType.SWIMMING ||
+            type == SessionType.CYCLING ||
+            type == SessionType.ENDURANCE
+    }
+
+    private fun isStrengthSession(
+        session: WorkoutSession,
+        exercisesById: Map<String, Exercise>,
+    ): Boolean {
+        val type = effectiveSessionType(session, exercisesById)
+        return type == SessionType.STRENGTH ||
+            type == SessionType.HYPERTROPHY
+    }
 }

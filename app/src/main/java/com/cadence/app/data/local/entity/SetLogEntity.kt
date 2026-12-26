@@ -33,7 +33,9 @@ data class SetLogEntity(
     @ColumnInfo(name = "set_type")
     val setType: SetType = SetType.NORMAL,
     @ColumnInfo(name = "reps")
-    val reps: Int? = null,
+    val reps: Double? = null,
+    @ColumnInfo(name = "reps_right")
+    val repsRight: Double? = null,
     @ColumnInfo(name = "weight_kg")
     val weightKg: Double? = null,
     @ColumnInfo(name = "body_weight_snapshot_kg")
@@ -44,6 +46,8 @@ data class SetLogEntity(
     val distanceMeters: Double? = null,
     @ColumnInfo(name = "rir")
     val rir: Int? = null,
+    @ColumnInfo(name = "rir_right")
+    val rirRight: Int? = null,
     @ColumnInfo(name = "rest_seconds")
     val restSeconds: Int? = null,
     @ColumnInfo(name = "is_completed")

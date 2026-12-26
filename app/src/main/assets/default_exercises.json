@@ -5482,6 +5482,1084 @@
         "cross-training"
       ],
       "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000151",
+      "name": "Flexion poignets poulie basse",
+      "alternativeNames": [
+        "Cable wrist curl",
+        "Avant-bras poulie supination"
+      ],
+      "primaryMuscle": "FOREARMS",
+      "secondaryMuscles": [],
+      "movementPattern": "ISOLATION",
+      "trackingType": "WEIGHT_REPS",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "BEGINNER",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000007",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Avant-bras posés sur les cuisses ou un banc face à la poulie basse, paumes vers le haut. Laisser dérouler les doigts puis fléchir les poignets à fond.",
+      "commonMistakes": "Décoller les avant-bras, donner un à-coup avec les coudes, charge trop lourde limitant l’amplitude.",
+      "variantsNotes": "Barre droite ou corde selon le confort des poignets.",
+      "progressionNotes": "3–4 séries de 12–20 reps contrôlées avec pause en haut.",
+      "tags": [
+        "musculation",
+        "isolation",
+        "avant-bras",
+        "poulie"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000152",
+      "name": "Extension poignets poulie basse",
+      "alternativeNames": [
+        "Cable reverse wrist curl",
+        "Avant-bras poulie pronation"
+      ],
+      "primaryMuscle": "FOREARMS",
+      "secondaryMuscles": [],
+      "movementPattern": "ISOLATION",
+      "trackingType": "WEIGHT_REPS",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "BEGINNER",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000007",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Avant-bras appuyés, paumes tournées vers le sol face à la poulie basse. Relever le dos des mains vers les avant-bras puis redescendre lentement.",
+      "commonMistakes": "Casser les coudes, compenser avec les épaules, amplitude trop courte.",
+      "variantsNotes": "Barre courte droite ou sangle.",
+      "progressionNotes": "3 séries de 15–20 reps lentes.",
+      "tags": [
+        "musculation",
+        "isolation",
+        "avant-bras",
+        "poulie"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000153",
+      "name": "Curl inversé poulie basse",
+      "alternativeNames": [
+        "Cable reverse curl",
+        "Brachioradial poulie"
+      ],
+      "primaryMuscle": "FOREARMS",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "BICEPS",
+          "weightFactor": 0.5
+        }
+      ],
+      "movementPattern": "ISOLATION",
+      "trackingType": "WEIGHT_REPS",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "BEGINNER",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000007",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Debout face à la poulie basse, barre en prise pronation (paumes vers le sol), coudes fixes le long du corps. Fléchir jusqu’à hauteur de poitrine puis contrôler la descente.",
+      "commonMistakes": "Avancer les coudes, cambrer le dos pour tricher en haut.",
+      "variantsNotes": "Barre EZ pour soulager les poignets.",
+      "progressionNotes": "3 séries de 10–15 reps en tension continue.",
+      "tags": [
+        "musculation",
+        "isolation",
+        "avant-bras",
+        "bras",
+        "poulie"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000154",
+      "name": "Flexion poignets unilatérale poulie",
+      "alternativeNames": [
+        "Single-arm cable wrist curl"
+      ],
+      "primaryMuscle": "FOREARMS",
+      "secondaryMuscles": [],
+      "movementPattern": "ISOLATION",
+      "trackingType": "WEIGHT_REPS",
+      "weightEntryMode": "UNILATERAL_PER_SIDE",
+      "difficulty": "BEGINNER",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000007",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Poignée D attachée en bas, un bras calé sur le genou ou le banc, paume vers le haut. Fléchir le poignet puis contrôler l’extension complète.",
+      "commonMistakes": "Tourner le buste ou bouger l’épaule pour aider.",
+      "variantsNotes": "Permet de corriger une asymétrie gauche/droite entre les avant-bras.",
+      "progressionNotes": "3 séries de 12–20 reps par bras.",
+      "tags": [
+        "musculation",
+        "isolation",
+        "avant-bras",
+        "unilatéral",
+        "poulie"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000155",
+      "name": "Flexion poignets haltères",
+      "alternativeNames": [
+        "Dumbbell wrist curl"
+      ],
+      "primaryMuscle": "FOREARMS",
+      "secondaryMuscles": [],
+      "movementPattern": "ISOLATION",
+      "trackingType": "WEIGHT_REPS",
+      "weightEntryMode": "PER_DUMBBELL_BILATERAL",
+      "difficulty": "BEGINNER",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000002",
+          "isRequired": true
+        },
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000003",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Avant-bras posés sur un banc ou les cuisses, poignets dépassant du bord, paumes vers le haut. Fléchir les poignets puis ouvrir légèrement les doigts en bas.",
+      "commonMistakes": "Mouvements trop rapides et rebonds en bas.",
+      "variantsNotes": "Exécutable en unilatéral si un avant-bras est en retard.",
+      "progressionNotes": "3 séries de 12–20 reps.",
+      "tags": [
+        "musculation",
+        "isolation",
+        "avant-bras",
+        "haltères"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000156",
+      "name": "Extension poignets barre / haltères",
+      "alternativeNames": [
+        "Reverse wrist curl",
+        "Wrist extension"
+      ],
+      "primaryMuscle": "FOREARMS",
+      "secondaryMuscles": [],
+      "movementPattern": "ISOLATION",
+      "trackingType": "WEIGHT_REPS",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "BEGINNER",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000001",
+          "isRequired": true
+        },
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000002",
+          "isRequired": true
+        },
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000003",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Avant-bras posés sur un banc, paumes vers le bas. Relever les poignets sans décoller les avant-bras.",
+      "commonMistakes": "Utiliser une charge excessive qui fait plier les coudes.",
+      "variantsNotes": "Possible en unilatéral avec un haltère léger.",
+      "progressionNotes": "3 séries de 15–20 reps.",
+      "tags": [
+        "musculation",
+        "isolation",
+        "avant-bras",
+        "barre"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000157",
+      "name": "Rouleau à poignets (Wrist roller)",
+      "alternativeNames": [
+        "Wrist roller",
+        "Enroulement avant-bras"
+      ],
+      "primaryMuscle": "FOREARMS",
+      "secondaryMuscles": [],
+      "movementPattern": "ISOLATION",
+      "trackingType": "WEIGHT_REPS",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "INTERMEDIATE",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000001",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Bras tendus devant soi à l’horizontale, enrouler la corde autour du manche jusqu’en haut puis dérouler lentement sous contrôle.",
+      "commonMistakes": "Baisser les bras pour soulager les épaules ou lâcher la charge à la descente.",
+      "variantsNotes": "Sens pronation (extenseurs) ou supination (fléchisseurs).",
+      "progressionNotes": "2–4 montées/descentes complètes en fin de séance.",
+      "tags": [
+        "musculation",
+        "isolation",
+        "avant-bras",
+        "grip"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000158",
+      "name": "Traction unilatérale assistée (One-Arm Pull-Up)",
+      "alternativeNames": [
+        "Assisted one-arm pull-up",
+        "OAP assistée"
+      ],
+      "primaryMuscle": "LATS",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "UPPER_BACK",
+          "weightFactor": 0.5
+        },
+        {
+          "muscleGroup": "BICEPS",
+          "weightFactor": 0.5
+        },
+        {
+          "muscleGroup": "FOREARMS",
+          "weightFactor": 0.5
+        }
+      ],
+      "movementPattern": "VERTICAL_PULL",
+      "trackingType": "ASSISTED_BODYWEIGHT",
+      "weightEntryMode": "UNILATERAL_PER_SIDE",
+      "difficulty": "ADVANCED",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000005",
+          "isRequired": true
+        },
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000010",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Une main en prise solide sur la barre, l’autre main tient un élastique/serviette/poulie de décharge. Tirer le menton au-dessus de la barre en gardant l’épaule basse.",
+      "commonMistakes": "Tirer principalement avec le bras d’assistance ou vriller excessivement le tronc.",
+      "variantsNotes": "Diminuer progressivement l’épaisseur de l’élastique ou la hauteur de saisie de la main d’aide.",
+      "progressionNotes": "3–5 séries de 2–5 reps propres par bras.",
+      "tags": [
+        "musculation",
+        "calisthenics",
+        "dos",
+        "unilatéral",
+        "assisté",
+        "traction"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000159",
+      "name": "Archer Pull-Up (Traction archer)",
+      "alternativeNames": [
+        "Archer pull-ups",
+        "Traction asymétrique"
+      ],
+      "primaryMuscle": "LATS",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "UPPER_BACK",
+          "weightFactor": 0.5
+        },
+        {
+          "muscleGroup": "BICEPS",
+          "weightFactor": 0.5
+        }
+      ],
+      "movementPattern": "VERTICAL_PULL",
+      "trackingType": "BODYWEIGHT_REPS",
+      "weightEntryMode": "UNILATERAL_PER_SIDE",
+      "difficulty": "ADVANCED",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000005",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Prise large sur la barre. Tirer le corps vers un bras pendant que l’autre bras s’allonge presque tendu sur le côté, puis alterner.",
+      "commonMistakes": "Élever les épaules ou plier exagérément le bras d’appui.",
+      "variantsNotes": "Progression intermédiaire idéale vers la traction unilatérale.",
+      "progressionNotes": "3–4 séries de 3–6 reps par côté.",
+      "tags": [
+        "musculation",
+        "calisthenics",
+        "dos",
+        "unilatéral",
+        "traction"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000160",
+      "name": "Dips assistés (machine / élastique)",
+      "alternativeNames": [
+        "Assisted dips",
+        "Dips déchargés"
+      ],
+      "primaryMuscle": "CHEST",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "TRICEPS",
+          "weightFactor": 0.5
+        },
+        {
+          "muscleGroup": "FRONT_DELTS",
+          "weightFactor": 0.5
+        }
+      ],
+      "movementPattern": "HORIZONTAL_PUSH",
+      "trackingType": "ASSISTED_BODYWEIGHT",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "BEGINNER",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000006",
+          "isRequired": true
+        },
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000008",
+          "isRequired": true
+        },
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000010",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Genoux ou pieds posés sur la plateforme/élastique. Descendre sous contrôle jusqu’à ~90° aux coudes sans relâcher les épaules, puis remonter.",
+      "commonMistakes": "Épaules qui remontent vers les oreilles, descente trop brutale ou buste instable.",
+      "variantsNotes": "Plus penché en avant pour les pectoraux, plus droit pour les triceps.",
+      "progressionNotes": "Réduire progressivement la charge d’assistance de 2,5–5 kg.",
+      "tags": [
+        "musculation",
+        "polyarticulaire",
+        "pectoraux",
+        "triceps",
+        "assisté",
+        "dips"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000161",
+      "name": "Tractions prise neutre",
+      "alternativeNames": [
+        "Neutral grip pull-up",
+        "Tractions marteau"
+      ],
+      "primaryMuscle": "LATS",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "BICEPS",
+          "weightFactor": 0.5
+        },
+        {
+          "muscleGroup": "FOREARMS",
+          "weightFactor": 0.5
+        },
+        {
+          "muscleGroup": "UPPER_BACK",
+          "weightFactor": 0.5
+        }
+      ],
+      "movementPattern": "VERTICAL_PULL",
+      "trackingType": "BODYWEIGHT_REPS",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "INTERMEDIATE",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000005",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Paumes face à face sur poignées parallèles. Initier par l’abaissement des omoplates et amener le haut du buste vers la barre.",
+      "commonMistakes": "Élan des jambes, menton tiré en avant sans monter la poitrine.",
+      "variantsNotes": "Prise très confortable pour les coudes et épaules.",
+      "progressionNotes": "Ajouter du lest dès 3×10 reps propres.",
+      "tags": [
+        "musculation",
+        "dos",
+        "prise neutre",
+        "traction"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000162",
+      "name": "Tractions prise large pronation",
+      "alternativeNames": [
+        "Wide grip pull-up"
+      ],
+      "primaryMuscle": "LATS",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "UPPER_BACK",
+          "weightFactor": 0.5
+        },
+        {
+          "muscleGroup": "BICEPS",
+          "weightFactor": 0.5
+        }
+      ],
+      "movementPattern": "VERTICAL_PULL",
+      "trackingType": "BODYWEIGHT_REPS",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "INTERMEDIATE",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000005",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Mains plus larges que les épaules en pronation. Tirer les coudes vers les hanches en gardant la cage sortie.",
+      "commonMistakes": "Demi-amplitude en haut ou balancement des hanches.",
+      "variantsNotes": "Prise légèrement au-delà des épaules si l’amplitude diminue trop.",
+      "progressionNotes": "3–4 séries de 6–10 reps strictes.",
+      "tags": [
+        "musculation",
+        "dos",
+        "prise large",
+        "traction"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000163",
+      "name": "Tirage horizontal poulie prise neutre serrée",
+      "alternativeNames": [
+        "Seated cable row close neutral grip",
+        "Tirage triangle"
+      ],
+      "primaryMuscle": "UPPER_BACK",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "LATS",
+          "weightFactor": 0.5
+        },
+        {
+          "muscleGroup": "BICEPS",
+          "weightFactor": 0.5
+        }
+      ],
+      "movementPattern": "HORIZONTAL_PULL",
+      "trackingType": "WEIGHT_REPS",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "BEGINNER",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000007",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Assis buste droit, barre V / triangle. Tirer vers le bas du sternum en serrant les omoplates puis laisser étirer sans arrondir le bas du dos.",
+      "commonMistakes": "Se balancer d’avant en arrière avec les lombaires.",
+      "variantsNotes": "Marquer 1 seconde de contraction en arrière.",
+      "progressionNotes": "3–4 séries de 8–12 reps.",
+      "tags": [
+        "musculation",
+        "dos",
+        "poulie",
+        "prise neutre",
+        "prise serrée",
+        "tirage"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000164",
+      "name": "Tirage horizontal poulie prise large pronation",
+      "alternativeNames": [
+        "Wide grip seated cable row"
+      ],
+      "primaryMuscle": "UPPER_BACK",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "REAR_DELTS",
+          "weightFactor": 0.5
+        },
+        {
+          "muscleGroup": "LATS",
+          "weightFactor": 0.5
+        },
+        {
+          "muscleGroup": "BICEPS",
+          "weightFactor": 0.5
+        }
+      ],
+      "movementPattern": "HORIZONTAL_PULL",
+      "trackingType": "WEIGHT_REPS",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "INTERMEDIATE",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000007",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Barre longue en pronation, coudes ouverts vers 45–60°. Tirer vers le bas des pectoraux pour cibler trapèzes moyens, rhomboïdes et arrière d’épaule.",
+      "commonMistakes": "Hausser les épaules vers les oreilles ou tirer avec les biceps.",
+      "variantsNotes": "Utiliser une barre droite ou barre lat légèrement coudée.",
+      "progressionNotes": "3–4 séries de 10–15 reps contrôlées.",
+      "tags": [
+        "musculation",
+        "dos",
+        "poulie",
+        "prise large",
+        "pronation",
+        "tirage"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000165",
+      "name": "Tirage horizontal poulie unilatéral",
+      "alternativeNames": [
+        "Single-arm cable row",
+        "Rowing poulie 1 bras"
+      ],
+      "primaryMuscle": "LATS",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "UPPER_BACK",
+          "weightFactor": 0.5
+        },
+        {
+          "muscleGroup": "BICEPS",
+          "weightFactor": 0.5
+        },
+        {
+          "muscleGroup": "OBLIQUES",
+          "weightFactor": 0.5
+        }
+      ],
+      "movementPattern": "HORIZONTAL_PULL",
+      "trackingType": "WEIGHT_REPS",
+      "weightEntryMode": "UNILATERAL_PER_SIDE",
+      "difficulty": "INTERMEDIATE",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000007",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Poignée D, debout ou assis stable, gainer les abdos. Tirer le coude près du flanc vers la hanche sans tourner excessivement le buste.",
+      "commonMistakes": "Rotation lombaire pour arracher la charge.",
+      "variantsNotes": "Génial pour corriger un déséquilibre dos gauche/droite.",
+      "progressionNotes": "3 séries de 10–12 reps par côté.",
+      "tags": [
+        "musculation",
+        "dos",
+        "poulie",
+        "unilatéral",
+        "tirage"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000166",
+      "name": "Tirage vertical poulie prise large pronation",
+      "alternativeNames": [
+        "Wide grip lat pulldown"
+      ],
+      "primaryMuscle": "LATS",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "UPPER_BACK",
+          "weightFactor": 0.5
+        },
+        {
+          "muscleGroup": "BICEPS",
+          "weightFactor": 0.5
+        }
+      ],
+      "movementPattern": "VERTICAL_PULL",
+      "trackingType": "WEIGHT_REPS",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "BEGINNER",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000007",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Buste légèrement incliné (~15°), barre large en pronation. Tirer vers le haut de la poitrine en abaissant les épaules.",
+      "commonMistakes": "Tirer derrière la nuque ou se pencher excessivement en arrière.",
+      "variantsNotes": "Coudes orientés vers le sol pendant toute la descente.",
+      "progressionNotes": "3–4 séries de 8–12 reps.",
+      "tags": [
+        "musculation",
+        "dos",
+        "poulie",
+        "prise large",
+        "pronation",
+        "tirage"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000167",
+      "name": "Tirage vertical poulie prise supination serrée",
+      "alternativeNames": [
+        "Underhand close grip lat pulldown"
+      ],
+      "primaryMuscle": "LATS",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "BICEPS",
+          "weightFactor": 0.5
+        },
+        {
+          "muscleGroup": "UPPER_BACK",
+          "weightFactor": 0.5
+        }
+      ],
+      "movementPattern": "VERTICAL_PULL",
+      "trackingType": "WEIGHT_REPS",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "BEGINNER",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000007",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Mains écartement épaules ou moins en supination (paumes vers soi). Tirer la barre jusqu’aux clavicules en gardant les coudes proches du corps.",
+      "commonMistakes": "Utiliser l’élan du dos ou remonter les épaules en bas.",
+      "variantsNotes": "Très bon étirement du grand dorsal et fort recrutement biceps.",
+      "progressionNotes": "3–4 séries de 8–12 reps.",
+      "tags": [
+        "musculation",
+        "dos",
+        "poulie",
+        "supination",
+        "prise serrée",
+        "tirage"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000168",
+      "name": "Tirage vertical poulie unilatéral",
+      "alternativeNames": [
+        "Single-arm lat pulldown"
+      ],
+      "primaryMuscle": "LATS",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "BICEPS",
+          "weightFactor": 0.5
+        },
+        {
+          "muscleGroup": "UPPER_BACK",
+          "weightFactor": 0.5
+        }
+      ],
+      "movementPattern": "VERTICAL_PULL",
+      "trackingType": "WEIGHT_REPS",
+      "weightEntryMode": "UNILATERAL_PER_SIDE",
+      "difficulty": "INTERMEDIATE",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000007",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Poignée D en poulie haute, à genoux ou assis. Tirer le coude vers la hanche en restant droit et en laissant l’omoplate monter à l’étirement.",
+      "commonMistakes": "Se pencher fortement sur le côté ou tordre le buste.",
+      "variantsNotes": "Option sangle au poignet si le grip fatigue avant le dos.",
+      "progressionNotes": "3 séries de 10–15 reps par bras.",
+      "tags": [
+        "musculation",
+        "dos",
+        "poulie",
+        "unilatéral",
+        "tirage"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000169",
+      "name": "Curl pupitre unilatéral haltère",
+      "alternativeNames": [
+        "Single-arm preacher curl",
+        "Preacher curl 1 bras"
+      ],
+      "primaryMuscle": "BICEPS",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "FOREARMS",
+          "weightFactor": 0.5
+        }
+      ],
+      "movementPattern": "ISOLATION",
+      "trackingType": "WEIGHT_REPS",
+      "weightEntryMode": "UNILATERAL_PER_SIDE",
+      "difficulty": "BEGINNER",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000002",
+          "isRequired": true
+        },
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000003",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Un bras calé à plat contre le pupitre, aisselle proche du bord. Descendre en gardant un léger contrôle en bas puis fléchir jusqu’à la contraction complète.",
+      "commonMistakes": "Tendre brutalement le coude en bas ou décoller le triceps du coussin.",
+      "variantsNotes": "Activer la séparation G/D si un bras fatigue plus vite.",
+      "progressionNotes": "3 séries de 10–12 reps par bras.",
+      "tags": [
+        "musculation",
+        "isolation",
+        "biceps",
+        "unilatéral",
+        "pupitre",
+        "haltères"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000170",
+      "name": "Curl pupitre machine / poulie",
+      "alternativeNames": [
+        "Machine preacher curl",
+        "Cable preacher curl"
+      ],
+      "primaryMuscle": "BICEPS",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "FOREARMS",
+          "weightFactor": 0.5
+        }
+      ],
+      "movementPattern": "ISOLATION",
+      "trackingType": "WEIGHT_REPS",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "BEGINNER",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000008",
+          "isRequired": true
+        },
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000007",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Bras appuyés sur le coussin du pupitre face à la machine ou à la poulie basse. Fléchir en gardant les coudes fixes et contrôler la descente.",
+      "commonMistakes": "Décoller les épaules du coussin pour tricher.",
+      "variantsNotes": "Passe très bien en unilatéral (poignée D) en ajustant le mode 1 bras.",
+      "progressionNotes": "3 séries de 10–15 reps en tension continue.",
+      "tags": [
+        "musculation",
+        "isolation",
+        "biceps",
+        "pupitre",
+        "poulie",
+        "machine"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000171",
+      "name": "Curl bayesian poulie basse (unilatéral)",
+      "alternativeNames": [
+        "Bayesian curl",
+        "Curl poulie dos à la machine"
+      ],
+      "primaryMuscle": "BICEPS",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "FOREARMS",
+          "weightFactor": 0.5
+        }
+      ],
+      "movementPattern": "ISOLATION",
+      "trackingType": "WEIGHT_REPS",
+      "weightEntryMode": "UNILATERAL_PER_SIDE",
+      "difficulty": "INTERMEDIATE",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000007",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Dos à la poulie basse, avancer d’un pas pour placer le coude légèrement derrière le buste (longue portion étirée). Fléchir l’avant-bras sans ramener le coude vers l’avant.",
+      "commonMistakes": "Laisser le coude partir devant les côtes ou vriller le buste.",
+      "variantsNotes": "Très bon étirement sous tension continue.",
+      "progressionNotes": "3 séries de 10–15 reps par bras.",
+      "tags": [
+        "musculation",
+        "isolation",
+        "biceps",
+        "poulie",
+        "unilatéral"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000172",
+      "name": "Extension triceps poulie unilatérale",
+      "alternativeNames": [
+        "Single-arm cable triceps pushdown"
+      ],
+      "primaryMuscle": "TRICEPS",
+      "secondaryMuscles": [],
+      "movementPattern": "ISOLATION",
+      "trackingType": "WEIGHT_REPS",
+      "weightEntryMode": "UNILATERAL_PER_SIDE",
+      "difficulty": "BEGINNER",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000007",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Poignée D ou sans accessoire (boule du câble), coude collé près du flanc. Tendre complètement le bras vers le bas sans bouger l’épaule.",
+      "commonMistakes": "Laisser le coude s’avancer ou s’ouvrir pendant la poussée.",
+      "variantsNotes": "Possible en pronation, neutre ou supination selon le confort du coude.",
+      "progressionNotes": "3 séries de 10–15 reps par bras.",
+      "tags": [
+        "musculation",
+        "isolation",
+        "triceps",
+        "poulie",
+        "unilatéral"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000173",
+      "name": "Extension triceps poulie corde",
+      "alternativeNames": [
+        "Rope triceps pushdown"
+      ],
+      "primaryMuscle": "TRICEPS",
+      "secondaryMuscles": [],
+      "movementPattern": "ISOLATION",
+      "trackingType": "WEIGHT_REPS",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "BEGINNER",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000007",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Poulie haute avec corde, buste légèrement penché. Tendre les bras et écarter légèrement la corde en bas sans décoller les coudes du tronc.",
+      "commonMistakes": "Arrondir les épaules ou balancer le haut du corps sur chaque rep.",
+      "variantsNotes": "Utiliser 2 cordes pour plus d’amplitude en bas.",
+      "progressionNotes": "3–4 séries de 10–15 reps.",
+      "tags": [
+        "musculation",
+        "isolation",
+        "triceps",
+        "poulie",
+        "corde"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000174",
+      "name": "Extension triceps poulie barre droite / V",
+      "alternativeNames": [
+        "Straight bar pushdown",
+        "V-bar triceps pushdown"
+      ],
+      "primaryMuscle": "TRICEPS",
+      "secondaryMuscles": [],
+      "movementPattern": "ISOLATION",
+      "trackingType": "WEIGHT_REPS",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "BEGINNER",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000007",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Poulie haute avec barre droite ou barre V. Coudes verrouillés sur les côtés, pousser jusqu’à extension complète et contrôler le retour à 90°+",
+      "commonMistakes": "Dépasser la parallèle vers l’épaule en perdant la tension.",
+      "variantsNotes": "La barre V est souvent plus douce pour les poignets.",
+      "progressionNotes": "3–4 séries de 8–12 reps.",
+      "tags": [
+        "musculation",
+        "isolation",
+        "triceps",
+        "poulie",
+        "barre"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000175",
+      "name": "Extension triceps au-dessus de la tête unilatérale (poulie)",
+      "alternativeNames": [
+        "Single-arm overhead cable triceps extension"
+      ],
+      "primaryMuscle": "TRICEPS",
+      "secondaryMuscles": [],
+      "movementPattern": "ISOLATION",
+      "trackingType": "WEIGHT_REPS",
+      "weightEntryMode": "UNILATERAL_PER_SIDE",
+      "difficulty": "INTERMEDIATE",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000007",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Dos à la poulie réglée à hauteur de hanche/épaule, bras tendu vers le haut/avant. Fléchir le coude pour étirer le chef long puis tendre à fond.",
+      "commonMistakes": "Ouvrir excessivement le coude ou cambrer le bas du dos.",
+      "variantsNotes": "Excellente variante unilatérale pour l’étirement du chef long.",
+      "progressionNotes": "3 séries de 10–15 reps par bras.",
+      "tags": [
+        "musculation",
+        "isolation",
+        "triceps",
+        "poulie",
+        "unilatéral"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000176",
+      "name": "Rowing T-bar",
+      "alternativeNames": [
+        "T-bar row",
+        "Rowing barre en T"
+      ],
+      "primaryMuscle": "UPPER_BACK",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "LATS",
+          "weightFactor": 0.5
+        },
+        {
+          "muscleGroup": "LOWER_BACK",
+          "weightFactor": 0.5
+        },
+        {
+          "muscleGroup": "BICEPS",
+          "weightFactor": 0.5
+        }
+      ],
+      "movementPattern": "HORIZONTAL_PULL",
+      "trackingType": "WEIGHT_REPS",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "INTERMEDIATE",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000001",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Buste penché stable ou appui poitrine si machine T-bar. Tirer la poignée vers le bas de la poitrine en resserrant les omoplates.",
+      "commonMistakes": "Arrondir le dos ou donner un coup de rein pour soulever la charge.",
+      "variantsNotes": "Prise neutre serrée pour le grand dorsal, large pour le haut du dos.",
+      "progressionNotes": "3–4 séries de 6–10 reps.",
+      "tags": [
+        "musculation",
+        "polyarticulaire",
+        "dos",
+        "barre"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000177",
+      "name": "Développé poitrine machine convergente",
+      "alternativeNames": [
+        "Machine chest press",
+        "Converging chest press"
+      ],
+      "primaryMuscle": "CHEST",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "FRONT_DELTS",
+          "weightFactor": 0.5
+        },
+        {
+          "muscleGroup": "TRICEPS",
+          "weightFactor": 0.5
+        }
+      ],
+      "movementPattern": "HORIZONTAL_PUSH",
+      "trackingType": "WEIGHT_REPS",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "BEGINNER",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000008",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Réglage du siège pour placer les poignées à hauteur du milieu des pectoraux. Omoplates plaquées, pousser devant soi sans verrouiller brutalement.",
+      "commonMistakes": "Décoller les fesses ou enrouler les épaules en fin de mouvement.",
+      "variantsNotes": "Utilisable aussi en unilatéral bras par bras sur machine convergente.",
+      "progressionNotes": "3–4 séries de 8–12 reps.",
+      "tags": [
+        "musculation",
+        "polyarticulaire",
+        "pectoraux",
+        "machine"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000178",
+      "name": "Écartés poulie basse",
+      "alternativeNames": [
+        "Low-to-high cable fly",
+        "Cross-over poulie basse"
+      ],
+      "primaryMuscle": "CHEST",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "FRONT_DELTS",
+          "weightFactor": 0.5
+        }
+      ],
+      "movementPattern": "ISOLATION",
+      "trackingType": "WEIGHT_REPS",
+      "weightEntryMode": "TOTAL_LOAD",
+      "difficulty": "BEGINNER",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000007",
+          "isRequired": true
+        }
+      ],
+      "instructions": "Poulies réglées en bas, coudes légèrement fléchis et fixes. Ramener les poignées vers le haut et devant le haut des pectoraux en serrant la contraction.",
+      "commonMistakes": "Transformer l’écarté en développé ou hausser les trapèzes.",
+      "variantsNotes": "Cible particulièrement le faisceau claviculaire (haut des pectoraux).",
+      "progressionNotes": "3 séries de 12–15 reps contrôlées.",
+      "tags": [
+        "musculation",
+        "isolation",
+        "pectoraux",
+        "poulie"
+      ],
+      "isBuiltIn": true
     }
   ]
 }

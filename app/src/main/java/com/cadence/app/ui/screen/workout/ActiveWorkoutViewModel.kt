@@ -4,8 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.cadence.app.core.format.UnitFormatter
 import com.cadence.app.core.model.OneRmFormula
+import com.cadence.app.core.model.PulleyRatio
 import com.cadence.app.core.model.RecordType
+import com.cadence.app.core.model.SessionType
 import com.cadence.app.core.model.SetType
+import com.cadence.app.core.model.WeightEntryMode
 import com.cadence.app.core.model.WeightUnit
 import com.cadence.app.data.backup.AutoBackupManager
 import com.cadence.app.data.preferences.UserPreferences
@@ -29,6 +32,7 @@ import com.cadence.app.domain.usecase.FilterExercisesUseCase
 import com.cadence.app.domain.usecase.OneRmCalculator
 import com.cadence.app.domain.usecase.PlateBreakdown
 import com.cadence.app.domain.usecase.PlateCalculatorUseCase
+import com.cadence.app.domain.usecase.SessionTypeInferrer
 import com.cadence.app.domain.usecase.SuggestSimilarExercisesUseCase
 import com.cadence.app.service.RestTimerController
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -49,6 +53,7 @@ import kotlinx.coroutines.launch
 enum class KeypadField {
     WEIGHT,
     REPS,
+    REPS_RIGHT,
     DURATION_SECONDS,
     DISTANCE_METERS,
 }
@@ -66,6 +71,7 @@ data class ActiveWorkoutUiState(
     val exercisesById: Map<String, Exercise> = emptyMap(),
     val allActiveExercises: List<Exercise> = emptyList(),
     val equipmentList: List<Equipment> = emptyList(),
+    val equipmentById: Map<String, Equipment> = emptyMap(),
     val previousPerformances: Map<String, PreviousExercisePerformance> = emptyMap(),
     val collapsedLogIds: Set<String> = emptySet(),
     val preferences: UserPreferences = UserPreferences(),
@@ -75,6 +81,7 @@ data class ActiveWorkoutUiState(
     val liveTonnageKg: Double = 0.0,
     val completedSetsCount: Int = 0,
     val livePrExerciseIds: Set<String> = emptySet(),
+    val inferredSessionType: SessionType = SessionType.HYPERTROPHY,
 )
 
 sealed interface ActiveWorkoutEvent {
@@ -97,6 +104,7 @@ class ActiveWorkoutViewModel @Inject constructor(
     private val detectRoutineModificationsUseCase: DetectRoutineModificationsUseCase,
     private val effectiveWeightCalculator: EffectiveWeightCalculator,
     private val oneRmCalculator: OneRmCalculator,
+    private val sessionTypeInferrer: SessionTypeInferrer,
     private val autoBackupManager: AutoBackupManager,
 ) : ViewModel() {
 
@@ -104,6 +112,7 @@ class ActiveWorkoutViewModel @Inject constructor(
     private val prevPerfCache = MutableStateFlow<Map<String, PreviousExercisePerformance>>(emptyMap())
     private val keypadTargetState = MutableStateFlow<KeypadTarget?>(null)
     private val plateBreakdownState = MutableStateFlow<PlateBreakdown?>(null)
+    private var plateCalcTargetWeightKg: Double = 0.0
 
     private val _events = MutableSharedFlow<ActiveWorkoutEvent>()
     val events: SharedFlow<ActiveWorkoutEvent> = _events.asSharedFlow()
@@ -137,6 +146,7 @@ class ActiveWorkoutViewModel @Inject constructor(
         val existingRecords = values[9] as List<PersonalRecord>
 
         val exercisesById = allExercises.associateBy { it.id }
+        val equipmentById = equipment.associateBy { it.id }
         val maxExisting1RmByExercise = existingRecords
             .filter { it.recordType == RecordType.ESTIMATED_1RM && it.value > 0.0 }
             .groupBy { it.exerciseId }
@@ -155,9 +165,19 @@ class ActiveWorkoutViewModel @Inject constructor(
                     .filter { it.isCompleted && it.setType != SetType.WARMUP }
                     .forEach { set ->
                         completedSets += 1
-                        liveTonnage += effectiveWeightCalculator.setTonnageKg(ex, set)
+                        liveTonnage += effectiveWeightCalculator.setTonnageKg(
+                            exercise = ex,
+                            set = set,
+                            weightEntryModeOverride = log.weightEntryModeOverride,
+                            pulleyRatio = log.pulleyRatio,
+                        )
                         if (prevBest1Rm != null && prevBest1Rm > 0.0) {
-                            val est = oneRmCalculator.estimateSet1Rm(ex, set, OneRmFormula.EPLEY)
+                            val est = oneRmCalculator.estimateSet1Rm(
+                                exercise = ex,
+                                set = set,
+                                formula = OneRmFormula.EPLEY,
+                                pulleyRatio = log.pulleyRatio,
+                            )
                             if (est != null && est > prevBest1Rm + 0.05) {
                                 livePrIds += log.exerciseId
                             }
@@ -165,11 +185,18 @@ class ActiveWorkoutViewModel @Inject constructor(
                     }
             }
 
+        val inferredType = if (session != null) {
+            sessionTypeInferrer.infer(session.exerciseLogs, exercisesById)
+        } else {
+            SessionType.HYPERTROPHY
+        }
+
         ActiveWorkoutUiState(
             session = session,
             exercisesById = exercisesById,
             allActiveExercises = allExercises.filter { !it.isArchived },
             equipmentList = equipment,
+            equipmentById = equipmentById,
             previousPerformances = prevPerfs,
             collapsedLogIds = collapsedIds,
             preferences = prefs,
@@ -179,6 +206,7 @@ class ActiveWorkoutViewModel @Inject constructor(
             liveTonnageKg = liveTonnage,
             completedSetsCount = completedSets,
             livePrExerciseIds = livePrIds,
+            inferredSessionType = inferredType,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -202,17 +230,44 @@ class ActiveWorkoutViewModel @Inject constructor(
     }
 
     fun addExercise(exerciseId: String) {
-        val session = uiState.value.session ?: return
+        val state = uiState.value
+        val session = state.session ?: return
+        val defaultSets = state.preferences.defaultSetsPerExercise.coerceIn(1, 5)
         viewModelScope.launch {
-            workoutRepository.addExerciseToSession(session.id, exerciseId)
+            workoutRepository.addExerciseToSession(
+                sessionId = session.id,
+                exerciseId = exerciseId,
+                defaultSetCount = defaultSets,
+            )
             loadPreviousPerformance(exerciseId)
         }
     }
 
     fun replaceExercise(exerciseLogId: String, newExerciseId: String) {
+        val defaultSets = uiState.value.preferences.defaultSetsPerExercise.coerceIn(1, 5)
         viewModelScope.launch {
-            workoutRepository.replaceExerciseInLog(exerciseLogId, newExerciseId)
+            workoutRepository.replaceExerciseInLog(
+                exerciseLogId = exerciseLogId,
+                newExerciseId = newExerciseId,
+                defaultSetCount = defaultSets,
+            )
             loadPreviousPerformance(newExerciseId)
+        }
+    }
+
+    fun updateLogSetup(
+        log: ExerciseLog,
+        modeOverride: WeightEntryMode?,
+        pulleyRatio: PulleyRatio?,
+        gripVariant: String,
+    ) {
+        viewModelScope.launch {
+            workoutRepository.updateExerciseLogSetup(
+                exerciseLogId = log.id,
+                weightEntryModeOverride = modeOverride,
+                pulleyRatio = pulleyRatio,
+                gripVariant = gripVariant,
+            )
         }
     }
 
@@ -263,10 +318,12 @@ class ActiveWorkoutViewModel @Inject constructor(
                 setNumber = nextNumber,
                 setType = SetType.NORMAL,
                 reps = lastSet?.reps,
+                repsRight = lastSet?.repsRight,
                 weightKg = lastSet?.weightKg,
                 durationSeconds = lastSet?.durationSeconds,
                 distanceMeters = lastSet?.distanceMeters,
                 rir = lastSet?.rir,
+                rirRight = lastSet?.rirRight,
                 isCompleted = false,
             )
             workoutRepository.upsertSetLog(newSet)
@@ -286,16 +343,62 @@ class ActiveWorkoutViewModel @Inject constructor(
         }
     }
 
-    fun adjustReps(setLog: SetLog, delta: Int) {
-        val next = ((setLog.reps ?: 0) + delta).coerceAtLeast(0)
+    fun adjustReps(setLog: SetLog, delta: Double) {
+        val next = ((setLog.reps ?: 0.0) + delta).coerceAtLeast(0.0)
+        val updated = setLog.copy(reps = next)
         viewModelScope.launch {
-            workoutRepository.upsertSetLog(setLog.copy(reps = next))
+            if (next > 0.0) {
+                maybeAutoCompleteAndStartRest(original = setLog, updated = updated)
+            } else {
+                workoutRepository.upsertSetLog(updated)
+            }
+        }
+    }
+
+    fun adjustRepsRight(setLog: SetLog, delta: Double) {
+        val base = setLog.repsRight ?: setLog.reps ?: 0.0
+        val next = (base + delta).coerceAtLeast(0.0)
+        val updated = setLog.copy(repsRight = next)
+        viewModelScope.launch {
+            if (next > 0.0) {
+                maybeAutoCompleteAndStartRest(original = setLog, updated = updated)
+            } else {
+                workoutRepository.upsertSetLog(updated)
+            }
+        }
+    }
+
+    fun toggleSetSplitSides(setLog: SetLog) {
+        val hasSplit = setLog.repsRight != null || setLog.rirRight != null
+        val updated = if (hasSplit) {
+            setLog.copy(repsRight = null, rirRight = null)
+        } else {
+            setLog.copy(repsRight = setLog.reps ?: 0.0, rirRight = setLog.rir)
+        }
+        viewModelScope.launch {
+            workoutRepository.upsertSetLog(updated)
         }
     }
 
     fun setRir(setLog: SetLog, rir: Int?) {
+        val updated = setLog.copy(rir = rir)
         viewModelScope.launch {
-            workoutRepository.upsertSetLog(setLog.copy(rir = rir))
+            if (rir != null) {
+                maybeAutoCompleteAndStartRest(original = setLog, updated = updated)
+            } else {
+                workoutRepository.upsertSetLog(updated)
+            }
+        }
+    }
+
+    fun setRirRight(setLog: SetLog, rirRight: Int?) {
+        val updated = setLog.copy(rirRight = rirRight)
+        viewModelScope.launch {
+            if (rirRight != null) {
+                maybeAutoCompleteAndStartRest(original = setLog, updated = updated)
+            } else {
+                workoutRepository.upsertSetLog(updated)
+            }
         }
     }
 
@@ -326,19 +429,18 @@ class ActiveWorkoutViewModel @Inject constructor(
             (kotlin.math.round(raw / 2.5) * 2.5).coerceAtLeast(0.0)
 
         val warmupSpecs = listOf(
-            roundTo25(baseWeight * 0.50) to 8,
-            roundTo25(baseWeight * 0.70) to 4,
-            roundTo25(baseWeight * 0.85) to 2,
+            roundTo25(baseWeight * 0.50) to 8.0,
+            roundTo25(baseWeight * 0.70) to 4.0,
+            roundTo25(baseWeight * 0.85) to 2.0,
         )
         viewModelScope.launch {
-            // Shift existing sets down so warmups appear at the top.
             exerciseLog.sets.forEach { existing ->
                 workoutRepository.upsertSetLog(existing.copy(setNumber = existing.setNumber + warmupSpecs.size))
             }
             warmupSpecs.forEachIndexed { idx, (weight, reps) ->
                 workoutRepository.upsertSetLog(
                     SetLog(
-                        id = java.util.UUID.randomUUID().toString(),
+                        id = UUID.randomUUID().toString(),
                         exerciseLogId = exerciseLog.id,
                         setNumber = idx + 1,
                         setType = SetType.WARMUP,
@@ -383,7 +485,14 @@ class ActiveWorkoutViewModel @Inject constructor(
                 }
             }
 
-            KeypadField.REPS -> setLog.reps?.toString() ?: ""
+            KeypadField.REPS -> setLog.reps?.let {
+                UnitFormatter.formatDecimal(it, 1).replace(',', '.')
+            } ?: ""
+
+            KeypadField.REPS_RIGHT -> setLog.repsRight?.let {
+                UnitFormatter.formatDecimal(it, 1).replace(',', '.')
+            } ?: ""
+
             KeypadField.DURATION_SECONDS -> setLog.durationSeconds?.toString() ?: ""
             KeypadField.DISTANCE_METERS -> setLog.distanceMeters?.let {
                 UnitFormatter.formatDecimal(it, 1).replace(',', '.')
@@ -395,7 +504,10 @@ class ActiveWorkoutViewModel @Inject constructor(
             field = field,
             title = title,
             initialText = initialText,
-            allowDecimal = field == KeypadField.WEIGHT || field == KeypadField.DISTANCE_METERS,
+            allowDecimal = field == KeypadField.WEIGHT ||
+                field == KeypadField.REPS ||
+                field == KeypadField.REPS_RIGHT ||
+                field == KeypadField.DISTANCE_METERS,
         )
     }
 
@@ -409,6 +521,9 @@ class ActiveWorkoutViewModel @Inject constructor(
 
         val normalized = rawText.replace(',', '.').trim()
         val weightUnit = uiState.value.preferences.weightUnit
+        val original = target.setLog
+        var shouldAutoComplete = false
+
         val updated = when (target.field) {
             KeypadField.WEIGHT -> {
                 val parsed = normalized.toDoubleOrNull()?.coerceAtLeast(0.0)
@@ -417,29 +532,55 @@ class ActiveWorkoutViewModel @Inject constructor(
                 } else {
                     parsed
                 }
-                target.setLog.copy(weightKg = kg)
+                original.copy(weightKg = kg)
             }
 
-            KeypadField.REPS -> target.setLog.copy(reps = normalized.toIntOrNull()?.coerceAtLeast(0))
-            KeypadField.DURATION_SECONDS -> target.setLog.copy(
+            KeypadField.REPS -> {
+                val parsed = normalized.toDoubleOrNull()?.coerceAtLeast(0.0)
+                shouldAutoComplete = parsed != null && parsed > 0.0
+                original.copy(reps = parsed)
+            }
+
+            KeypadField.REPS_RIGHT -> {
+                val parsed = normalized.toDoubleOrNull()?.coerceAtLeast(0.0)
+                shouldAutoComplete = parsed != null && parsed > 0.0
+                original.copy(repsRight = parsed)
+            }
+
+            KeypadField.DURATION_SECONDS -> original.copy(
                 durationSeconds = normalized.toIntOrNull()?.coerceAtLeast(0),
             )
 
-            KeypadField.DISTANCE_METERS -> target.setLog.copy(
+            KeypadField.DISTANCE_METERS -> original.copy(
                 distanceMeters = normalized.toDoubleOrNull()?.coerceAtLeast(0.0),
             )
         }
 
         viewModelScope.launch {
-            workoutRepository.upsertSetLog(updated)
+            if (shouldAutoComplete) {
+                maybeAutoCompleteAndStartRest(original = original, updated = updated)
+            } else {
+                workoutRepository.upsertSetLog(updated)
+            }
         }
     }
 
-    fun openPlateCalculator(weightKg: Double) {
+    fun openPlateCalculator(weightKg: Double, exercise: Exercise?) {
         val prefs = uiState.value.preferences
+        plateCalcTargetWeightKg = weightKg
+        val defaultBarKg = PlateCalculatorUseCase.defaultBarWeightKg(exercise, prefs.barbellWeightKg)
         plateBreakdownState.value = plateCalculatorUseCase(
             targetWeightKg = weightKg,
-            barbellWeightKg = prefs.barbellWeightKg,
+            barbellWeightKg = defaultBarKg,
+            availablePlatesKg = prefs.availablePlatesKg,
+        )
+    }
+
+    fun updatePlateCalculatorBarWeight(barWeightKg: Double) {
+        val prefs = uiState.value.preferences
+        plateBreakdownState.value = plateCalculatorUseCase(
+            targetWeightKg = plateCalcTargetWeightKg,
+            barbellWeightKg = barWeightKg,
             availablePlatesKg = prefs.availablePlatesKg,
         )
     }
@@ -487,11 +628,22 @@ class ActiveWorkoutViewModel @Inject constructor(
         )
     }
 
-    fun finishSession(sessionRpe: Double?, preFatigueLevel: Int?, notes: String) {
+    fun finishSession(
+        sessionRpe: Double?,
+        preFatigueLevel: Int?,
+        notes: String,
+        sessionType: SessionType,
+    ) {
         val session = uiState.value.session ?: return
         viewModelScope.launch {
             restTimerController.skip()
-            workoutRepository.completeSession(session.id, sessionRpe, preFatigueLevel, notes)
+            workoutRepository.completeSession(
+                sessionId = session.id,
+                sessionRpe = sessionRpe,
+                preFatigueLevel = preFatigueLevel,
+                notes = notes,
+                sessionType = sessionType,
+            )
             launch { autoBackupManager.triggerAutoBackupIfEnabled() }
 
             val routineId = session.routineId
@@ -529,6 +681,31 @@ class ActiveWorkoutViewModel @Inject constructor(
             workoutRepository.cancelSession(sessionId)
             _events.emit(ActiveWorkoutEvent.SessionFinished)
         }
+    }
+
+    private suspend fun maybeAutoCompleteAndStartRest(original: SetLog, updated: SetLog) {
+        if (!original.isCompleted) {
+            workoutRepository.upsertSetLog(
+                updated.copy(
+                    isCompleted = true,
+                    completedAt = Instant.now(),
+                ),
+            )
+            if (updated.setType != SetType.WARMUP) {
+                restTimerController.start(
+                    durationSeconds = uiState.value.preferences.defaultRestSeconds,
+                    exerciseName = exerciseNameFor(updated.exerciseLogId),
+                )
+            }
+        } else {
+            workoutRepository.upsertSetLog(updated)
+        }
+    }
+
+    private fun exerciseNameFor(exerciseLogId: String): String {
+        val state = uiState.value
+        val log = state.session?.exerciseLogs?.firstOrNull { it.id == exerciseLogId } ?: return ""
+        return state.exercisesById[log.exerciseId]?.name.orEmpty()
     }
 
     private fun loadPreviousPerformance(exerciseId: String) {

@@ -1,9 +1,16 @@
 package com.cadence.app.ui.screen.workout
 
+import android.Manifest
 import android.app.Activity
+import android.content.pm.PackageManager
+import android.os.Build
 import android.view.WindowManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,11 +23,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
@@ -30,13 +37,13 @@ import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -49,8 +56,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -65,25 +70,59 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cadence.app.R
 import com.cadence.app.core.format.UnitFormatter
+import com.cadence.app.core.model.EquipmentCategory
 import com.cadence.app.core.model.ExerciseTrackingType
+import com.cadence.app.core.model.PulleyRatio
+import com.cadence.app.core.model.SessionType
 import com.cadence.app.core.model.SetType
 import com.cadence.app.core.model.WeightEntryMode
 import com.cadence.app.core.model.WeightUnit
+import com.cadence.app.domain.model.Equipment
 import com.cadence.app.domain.model.Exercise
 import com.cadence.app.domain.model.ExerciseLog
 import com.cadence.app.domain.model.PreviousExercisePerformance
 import com.cadence.app.domain.model.SetLog
 import com.cadence.app.domain.model.WorkoutSession
 import com.cadence.app.domain.timer.RestTimerState
+import com.cadence.app.domain.usecase.PlateCalculatorUseCase
 import com.cadence.app.ui.components.CadenceBadgePill
+import com.cadence.app.ui.components.ExerciseQuickOverviewDialog
 import com.cadence.app.ui.model.labelRes
 import java.time.Duration
 import java.time.Instant
 import kotlinx.coroutines.delay
+
+private val GRIP_PRESETS = listOf(
+    "Prise neutre",
+    "Prise large",
+    "Prise serrée",
+    "Supination",
+    "Pronation",
+    "Corde",
+    "Barre droite",
+    "Barre EZ",
+    "Barre V",
+    "Poignée D",
+    "Sangle",
+)
+
+private val FINISH_SESSION_TYPES = listOf(
+    SessionType.HYPERTROPHY,
+    SessionType.STRENGTH,
+    SessionType.HYBRID,
+    SessionType.RUNNING,
+    SessionType.SWIMMING,
+    SessionType.CYCLING,
+    SessionType.ENDURANCE,
+    SessionType.RECOVERY,
+)
 
 @Composable
 fun ActiveWorkoutScreen(
@@ -98,11 +137,25 @@ fun ActiveWorkoutScreen(
     var showExercisePicker by remember { mutableStateOf(false) }
     var swapTargetLog by remember { mutableStateOf<ExerciseLog?>(null) }
     var pinnedNoteTargetExercise by remember { mutableStateOf<Exercise?>(null) }
+    var overviewExercise by remember { mutableStateOf<Exercise?>(null) }
     var showFinishDialog by remember { mutableStateOf(false) }
     var pendingRoutineUpdateSession by remember { mutableStateOf<WorkoutSession?>(null) }
 
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { }
+
     LaunchedEffect(Unit) {
         viewModel.ensureSessionStarted(defaultSessionName)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val granted = ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS,
+            ) == PackageManager.PERMISSION_GRANTED
+            if (!granted) {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
     }
 
     LaunchedEffect(Unit) {
@@ -189,6 +242,7 @@ fun ActiveWorkoutScreen(
                     ExerciseLogCard(
                         log = log,
                         exercise = exercise,
+                        equipmentById = uiState.equipmentById,
                         previousPerf = uiState.previousPerformances[log.exerciseId],
                         isCollapsed = isCollapsed,
                         isLivePr = log.exerciseId in uiState.livePrExerciseIds,
@@ -196,8 +250,12 @@ fun ActiveWorkoutScreen(
                         weightStepKg = uiState.preferences.weightStepKg,
                         onToggleCollapse = { viewModel.toggleCollapse(log.id) },
                         onToggleSkip = { viewModel.toggleSkipExercise(log) },
+                        onOpenOverview = { exercise?.let { overviewExercise = it } },
                         onSwapSimilar = { swapTargetLog = log },
                         onEditPinnedNote = { exercise?.let { pinnedNoteTargetExercise = it } },
+                        onUpdateSetup = { modeOverride, pulleyRatio, grip ->
+                            viewModel.updateLogSetup(log, modeOverride, pulleyRatio, grip)
+                        },
                         onToggleSuperset = { viewModel.toggleSupersetWithNext(log) },
                         onMoveUp = { viewModel.moveExercise(log.id, -1) },
                         onMoveDown = { viewModel.moveExercise(log.id, 1) },
@@ -206,18 +264,29 @@ fun ActiveWorkoutScreen(
                         onAddOrCopySet = { viewModel.addOrCopySet(log) },
                         onAdjustWeight = viewModel::adjustWeight,
                         onAdjustReps = viewModel::adjustReps,
+                        onAdjustRepsRight = viewModel::adjustRepsRight,
+                        onToggleSplitSides = viewModel::toggleSetSplitSides,
                         onSetRir = viewModel::setRir,
+                        onSetRirRight = viewModel::setRirRight,
                         onSetType = viewModel::setSetType,
                         onDeleteSet = { setId -> viewModel.deleteSet(setId) },
                         onToggleCompleted = { setLog ->
                             viewModel.toggleSetCompleted(setLog, exercise?.name.orEmpty())
                         },
                         onOpenKeypad = viewModel::openKeypad,
-                        onOpenPlateCalc = viewModel::openPlateCalculator,
+                        onOpenPlateCalc = { w -> viewModel.openPlateCalculator(w, exercise) },
                     )
                 }
             }
         }
+    }
+
+    overviewExercise?.let { exercise ->
+        ExerciseQuickOverviewDialog(
+            exercise = exercise,
+            equipmentById = uiState.equipmentById,
+            onDismiss = { overviewExercise = null },
+        )
     }
 
     pinnedNoteTargetExercise?.let { targetEx ->
@@ -271,6 +340,7 @@ fun ActiveWorkoutScreen(
         PlateCalculatorDialog(
             breakdown = breakdown,
             weightUnit = uiState.preferences.weightUnit,
+            onSelectBarWeight = viewModel::updatePlateCalculatorBarWeight,
             onDismiss = viewModel::dismissPlateCalculator,
         )
     }
@@ -278,6 +348,7 @@ fun ActiveWorkoutScreen(
     if (showExercisePicker) {
         ExercisePickerBottomSheet(
             title = stringResource(id = R.string.workout_picker_title),
+            equipmentById = uiState.equipmentById,
             filterProvider = viewModel::filterPickerExercises,
             onSelect = { exercise ->
                 showExercisePicker = false
@@ -298,6 +369,7 @@ fun ActiveWorkoutScreen(
         }
         SwapSimilarBottomSheet(
             suggestions = suggestions,
+            equipmentById = uiState.equipmentById,
             onSelect = { replacement ->
                 swapTargetLog = null
                 viewModel.replaceExercise(targetLog.id, replacement.id)
@@ -308,10 +380,11 @@ fun ActiveWorkoutScreen(
 
     if (showFinishDialog) {
         FinishWorkoutDialog(
+            initialSessionType = uiState.inferredSessionType,
             onDismiss = { showFinishDialog = false },
-            onConfirm = { rpe, fatigue, notes ->
+            onConfirm = { rpe, fatigue, notes, sessionType ->
                 showFinishDialog = false
-                viewModel.finishSession(rpe, fatigue, notes)
+                viewModel.finishSession(rpe, fatigue, notes, sessionType)
             },
             onCancelSession = {
                 showFinishDialog = false
@@ -426,10 +499,12 @@ private fun ActiveWorkoutLiveStatsBar(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ExerciseLogCard(
     log: ExerciseLog,
     exercise: Exercise?,
+    equipmentById: Map<String, Equipment>,
     previousPerf: PreviousExercisePerformance?,
     isCollapsed: Boolean,
     isLivePr: Boolean,
@@ -437,8 +512,10 @@ private fun ExerciseLogCard(
     weightStepKg: Double,
     onToggleCollapse: () -> Unit,
     onToggleSkip: () -> Unit,
+    onOpenOverview: () -> Unit,
     onSwapSimilar: () -> Unit,
     onEditPinnedNote: () -> Unit,
+    onUpdateSetup: (WeightEntryMode?, PulleyRatio?, String) -> Unit,
     onToggleSuperset: () -> Unit,
     onMoveUp: () -> Unit,
     onMoveDown: () -> Unit,
@@ -446,8 +523,11 @@ private fun ExerciseLogCard(
     onRemove: () -> Unit,
     onAddOrCopySet: () -> Unit,
     onAdjustWeight: (SetLog, Double) -> Unit,
-    onAdjustReps: (SetLog, Int) -> Unit,
+    onAdjustReps: (SetLog, Double) -> Unit,
+    onAdjustRepsRight: (SetLog, Double) -> Unit,
+    onToggleSplitSides: (SetLog) -> Unit,
     onSetRir: (SetLog, Int?) -> Unit,
+    onSetRirRight: (SetLog, Int?) -> Unit,
     onSetType: (SetLog, SetType) -> Unit,
     onDeleteSet: (String) -> Unit,
     onToggleCompleted: (SetLog) -> Unit,
@@ -455,6 +535,21 @@ private fun ExerciseLogCard(
     onOpenPlateCalc: (Double) -> Unit,
 ) {
     var showMenu by remember { mutableStateOf(false) }
+    var showModeMenu by remember { mutableStateOf(false) }
+    var showGripMenu by remember { mutableStateOf(false) }
+
+    val effectiveMode = log.weightEntryModeOverride ?: exercise?.weightEntryMode ?: WeightEntryMode.TOTAL_LOAD
+    val isCableExercise = remember(exercise, equipmentById) {
+        exercise != null && isCable(exercise, equipmentById)
+    }
+    val supportsPlates = remember(exercise, equipmentById) {
+        PlateCalculatorUseCase.supportsPlateCalculator(exercise, equipmentById)
+    }
+    val trackingType = exercise?.trackingType ?: ExerciseTrackingType.WEIGHT_REPS
+    val showsStrengthSetup = trackingType == ExerciseTrackingType.WEIGHT_REPS ||
+        trackingType == ExerciseTrackingType.BODYWEIGHT_REPS ||
+        trackingType == ExerciseTrackingType.WEIGHTED_BODYWEIGHT ||
+        trackingType == ExerciseTrackingType.ASSISTED_BODYWEIGHT
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -481,7 +576,7 @@ private fun ExerciseLogCard(
                         Text(
                             text = exercise?.name ?: log.exerciseId,
                             style = MaterialTheme.typography.titleMedium,
-                            maxLines = 1,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f, fill = false),
                         )
@@ -521,20 +616,6 @@ private fun ExerciseLogCard(
                         )
                     }
 
-                    if (exercise?.weightEntryMode == WeightEntryMode.PER_DUMBBELL_BILATERAL) {
-                        Text(
-                            text = stringResource(id = R.string.workout_dumbbell_each),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.secondary,
-                        )
-                    } else if (exercise?.weightEntryMode == WeightEntryMode.UNILATERAL_PER_SIDE) {
-                        Text(
-                            text = stringResource(id = R.string.workout_unilateral_side),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.secondary,
-                        )
-                    }
-
                     if (previousPerf != null) {
                         val summary = formatPreviousSummary(previousPerf, exercise, weightUnit)
                         if (summary.isNotEmpty()) {
@@ -544,7 +625,7 @@ private fun ExerciseLogCard(
                                     previousPerf.date.toString(),
                                     summary,
                                 ),
-                                style = MaterialTheme.typography.bodyMedium,
+                                style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
@@ -564,6 +645,13 @@ private fun ExerciseLogCard(
                         expanded = showMenu,
                         onDismissRequest = { showMenu = false },
                     ) {
+                        DropdownMenuItem(
+                            text = { Text(text = "Fiche & démo vidéo") },
+                            onClick = {
+                                showMenu = false
+                                onOpenOverview()
+                            },
+                        )
                         DropdownMenuItem(
                             text = {
                                 Text(
@@ -636,15 +724,158 @@ private fun ExerciseLogCard(
 
             AnimatedVisibility(visible = !isCollapsed && !log.isSkipped) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (showsStrengthSetup) {
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            // Laterality / Weight entry mode chip
+                            Box {
+                                val modeLabel = when (effectiveMode) {
+                                    WeightEntryMode.TOTAL_LOAD -> "2 mains • Total"
+                                    WeightEntryMode.PER_DUMBBELL_BILATERAL -> "2 haltères • /main"
+                                    WeightEntryMode.UNILATERAL_PER_SIDE -> "1 bras • /côté"
+                                }
+                                FilterChip(
+                                    selected = effectiveMode != WeightEntryMode.TOTAL_LOAD,
+                                    onClick = { showModeMenu = true },
+                                    label = {
+                                        Text(text = modeLabel, maxLines = 1, softWrap = false)
+                                    },
+                                )
+                                DropdownMenu(
+                                    expanded = showModeMenu,
+                                    onDismissRequest = { showModeMenu = false },
+                                ) {
+                                    DropdownMenuItem(
+                                        text = { Text(text = "2 mains • Charge totale") },
+                                        onClick = {
+                                            showModeMenu = false
+                                            onUpdateSetup(WeightEntryMode.TOTAL_LOAD, log.pulleyRatio, log.gripVariant)
+                                        },
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text(text = "2 haltères • Par haltère") },
+                                        onClick = {
+                                            showModeMenu = false
+                                            onUpdateSetup(
+                                                WeightEntryMode.PER_DUMBBELL_BILATERAL,
+                                                log.pulleyRatio,
+                                                log.gripVariant,
+                                            )
+                                        },
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text(text = "1 bras • Par côté (G & D)") },
+                                        onClick = {
+                                            showModeMenu = false
+                                            onUpdateSetup(
+                                                WeightEntryMode.UNILATERAL_PER_SIDE,
+                                                log.pulleyRatio,
+                                                log.gripVariant,
+                                            )
+                                        },
+                                    )
+                                }
+                            }
+
+                            // Cable pulley ratio chip (only on cable exercises)
+                            if (isCableExercise) {
+                                val isDouble = log.pulleyRatio == PulleyRatio.DOUBLE_2_TO_1
+                                FilterChip(
+                                    selected = isDouble,
+                                    onClick = {
+                                        val nextRatio = if (isDouble) {
+                                            PulleyRatio.SINGLE_1_TO_1
+                                        } else {
+                                            PulleyRatio.DOUBLE_2_TO_1
+                                        }
+                                        onUpdateSetup(log.weightEntryModeOverride, nextRatio, log.gripVariant)
+                                    },
+                                    label = {
+                                        Text(
+                                            text = if (isDouble) "Poulie 2:1 (double)" else "Poulie 1:1 (mono)",
+                                            maxLines = 1,
+                                            softWrap = false,
+                                        )
+                                    },
+                                )
+                            }
+
+                            // Grip / attachment chip
+                            Box {
+                                FilterChip(
+                                    selected = log.gripVariant.isNotBlank(),
+                                    onClick = { showGripMenu = true },
+                                    label = {
+                                        Text(
+                                            text = log.gripVariant.ifBlank { "Prise…" },
+                                            maxLines = 1,
+                                            softWrap = false,
+                                        )
+                                    },
+                                )
+                                DropdownMenu(
+                                    expanded = showGripMenu,
+                                    onDismissRequest = { showGripMenu = false },
+                                ) {
+                                    DropdownMenuItem(
+                                        text = { Text(text = "Aucune") },
+                                        onClick = {
+                                            showGripMenu = false
+                                            onUpdateSetup(log.weightEntryModeOverride, log.pulleyRatio, "")
+                                        },
+                                    )
+                                    GRIP_PRESETS.forEach { preset ->
+                                        DropdownMenuItem(
+                                            text = { Text(text = preset) },
+                                            onClick = {
+                                                showGripMenu = false
+                                                onUpdateSetup(log.weightEntryModeOverride, log.pulleyRatio, preset)
+                                            },
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        if (effectiveMode == WeightEntryMode.UNILATERAL_PER_SIDE) {
+                            Text(
+                                text = "Unilatéral : poids et reps par bras (ex. 14 kg × 12 = 12 G + 12 D)",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.secondary,
+                            )
+                        } else if (effectiveMode == WeightEntryMode.PER_DUMBBELL_BILATERAL) {
+                            Text(
+                                text = "Haltères : saisir le poids d’un seul haltère (tonnage ×2)",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.secondary,
+                            )
+                        }
+                        if (isCableExercise && log.pulleyRatio == PulleyRatio.DOUBLE_2_TO_1) {
+                            Text(
+                                text = "Ratio 2:1 : charge ressentie ≈ moitié de la pile",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.tertiary,
+                            )
+                        }
+                    }
+
                     log.sets.forEach { setLog ->
                         SetLogRow(
                             setLog = setLog,
                             exercise = exercise,
+                            effectiveMode = effectiveMode,
+                            pulleyRatio = log.pulleyRatio,
+                            supportsPlateCalc = supportsPlates,
                             weightUnit = weightUnit,
                             weightStepKg = weightStepKg,
                             onAdjustWeight = { delta -> onAdjustWeight(setLog, delta) },
                             onAdjustReps = { delta -> onAdjustReps(setLog, delta) },
+                            onAdjustRepsRight = { delta -> onAdjustRepsRight(setLog, delta) },
+                            onToggleSplitSides = { onToggleSplitSides(setLog) },
                             onSetRir = { rir -> onSetRir(setLog, rir) },
+                            onSetRirRight = { rir -> onSetRirRight(setLog, rir) },
                             onSetType = { type -> onSetType(setLog, type) },
                             onDelete = { onDeleteSet(setLog.id) },
                             onToggleCompleted = { onToggleCompleted(setLog) },
@@ -680,11 +911,17 @@ private fun ExerciseLogCard(
 private fun SetLogRow(
     setLog: SetLog,
     exercise: Exercise?,
+    effectiveMode: WeightEntryMode,
+    pulleyRatio: PulleyRatio?,
+    supportsPlateCalc: Boolean,
     weightUnit: WeightUnit,
     weightStepKg: Double,
     onAdjustWeight: (Double) -> Unit,
-    onAdjustReps: (Int) -> Unit,
+    onAdjustReps: (Double) -> Unit,
+    onAdjustRepsRight: (Double) -> Unit,
+    onToggleSplitSides: () -> Unit,
     onSetRir: (Int?) -> Unit,
+    onSetRirRight: (Int?) -> Unit,
     onSetType: (SetType) -> Unit,
     onDelete: () -> Unit,
     onToggleCompleted: () -> Unit,
@@ -694,6 +931,7 @@ private fun SetLogRow(
     val trackingType = exercise?.trackingType ?: ExerciseTrackingType.WEIGHT_REPS
     var showSetMenu by remember { mutableStateOf(false) }
     var showRirMenu by remember { mutableStateOf(false) }
+    var showRirRightMenu by remember { mutableStateOf(false) }
 
     val showsWeight = trackingType == ExerciseTrackingType.WEIGHT_REPS ||
         trackingType == ExerciseTrackingType.WEIGHTED_BODYWEIGHT ||
@@ -708,6 +946,9 @@ private fun SetLogRow(
         trackingType == ExerciseTrackingType.WEIGHT_DISTANCE
     val showsDistance = trackingType == ExerciseTrackingType.DISTANCE_TIME ||
         trackingType == ExerciseTrackingType.WEIGHT_DISTANCE
+
+    val isUnilateral = effectiveMode == WeightEntryMode.UNILATERAL_PER_SIDE
+    val hasSplit = isUnilateral && (setLog.repsRight != null || setLog.rirRight != null)
 
     Surface(
         color = if (setLog.isCompleted) {
@@ -791,12 +1032,15 @@ private fun SetLogRow(
                 }
 
                 if (showsReps) {
-                    val repsLabel = setLog.reps?.let { "$it r" } ?: "— r"
-                    val headerReps = stringResource(id = R.string.workout_set_header_reps)
+                    val repsLabel = setLog.reps?.let { r ->
+                        val fmt = UnitFormatter.formatReps(r)
+                        if (hasSplit) "G $fmt" else "$fmt r"
+                    } ?: if (hasSplit) "G —" else "— r"
+                    val headerReps = if (hasSplit) "Répétitions (Gauche)" else stringResource(id = R.string.workout_set_header_reps)
                     CompactValueStepper(
                         label = repsLabel,
-                        onDecrement = { onAdjustReps(-1) },
-                        onIncrement = { onAdjustReps(1) },
+                        onDecrement = { onAdjustReps(-1.0) },
+                        onIncrement = { onAdjustReps(1.0) },
                         onTapValue = { onOpenKeypad(KeypadField.REPS, headerReps) },
                         modifier = Modifier.weight(1f),
                     )
@@ -860,7 +1104,7 @@ private fun SetLogRow(
                         modifier = Modifier.clickable { showRirMenu = true },
                     ) {
                         Text(
-                            text = setLog.rir?.let { "R$it" } ?: "RIR",
+                            text = setLog.rir?.let { if (hasSplit) "RG$it" else "R$it" } ?: "RIR",
                             style = MaterialTheme.typography.labelMedium,
                             maxLines = 1,
                             softWrap = false,
@@ -880,7 +1124,7 @@ private fun SetLogRow(
                         )
                         (0..4).forEach { rir ->
                             DropdownMenuItem(
-                                text = { Text(text = "RIR $rir") },
+                                text = { Text(text = if (hasSplit) "RIR G $rir" else "RIR $rir") },
                                 onClick = {
                                     showRirMenu = false
                                     onSetRir(rir)
@@ -910,19 +1154,98 @@ private fun SetLogRow(
                 }
             }
 
-            // Secondary helper row: Plate calculator link or automatic Pace readout
+            // Dedicated Right side row when unilateral L/R split is enabled
+            if (hasSplit && showsReps) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 40.dp, end = 42.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        shape = RoundedCornerShape(6.dp),
+                    ) {
+                        Text(
+                            text = "D",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                        )
+                    }
+                    val rightLabel = setLog.repsRight?.let { r -> "${UnitFormatter.formatReps(r)} r" } ?: "— r"
+                    CompactValueStepper(
+                        label = rightLabel,
+                        onDecrement = { onAdjustRepsRight(-1.0) },
+                        onIncrement = { onAdjustRepsRight(1.0) },
+                        onTapValue = { onOpenKeypad(KeypadField.REPS_RIGHT, "Répétitions (Droite)") },
+                        modifier = Modifier.weight(1f),
+                    )
+                    Box {
+                        Surface(
+                            color = MaterialTheme.colorScheme.surfaceContainer,
+                            shape = RoundedCornerShape(8.dp),
+                            modifier = Modifier.clickable { showRirRightMenu = true },
+                        ) {
+                            Text(
+                                text = setLog.rirRight?.let { "RD$it" } ?: "RIR D",
+                                style = MaterialTheme.typography.labelMedium,
+                                maxLines = 1,
+                                softWrap = false,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
+                            )
+                        }
+                        DropdownMenu(
+                            expanded = showRirRightMenu,
+                            onDismissRequest = { showRirRightMenu = false },
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text(text = "—") },
+                                onClick = {
+                                    showRirRightMenu = false
+                                    onSetRirRight(null)
+                                },
+                            )
+                            (0..4).forEach { rir ->
+                                DropdownMenuItem(
+                                    text = { Text(text = "RIR D $rir") },
+                                    onClick = {
+                                        showRirRightMenu = false
+                                        onSetRirRight(rir)
+                                    },
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Secondary helper row: Pace, pulley 2:1 effective weight, G/D toggle, Plate calculator
             val paceUnit = exercise?.paceUnit
             val paceText = if (paceUnit != null && setLog.distanceMeters != null && setLog.durationSeconds != null) {
                 UnitFormatter.formatPace(setLog.distanceMeters, setLog.durationSeconds, paceUnit)
             } else {
                 null
             }
-            if (paceText != null || (showsWeight && (setLog.weightKg ?: 0.0) > 0.0)) {
+            val effectivePulleyLabel = if (
+                showsWeight &&
+                pulleyRatio == PulleyRatio.DOUBLE_2_TO_1 &&
+                (setLog.weightKg ?: 0.0) > 0.0
+            ) {
+                "≈ ${UnitFormatter.formatWeight(setLog.weightKg!! * 0.5, weightUnit)} eff."
+            } else {
+                null
+            }
+            val showPlateCalcLink = supportsPlateCalc && showsWeight && (setLog.weightKg ?: 0.0) > 0.0
+            val showSplitToggle = isUnilateral && showsReps
+
+            if (paceText != null || effectivePulleyLabel != null || showPlateCalcLink || showSplitToggle) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 8.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (paceText != null) {
@@ -930,9 +1253,29 @@ private fun SetLogRow(
                             text = paceText,
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.weight(1f),
+                        )
+                    } else if (effectivePulleyLabel != null) {
+                        Text(
+                            text = effectivePulleyLabel,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.tertiary,
+                            modifier = Modifier.weight(1f),
                         )
                     }
-                    if (showsWeight && (setLog.weightKg ?: 0.0) > 0.0) {
+                    if (showSplitToggle) {
+                        Text(
+                            text = if (hasSplit) "Fusionner G/D" else "Séparer G/D",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = if (hasSplit) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.secondary
+                            },
+                            modifier = Modifier.clickable(onClick = onToggleSplitSides),
+                        )
+                    }
+                    if (showPlateCalcLink) {
                         Text(
                             text = stringResource(id = R.string.workout_plate_calc_title),
                             style = MaterialTheme.typography.labelMedium,
@@ -1148,12 +1491,14 @@ private fun ActiveWorkoutBottomBar(
 @Composable
 private fun ExercisePickerBottomSheet(
     title: String,
+    equipmentById: Map<String, Equipment>,
     filterProvider: (String, Boolean) -> List<Exercise>,
     onSelect: (Exercise) -> Unit,
     onDismiss: () -> Unit,
 ) {
     var query by remember { mutableStateOf("") }
     var onlyAvailable by remember { mutableStateOf(false) }
+    var previewExercise by remember { mutableStateOf<Exercise?>(null) }
     val filtered = remember(query, onlyAvailable) { filterProvider(query, onlyAvailable) }
 
     Dialog(
@@ -1161,8 +1506,7 @@ private fun ExercisePickerBottomSheet(
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
         Surface(
-            modifier = Modifier
-                .fillMaxSize(0.95f),
+            modifier = Modifier.fillMaxSize(0.95f),
             shape = MaterialTheme.shapes.large,
             color = MaterialTheme.colorScheme.surface,
         ) {
@@ -1204,22 +1548,41 @@ private fun ExercisePickerBottomSheet(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     items(filtered, key = { it.id }) { exercise ->
+                        @OptIn(ExperimentalFoundationApi::class)
                         Card(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable { onSelect(exercise) },
+                                .combinedClickable(
+                                    onClick = { onSelect(exercise) },
+                                    onLongClick = { previewExercise = exercise },
+                                ),
                             colors = CardDefaults.cardColors(
                                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                             ),
                         ) {
-                            Column(modifier = Modifier.padding(14.dp)) {
-                                Text(text = exercise.name, style = MaterialTheme.typography.titleMedium)
-                                Text(
-                                    text = stringResource(id = exercise.primaryMuscle.labelRes()) +
-                                        " • " + stringResource(id = exercise.trackingType.labelRes()),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(start = 14.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(text = exercise.name, style = MaterialTheme.typography.titleMedium)
+                                    Text(
+                                        text = stringResource(id = exercise.primaryMuscle.labelRes()) +
+                                            " • " + stringResource(id = exercise.trackingType.labelRes()),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                IconButton(onClick = { previewExercise = exercise }) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Info,
+                                        contentDescription = "Aperçu",
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
                             }
                         }
                     }
@@ -1227,14 +1590,29 @@ private fun ExercisePickerBottomSheet(
             }
         }
     }
+
+    previewExercise?.let { exercise ->
+        ExerciseQuickOverviewDialog(
+            exercise = exercise,
+            equipmentById = equipmentById,
+            onDismiss = { previewExercise = null },
+            onSelect = {
+                previewExercise = null
+                onSelect(exercise)
+            },
+        )
+    }
 }
 
 @Composable
 private fun SwapSimilarBottomSheet(
     suggestions: List<Exercise>,
+    equipmentById: Map<String, Equipment>,
     onSelect: (Exercise) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    var previewExercise by remember { mutableStateOf<Exercise?>(null) }
+
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
@@ -1280,22 +1658,41 @@ private fun SwapSimilarBottomSheet(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         items(suggestions, key = { it.id }) { exercise ->
+                            @OptIn(ExperimentalFoundationApi::class)
                             Card(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clickable { onSelect(exercise) },
+                                    .combinedClickable(
+                                        onClick = { onSelect(exercise) },
+                                        onLongClick = { previewExercise = exercise },
+                                    ),
                                 colors = CardDefaults.cardColors(
                                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                                 ),
                             ) {
-                                Column(modifier = Modifier.padding(14.dp)) {
-                                    Text(text = exercise.name, style = MaterialTheme.typography.titleMedium)
-                                    Text(
-                                        text = stringResource(id = exercise.primaryMuscle.labelRes()) +
-                                            " • " + stringResource(id = exercise.movementPattern.labelRes()),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(start = 14.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(text = exercise.name, style = MaterialTheme.typography.titleMedium)
+                                        Text(
+                                            text = stringResource(id = exercise.primaryMuscle.labelRes()) +
+                                                " • " + stringResource(id = exercise.movementPattern.labelRes()),
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                    IconButton(onClick = { previewExercise = exercise }) {
+                                        Icon(
+                                            imageVector = Icons.Outlined.Info,
+                                            contentDescription = "Aperçu",
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -1304,15 +1701,29 @@ private fun SwapSimilarBottomSheet(
             }
         }
     }
+
+    previewExercise?.let { exercise ->
+        ExerciseQuickOverviewDialog(
+            exercise = exercise,
+            equipmentById = equipmentById,
+            onDismiss = { previewExercise = null },
+            onSelect = {
+                previewExercise = null
+                onSelect(exercise)
+            },
+        )
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FinishWorkoutDialog(
+    initialSessionType: SessionType,
     onDismiss: () -> Unit,
-    onConfirm: (Double?, Int?, String) -> Unit,
+    onConfirm: (Double?, Int?, String, SessionType) -> Unit,
     onCancelSession: () -> Unit,
 ) {
+    var selectedSessionType by remember(initialSessionType) { mutableStateOf(initialSessionType) }
     var selectedRpe by remember { mutableStateOf<Int?>(null) }
     var selectedFatigue by remember { mutableStateOf<Int?>(null) }
     var notes by remember { mutableStateOf("") }
@@ -1325,6 +1736,28 @@ private fun FinishWorkoutDialog(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
+                Text(
+                    text = "Type de séance",
+                    style = MaterialTheme.typography.labelLarge,
+                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    FINISH_SESSION_TYPES.forEach { type ->
+                        FilterChip(
+                            selected = selectedSessionType == type,
+                            onClick = { selectedSessionType = type },
+                            label = {
+                                Text(
+                                    text = stringResource(id = type.labelRes()),
+                                    maxLines = 1,
+                                    softWrap = false,
+                                )
+                            },
+                        )
+                    }
+                }
                 Text(
                     text = stringResource(id = R.string.workout_finish_rpe_label),
                     style = MaterialTheme.typography.labelLarge,
@@ -1372,7 +1805,11 @@ private fun FinishWorkoutDialog(
             }
         },
         confirmButton = {
-            Button(onClick = { onConfirm(selectedRpe?.toDouble(), selectedFatigue, notes) }) {
+            Button(
+                onClick = {
+                    onConfirm(selectedRpe?.toDouble(), selectedFatigue, notes, selectedSessionType)
+                },
+            ) {
                 Text(text = stringResource(id = R.string.workout_finish_confirm))
             }
         },
@@ -1384,6 +1821,17 @@ private fun FinishWorkoutDialog(
     )
 }
 
+private fun isCable(exercise: Exercise, equipmentById: Map<String, Equipment>): Boolean {
+    val hasCableEq = exercise.equipmentRequirements.any { req ->
+        equipmentById[req.equipmentId]?.category == EquipmentCategory.CABLE
+    }
+    if (hasCableEq) return true
+    val text = (listOf(exercise.name) + exercise.alternativeNames + exercise.tags)
+        .joinToString(" ")
+        .lowercase()
+    return "poulie" in text || "câble" in text || "cable" in text
+}
+
 private fun formatPreviousSummary(
     prev: PreviousExercisePerformance,
     exercise: Exercise?,
@@ -1391,11 +1839,24 @@ private fun formatPreviousSummary(
 ): String {
     val best = prev.sets.firstOrNull() ?: return ""
     val parts = mutableListOf<String>()
+    if (prev.gripVariant.isNotBlank()) {
+        parts += prev.gripVariant
+    }
+    when (prev.pulleyRatio) {
+        PulleyRatio.SINGLE_1_TO_1 -> parts += "1:1"
+        PulleyRatio.DOUBLE_2_TO_1 -> parts += "2:1"
+        null -> Unit
+    }
     if (best.weightKg != null) {
         parts += UnitFormatter.formatWeight(best.weightKg, weightUnit)
     }
-    if (best.reps != null) {
-        parts += "${best.reps} reps"
+    val hasSplit = best.repsRight != null || best.rirRight != null
+    if (hasSplit) {
+        val g = best.reps?.let(UnitFormatter::formatReps) ?: "—"
+        val d = best.repsRight?.let(UnitFormatter::formatReps) ?: g
+        parts += "G $g / D $d"
+    } else if (best.reps != null) {
+        parts += "${UnitFormatter.formatReps(best.reps)} reps"
     }
     if (best.distanceMeters != null) {
         parts += UnitFormatter.formatDistance(best.distanceMeters)
@@ -1403,7 +1864,7 @@ private fun formatPreviousSummary(
     if (best.durationSeconds != null) {
         parts += UnitFormatter.formatDuration(best.durationSeconds)
     }
-    if (best.rir != null) {
+    if (!hasSplit && best.rir != null) {
         parts += "RIR ${best.rir}"
     }
     if (exercise?.paceUnit != null && best.distanceMeters != null && best.durationSeconds != null) {

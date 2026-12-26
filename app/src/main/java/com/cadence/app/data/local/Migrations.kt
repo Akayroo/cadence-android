@@ -537,4 +537,73 @@ object CadenceMigrations {
             db.execSQL("ALTER TABLE `exercises` ADD COLUMN `pinned_note` TEXT NOT NULL DEFAULT ''")
         }
     }
+
+    val MIGRATION_9_10: Migration = object : Migration(9, 10) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE `exercise_logs` ADD COLUMN `weight_entry_mode_override` TEXT")
+            db.execSQL("ALTER TABLE `exercise_logs` ADD COLUMN `pulley_ratio` TEXT")
+            db.execSQL("ALTER TABLE `exercise_logs` ADD COLUMN `grip_variant` TEXT NOT NULL DEFAULT ''")
+
+            val savedPrLinks = mutableListOf<Pair<String, String>>()
+            db.query("SELECT `id`, `set_log_id` FROM `personal_records` WHERE `set_log_id` IS NOT NULL").use { cursor ->
+                while (cursor.moveToNext()) {
+                    savedPrLinks += cursor.getString(0) to cursor.getString(1)
+                }
+            }
+
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS `set_logs_new` (
+                    `id` TEXT NOT NULL,
+                    `exercise_log_id` TEXT NOT NULL,
+                    `set_number` INTEGER NOT NULL,
+                    `set_type` TEXT NOT NULL,
+                    `reps` REAL,
+                    `reps_right` REAL,
+                    `weight_kg` REAL,
+                    `body_weight_snapshot_kg` REAL,
+                    `duration_seconds` INTEGER,
+                    `distance_meters` REAL,
+                    `rir` INTEGER,
+                    `rir_right` INTEGER,
+                    `rest_seconds` INTEGER,
+                    `is_completed` INTEGER NOT NULL,
+                    `is_failed` INTEGER NOT NULL,
+                    `notes` TEXT NOT NULL,
+                    `completed_at` INTEGER,
+                    PRIMARY KEY(`id`),
+                    FOREIGN KEY(`exercise_log_id`) REFERENCES `exercise_logs`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+                )
+                """.trimIndent(),
+            )
+            db.execSQL(
+                """
+                INSERT INTO `set_logs_new` (
+                    `id`, `exercise_log_id`, `set_number`, `set_type`,
+                    `reps`, `reps_right`, `weight_kg`, `body_weight_snapshot_kg`,
+                    `duration_seconds`, `distance_meters`, `rir`, `rir_right`,
+                    `rest_seconds`, `is_completed`, `is_failed`, `notes`, `completed_at`
+                )
+                SELECT
+                    `id`, `exercise_log_id`, `set_number`, `set_type`,
+                    CAST(`reps` AS REAL), NULL, `weight_kg`, `body_weight_snapshot_kg`,
+                    `duration_seconds`, `distance_meters`, `rir`, NULL,
+                    `rest_seconds`, `is_completed`, `is_failed`, `notes`, `completed_at`
+                FROM `set_logs`
+                """.trimIndent(),
+            )
+            db.execSQL("DROP TABLE `set_logs`")
+            db.execSQL("ALTER TABLE `set_logs_new` RENAME TO `set_logs`")
+            db.execSQL(
+                "CREATE INDEX IF NOT EXISTS `index_set_logs_exercise_log_id` ON `set_logs` (`exercise_log_id`)",
+            )
+
+            for ((prId, setLogId) in savedPrLinks) {
+                db.execSQL(
+                    "UPDATE `personal_records` SET `set_log_id` = ? WHERE `id` = ?",
+                    arrayOf<Any>(setLogId, prId),
+                )
+            }
+        }
+    }
 }

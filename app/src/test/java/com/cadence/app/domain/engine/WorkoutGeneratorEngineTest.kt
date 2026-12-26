@@ -165,8 +165,8 @@ class WorkoutGeneratorEngineTest {
                     exerciseId = "bench-db",
                     orderIndex = 0,
                     sets = listOf(
-                        SetLog("s1", "log-1", 1, SetType.NORMAL, reps = 10, weightKg = 20.0, isCompleted = true),
-                        SetLog("s2", "log-1", 2, SetType.NORMAL, reps = 10, weightKg = 20.0, isCompleted = true),
+                        SetLog("s1", "log-1", 1, SetType.NORMAL, reps = 10.0, weightKg = 20.0, isCompleted = true),
+                        SetLog("s2", "log-1", 2, SetType.NORMAL, reps = 10.0, weightKg = 20.0, isCompleted = true),
                     ),
                 ),
             ),
@@ -204,8 +204,8 @@ class WorkoutGeneratorEngineTest {
                     exerciseId = "bench-db",
                     orderIndex = 0,
                     sets = listOf(
-                        SetLog("s1", "log-old", 1, SetType.NORMAL, reps = 12, weightKg = 24.0, isCompleted = true),
-                        SetLog("s2", "log-old", 2, SetType.NORMAL, reps = 12, weightKg = 24.0, isCompleted = true),
+                        SetLog("s1", "log-old", 1, SetType.NORMAL, reps = 12.0, weightKg = 24.0, isCompleted = true),
+                        SetLog("s2", "log-old", 2, SetType.NORMAL, reps = 12.0, weightKg = 24.0, isCompleted = true),
                     ),
                 ),
             ),

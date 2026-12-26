@@ -255,6 +255,24 @@ fun SettingsScreen(
             }
 
             Text(
+                text = "Séries par défaut (nouvel exo)",
+                style = MaterialTheme.typography.labelLarge,
+            )
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                (1..5).forEach { count ->
+                    FilterChip(
+                        selected = preferences.defaultSetsPerExercise == count,
+                        onClick = { viewModel.setDefaultSetsPerExercise(count) },
+                        label = { Text(text = count.toString(), maxLines = 1, softWrap = false) },
+                    )
+                }
+            }
+
+            Text(
                 text = stringResource(id = R.string.settings_barbell_weight_label),
                 style = MaterialTheme.typography.labelLarge,
             )

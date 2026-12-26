@@ -51,6 +51,11 @@ enum class WeightEntryMode {
     UNILATERAL_PER_SIDE,
 }
 
+enum class PulleyRatio {
+    SINGLE_1_TO_1,
+    DOUBLE_2_TO_1,
+}
+
 enum class DifficultyLevel {
     BEGINNER,
     INTERMEDIATE,

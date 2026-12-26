@@ -10,6 +10,7 @@ import com.cadence.app.core.model.MuscleGroup
 import com.cadence.app.core.model.PaceUnit
 import com.cadence.app.core.model.RecordType
 import com.cadence.app.core.model.RoutineGoal
+import com.cadence.app.core.model.SessionType
 import com.cadence.app.core.model.SetType
 import com.cadence.app.core.model.WeightEntryMode
 
@@ -124,4 +125,17 @@ fun RecordType.labelRes(): Int = when (this) {
     RecordType.BEST_TIME -> R.string.record_best_time
     RecordType.BEST_DISTANCE -> R.string.record_best_distance
     RecordType.BEST_PACE -> R.string.record_best_pace
+}
+
+@StringRes
+fun SessionType.labelRes(): Int = when (this) {
+    SessionType.STRENGTH -> R.string.session_type_strength
+    SessionType.HYPERTROPHY -> R.string.session_type_hypertrophy
+    SessionType.RUNNING -> R.string.session_type_running
+    SessionType.SWIMMING -> R.string.session_type_swimming
+    SessionType.CYCLING -> R.string.session_type_cycling
+    SessionType.ENDURANCE -> R.string.session_type_endurance
+    SessionType.SPORT -> R.string.session_type_sport
+    SessionType.HYBRID -> R.string.session_type_hybrid
+    SessionType.RECOVERY -> R.string.session_type_recovery
 }

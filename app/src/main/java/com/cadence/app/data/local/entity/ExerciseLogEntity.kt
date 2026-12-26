@@ -5,6 +5,8 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.cadence.app.core.model.PulleyRatio
+import com.cadence.app.core.model.WeightEntryMode
 
 @Entity(
     tableName = "exercise_logs",
@@ -41,6 +43,12 @@ data class ExerciseLogEntity(
     val supersetGroupId: String? = null,
     @ColumnInfo(name = "is_skipped")
     val isSkipped: Boolean = false,
+    @ColumnInfo(name = "weight_entry_mode_override")
+    val weightEntryModeOverride: WeightEntryMode? = null,
+    @ColumnInfo(name = "pulley_ratio")
+    val pulleyRatio: PulleyRatio? = null,
+    @ColumnInfo(name = "grip_variant")
+    val gripVariant: String = "",
     @ColumnInfo(name = "notes")
     val notes: String = "",
 )

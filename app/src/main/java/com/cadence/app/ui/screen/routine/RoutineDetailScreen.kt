@@ -1,6 +1,8 @@
 package com.cadence.app.ui.screen.routine
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -56,6 +59,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cadence.app.R
 import com.cadence.app.core.format.UnitFormatter
 import com.cadence.app.ui.components.CadenceStepper
+import com.cadence.app.ui.components.ExerciseQuickOverviewDialog
 import com.cadence.app.core.model.RoutineGoal
 import com.cadence.app.domain.model.Exercise
 import com.cadence.app.domain.model.RoutineDay
@@ -213,6 +217,10 @@ fun RoutineDetailScreen(
 
     pickerDayId?.let { dayId ->
         var query by remember { mutableStateOf("") }
+        var previewExercise by remember { mutableStateOf<Exercise?>(null) }
+        val equipmentById = remember(uiState.equipmentList) {
+            uiState.equipmentList.associateBy { it.id }
+        }
         val filtered = remember(query, uiState.allActiveExercises) {
             viewModel.filterPickerExercises(query)
         }
@@ -261,30 +269,61 @@ fun RoutineDetailScreen(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         items(filtered, key = { it.id }) { exercise ->
+                            @OptIn(ExperimentalFoundationApi::class)
                             Card(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clickable {
-                                        pickerDayId = null
-                                        viewModel.addExerciseToDay(dayId, exercise.id)
-                                    },
+                                    .combinedClickable(
+                                        onClick = {
+                                            pickerDayId = null
+                                            viewModel.addExerciseToDay(dayId, exercise.id)
+                                        },
+                                        onLongClick = { previewExercise = exercise },
+                                    ),
                                 colors = CardDefaults.cardColors(
                                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                                 ),
                             ) {
-                                Column(modifier = Modifier.padding(14.dp)) {
-                                    Text(text = exercise.name, style = MaterialTheme.typography.titleMedium)
-                                    Text(
-                                        text = stringResource(id = exercise.primaryMuscle.labelRes()),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(start = 14.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(text = exercise.name, style = MaterialTheme.typography.titleMedium)
+                                        Text(
+                                            text = stringResource(id = exercise.primaryMuscle.labelRes()),
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                    IconButton(onClick = { previewExercise = exercise }) {
+                                        Icon(
+                                            imageVector = Icons.Outlined.Info,
+                                            contentDescription = "Aperçu",
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
                                 }
                             }
                         }
                     }
                 }
             }
+        }
+        previewExercise?.let { exercise ->
+            ExerciseQuickOverviewDialog(
+                exercise = exercise,
+                equipmentById = equipmentById,
+                onDismiss = { previewExercise = null },
+                onSelect = {
+                    previewExercise = null
+                    pickerDayId = null
+                    viewModel.addExerciseToDay(dayId, exercise.id)
+                },
+            )
         }
     }
 

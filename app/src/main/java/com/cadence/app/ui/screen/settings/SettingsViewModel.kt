@@ -88,6 +88,12 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    fun setDefaultSetsPerExercise(count: Int) {
+        viewModelScope.launch {
+            preferencesRepository.setDefaultSetsPerExercise(count)
+        }
+    }
+
     fun setBarbellWeightKg(weightKg: Double) {
         viewModelScope.launch {
             preferencesRepository.setBarbellWeightKg(weightKg)

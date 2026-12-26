@@ -12,13 +12,17 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.PlayCircleOutline
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import com.cadence.app.ui.components.openExerciseYoutubeDemo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -142,6 +146,22 @@ private fun ExerciseDetailContent(
                     ),
                 )
             }
+        }
+
+        val context = LocalContext.current
+        OutlinedButton(
+            onClick = { openExerciseYoutubeDemo(context, exercise.name) },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.PlayCircleOutline,
+                contentDescription = null,
+            )
+            Text(
+                text = " Voir une démo vidéo (YouTube)",
+                maxLines = 1,
+                softWrap = false,
+            )
         }
 
         DetailCard(title = stringResource(id = R.string.exercise_detail_primary_muscle)) {

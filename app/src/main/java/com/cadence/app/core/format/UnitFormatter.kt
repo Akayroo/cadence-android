@@ -37,6 +37,8 @@ object UnitFormatter {
         WeightUnit.LBS -> "${formatDecimal(kgToLbs(kg), maxDecimals = 1)} lbs"
     }
 
+    fun formatReps(reps: Double): String = formatDecimal(reps, maxDecimals = 1)
+
     fun formatDistance(meters: Double): String {
         if (meters <= 0.0) return "0 m"
         return if (meters < 1000.0) {

@@ -50,8 +50,15 @@ class OneRmCalculatorTest {
             trackingType = ExerciseTrackingType.WEIGHTED_BODYWEIGHT,
             updatedAt = now,
         )
-        val set = SetLog("s1", "el1", 1, reps = 6, weightKg = 20.0, bodyWeightSnapshotKg = 80.0, isCompleted = true)
+        val set = SetLog("s1", "el1", 1, reps = 6.0, weightKg = 20.0, bodyWeightSnapshotKg = 80.0, isCompleted = true)
         // Effective weight = 100kg, 6 reps Epley = 100 * 1.2 = 120kg
         assertEquals(120.0, calculator.estimateSet1Rm(weightedEx, set)!!, 1e-6)
+    }
+
+    @Test
+    fun `supports half reps in 1rm estimation`() {
+        // 100kg x 7.5: Epley = 100 * (1 + 7.5/30) = 125.0
+        assertEquals(125.0, calculator.estimate1Rm(100.0, 7.5, OneRmFormula.EPLEY)!!, 1e-6)
+        assertNull(calculator.estimate1Rm(100.0, 0.5, OneRmFormula.EPLEY))
     }
 }

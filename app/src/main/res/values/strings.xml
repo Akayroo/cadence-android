@@ -572,4 +572,15 @@
     <string name="settings_update_install_button">Télécharger &amp; installer (%1$s)</string>
     <string name="settings_update_up_to_date">Application à jour (%1$s).</string>
     <string name="settings_update_available">Nouvelle version disponible : %1$s</string>
+
+    <!-- Types de séance -->
+    <string name="session_type_strength">Force</string>
+    <string name="session_type_hypertrophy">Hypertrophie</string>
+    <string name="session_type_running">Course</string>
+    <string name="session_type_swimming">Natation</string>
+    <string name="session_type_cycling">Vélo</string>
+    <string name="session_type_endurance">Endurance</string>
+    <string name="session_type_sport">Sport</string>
+    <string name="session_type_hybrid">Hybride</string>
+    <string name="session_type_recovery">Récupération</string>
 </resources>

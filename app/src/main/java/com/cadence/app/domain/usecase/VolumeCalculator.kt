@@ -20,7 +20,14 @@ class VolumeCalculator @Inject constructor(
         .filter { !it.isSkipped }
         .sumOf { log ->
             val exercise = exercisesById[log.exerciseId] ?: return@sumOf 0.0
-            log.sets.sumOf { set -> effectiveWeightCalculator.setTonnageKg(exercise, set) }
+            log.sets.sumOf { set ->
+                effectiveWeightCalculator.setTonnageKg(
+                    exercise = exercise,
+                    set = set,
+                    weightEntryModeOverride = log.weightEntryModeOverride,
+                    pulleyRatio = log.pulleyRatio,
+                )
+            }
         }
 
     fun completedEffectiveSets(session: WorkoutSession): Int =

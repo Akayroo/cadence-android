@@ -26,6 +26,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cadence.app.R
 import com.cadence.app.core.format.UnitFormatter
 import com.cadence.app.domain.model.WorkoutSession
+import com.cadence.app.ui.components.CadenceBadgePill
+import com.cadence.app.ui.model.labelRes
 
 @Composable
 fun HistoryScreen(
@@ -103,6 +105,10 @@ private fun HistorySessionCard(
                 Text(
                     text = session.name,
                     style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                CadenceBadgePill(
+                    text = stringResource(id = session.sessionType.labelRes()),
                 )
                 if (session.sessionRpe != null) {
                     Text(

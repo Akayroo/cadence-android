@@ -35,12 +35,15 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cadence.app.R
 import com.cadence.app.core.format.UnitFormatter
+import com.cadence.app.core.model.PulleyRatio
 import com.cadence.app.core.model.WeightUnit
 import com.cadence.app.domain.model.Exercise
 import com.cadence.app.domain.model.SetLog
+import com.cadence.app.ui.components.CadenceBadgePill
 import com.cadence.app.ui.components.CadenceSingleLineButton
 import com.cadence.app.ui.components.CadenceSingleLineOutlinedButton
 import com.cadence.app.ui.components.CadenceStatTile
+import com.cadence.app.ui.model.labelRes
 
 @Composable
 fun HistoryDetailScreen(
@@ -85,13 +88,23 @@ fun HistoryDetailScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(text = session.name, style = MaterialTheme.typography.headlineMedium)
-                Text(
-                    text = session.date.toString() + (session.sessionRpe?.let {
-                        " • RPE ${UnitFormatter.formatDecimal(it, 1)}"
-                    } ?: ""),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    CadenceBadgePill(
+                        text = stringResource(id = session.sessionType.labelRes()),
+                        containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
+                    Text(
+                        text = session.date.toString() + (session.sessionRpe?.let {
+                            " • RPE ${UnitFormatter.formatDecimal(it, 1)}"
+                        } ?: ""),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -158,6 +171,24 @@ fun HistoryDetailScreen(
                                         color = MaterialTheme.colorScheme.tertiary,
                                     )
                                 }
+                            }
+                            val metaParts = buildList {
+                                if (log.gripVariant.isNotBlank()) add(log.gripVariant)
+                                when (log.pulleyRatio) {
+                                    PulleyRatio.SINGLE_1_TO_1 -> add("Poulie 1:1")
+                                    PulleyRatio.DOUBLE_2_TO_1 -> add("Poulie 2:1")
+                                    null -> Unit
+                                }
+                                log.weightEntryModeOverride?.let { mode ->
+                                    add(stringResource(id = mode.labelRes()))
+                                }
+                            }
+                            if (metaParts.isNotEmpty()) {
+                                Text(
+                                    text = metaParts.joinToString(" • "),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.secondary,
+                                )
                             }
                             log.sets.filter { it.isCompleted }.forEach { setLog ->
                                 Text(
@@ -242,14 +273,23 @@ private fun formatHistorySetLine(
 ): String {
     val parts = mutableListOf("#${setLog.setNumber}")
     if (setLog.weightKg != null) parts += UnitFormatter.formatWeight(setLog.weightKg, weightUnit)
-    if (setLog.reps != null) parts += "${setLog.reps} reps"
+    val hasSplit = setLog.repsRight != null || setLog.rirRight != null
+    if (hasSplit) {
+        val leftReps = setLog.reps?.let(UnitFormatter::formatReps) ?: "—"
+        val rightReps = setLog.repsRight?.let(UnitFormatter::formatReps) ?: leftReps
+        val leftRir = setLog.rir?.let { " (RIR $it)" }.orEmpty()
+        val rightRir = setLog.rirRight?.let { " (RIR $it)" }.orEmpty()
+        parts += "G: $leftReps$leftRir / D: $rightReps$rightRir"
+    } else {
+        if (setLog.reps != null) parts += "${UnitFormatter.formatReps(setLog.reps)} reps"
+    }
     if (setLog.distanceMeters != null) parts += UnitFormatter.formatDistance(setLog.distanceMeters)
     if (setLog.durationSeconds != null) parts += UnitFormatter.formatDuration(setLog.durationSeconds)
     if (exercise?.paceUnit != null && setLog.distanceMeters != null && setLog.durationSeconds != null) {
         UnitFormatter.formatPace(setLog.distanceMeters, setLog.durationSeconds, exercise.paceUnit)
             ?.let { parts += it }
     }
-    if (setLog.rir != null) parts += "RIR ${setLog.rir}"
+    if (!hasSplit && setLog.rir != null) parts += "RIR ${setLog.rir}"
     return parts.joinToString(" • ")
 }
 

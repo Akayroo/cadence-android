@@ -48,7 +48,7 @@ class PersonalRecordEvaluatorTest {
                     workoutSessionId = "s1",
                     exerciseId = "ex-squat",
                     orderIndex = 0,
-                    sets = listOf(SetLog("set1", "el1", 1, reps = 5, weightKg = 100.0, isCompleted = true)),
+                    sets = listOf(SetLog("set1", "el1", 1, reps = 5.0, weightKg = 100.0, isCompleted = true)),
                 ),
             ),
         )
@@ -65,7 +65,7 @@ class PersonalRecordEvaluatorTest {
                     workoutSessionId = "s2",
                     exerciseId = "ex-squat",
                     orderIndex = 0,
-                    sets = listOf(SetLog("set2", "el2", 1, reps = 5, weightKg = 120.0, isCompleted = true)),
+                    sets = listOf(SetLog("set2", "el2", 1, reps = 5.0, weightKg = 120.0, isCompleted = true)),
                 ),
             ),
         )

@@ -35,7 +35,11 @@ class PersonalRecordEvaluator @Inject constructor(
                 for (set in log.sets) {
                     if (!set.isCompleted || set.setType == SetType.WARMUP) continue
 
-                    val effectiveWeight = effectiveWeightCalculator.effectiveWeightKg(exercise, set)
+                    val effectiveWeight = effectiveWeightCalculator.effectiveWeightKg(
+                        exercise = exercise,
+                        set = set,
+                        pulleyRatio = log.pulleyRatio,
+                    )
                     if (effectiveWeight != null && effectiveWeight > 0.0) {
                         recordMax(
                             map = bestMap,
@@ -48,7 +52,12 @@ class PersonalRecordEvaluator @Inject constructor(
                         )
                     }
 
-                    val e1rm = oneRmCalculator.estimateSet1Rm(exercise, set, OneRmFormula.EPLEY)
+                    val e1rm = oneRmCalculator.estimateSet1Rm(
+                        exercise = exercise,
+                        set = set,
+                        formula = OneRmFormula.EPLEY,
+                        pulleyRatio = log.pulleyRatio,
+                    )
                     if (e1rm != null && e1rm > 0.0) {
                         recordMax(
                             map = bestMap,
@@ -61,7 +70,12 @@ class PersonalRecordEvaluator @Inject constructor(
                         )
                     }
 
-                    val setVolume = effectiveWeightCalculator.setTonnageKg(exercise, set)
+                    val setVolume = effectiveWeightCalculator.setTonnageKg(
+                        exercise = exercise,
+                        set = set,
+                        weightEntryModeOverride = log.weightEntryModeOverride,
+                        pulleyRatio = log.pulleyRatio,
+                    )
                     if (setVolume > 0.0) {
                         recordMax(
                             map = bestMap,
@@ -74,13 +88,17 @@ class PersonalRecordEvaluator @Inject constructor(
                         )
                     }
 
-                    val reps = set.reps
-                    if (reps != null && reps > 0) {
+                    val reps = when {
+                        set.reps != null && set.repsRight != null -> maxOf(set.reps, set.repsRight)
+                        set.reps != null -> set.reps
+                        else -> set.repsRight
+                    }
+                    if (reps != null && reps > 0.0) {
                         recordMax(
                             map = bestMap,
                             exerciseId = exercise.id,
                             type = RecordType.MAX_REPS,
-                            value = reps.toDouble(),
+                            value = reps,
                             date = session.date,
                             setLogId = set.id,
                             sessionId = session.id,

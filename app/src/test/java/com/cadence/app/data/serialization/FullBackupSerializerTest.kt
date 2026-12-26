@@ -99,7 +99,7 @@ class FullBackupSerializerTest {
                                     id = "set-1",
                                     setNumber = 1,
                                     setType = SetType.NORMAL,
-                                    reps = 6,
+                                    reps = 6.0,
                                     weightKg = 80.0,
                                     isCompleted = true,
                                 ),

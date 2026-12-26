@@ -44,6 +44,7 @@ class UserPreferencesRepository @Inject constructor(
                 weightStepKg = (preferences[KEY_WEIGHT_STEP_KG] ?: 2.5).coerceAtLeast(0.5),
                 keepScreenOnDuringWorkout = preferences[KEY_KEEP_SCREEN_ON] ?: true,
                 defaultRestSeconds = (preferences[KEY_DEFAULT_REST_SECONDS] ?: 90).coerceIn(15, 600),
+                defaultSetsPerExercise = (preferences[KEY_DEFAULT_SETS_PER_EXERCISE] ?: 3).coerceIn(1, 5),
                 barbellWeightKg = (preferences[KEY_BARBELL_WEIGHT_KG] ?: 20.0).coerceAtLeast(0.0),
                 availablePlatesKg = parsePlates(preferences[KEY_AVAILABLE_PLATES_KG]),
                 restTimerSoundEnabled = preferences[KEY_REST_TIMER_SOUND] ?: true,
@@ -98,6 +99,12 @@ class UserPreferencesRepository @Inject constructor(
     suspend fun setDefaultRestSeconds(seconds: Int) {
         dataStore.edit { preferences ->
             preferences[KEY_DEFAULT_REST_SECONDS] = seconds.coerceIn(15, 600)
+        }
+    }
+
+    suspend fun setDefaultSetsPerExercise(count: Int) {
+        dataStore.edit { preferences ->
+            preferences[KEY_DEFAULT_SETS_PER_EXERCISE] = count.coerceIn(1, 5)
         }
     }
 
@@ -199,6 +206,7 @@ class UserPreferencesRepository @Inject constructor(
         val KEY_WEIGHT_STEP_KG = doublePreferencesKey("weight_step_kg")
         val KEY_KEEP_SCREEN_ON = booleanPreferencesKey("keep_screen_on_during_workout")
         val KEY_DEFAULT_REST_SECONDS = intPreferencesKey("default_rest_seconds")
+        val KEY_DEFAULT_SETS_PER_EXERCISE = intPreferencesKey("default_sets_per_exercise")
         val KEY_BARBELL_WEIGHT_KG = doublePreferencesKey("barbell_weight_kg")
         val KEY_AVAILABLE_PLATES_KG = stringPreferencesKey("available_plates_kg")
         val KEY_REST_TIMER_SOUND = booleanPreferencesKey("rest_timer_sound_enabled")

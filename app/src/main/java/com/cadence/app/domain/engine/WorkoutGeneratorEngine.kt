@@ -433,7 +433,7 @@ class WorkoutGeneratorEngine @Inject constructor(
                 val validSets = log.sets.filter { it.isCompleted && it.setType != SetType.WARMUP }
                 if (validSets.isEmpty()) continue
                 val topWeight = validSets.mapNotNull { it.weightKg }.maxOrNull()
-                val reps = validSets.mapNotNull { it.reps }
+                val reps = validSets.mapNotNull { it.reps?.toInt() }
                 result[log.exerciseId] = LastExercisePerf(topWeightKg = topWeight, completedReps = reps)
             }
         }

@@ -4,6 +4,8 @@ import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Upsert
+import com.cadence.app.core.model.PulleyRatio
+import com.cadence.app.core.model.WeightEntryMode
 import com.cadence.app.data.local.entity.ExerciseLogEntity
 import com.cadence.app.data.local.entity.ExerciseLogWithSets
 import com.cadence.app.data.local.entity.SetLogEntity
@@ -78,6 +80,22 @@ interface WorkoutDao {
 
     @Query("UPDATE exercise_logs SET order_index = :orderIndex WHERE id = :exerciseLogId")
     suspend fun updateExerciseOrder(exerciseLogId: String, orderIndex: Int)
+
+    @Query(
+        """
+        UPDATE exercise_logs
+        SET weight_entry_mode_override = :weightEntryModeOverride,
+            pulley_ratio = :pulleyRatio,
+            grip_variant = :gripVariant
+        WHERE id = :exerciseLogId
+        """,
+    )
+    suspend fun updateExerciseLogSetup(
+        exerciseLogId: String,
+        weightEntryModeOverride: WeightEntryMode?,
+        pulleyRatio: PulleyRatio?,
+        gripVariant: String,
+    )
 
     @Query("SELECT EXISTS(SELECT 1 FROM workout_sessions WHERE external_source = :externalSource AND external_id = :externalId)")
     suspend fun existsByExternalId(externalSource: String, externalId: String): Boolean

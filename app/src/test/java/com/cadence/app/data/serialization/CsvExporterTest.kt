@@ -73,7 +73,7 @@ class CsvExporterTest {
                             exerciseLogId = "log-1",
                             setNumber = 1,
                             setType = SetType.NORMAL,
-                            reps = 5,
+                            reps = 5.0,
                             weightKg = 102.5,
                             rir = 2,
                             isCompleted = true,

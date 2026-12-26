@@ -1,11 +1,14 @@
 package com.cadence.app.ui.screen.workout
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Backspace
 import androidx.compose.material3.Button
@@ -17,6 +20,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.cadence.app.R
+import com.cadence.app.core.format.UnitFormatter
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -36,8 +41,56 @@ fun CompactNumericKeypadSheet(
     onCommit: (String) -> Unit,
 ) {
     var input by remember(target) { mutableStateOf(target.initialText) }
+    var isPreselected by remember(target) { mutableStateOf(target.initialText.isNotEmpty()) }
 
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    val handleDigit: (String) -> Unit = { digit ->
+        if (isPreselected) {
+            input = digit
+            isPreselected = false
+        } else {
+            input = appendChar(input, digit, target.allowDecimal)
+        }
+    }
+
+    val handleDecimalSuffix: (String) -> Unit = { suffix ->
+        if (isPreselected) {
+            input = if (suffix == ".") "0." else "0$suffix"
+            isPreselected = false
+        } else if (suffix == ".") {
+            input = appendChar(input, ".", allowDecimal = true)
+        } else {
+            val base = input.substringBefore('.').ifEmpty { "0" }
+            input = "$base$suffix"
+        }
+    }
+
+    val handleHalfIncrement: () -> Unit = {
+        val current = input.replace(',', '.').toDoubleOrNull() ?: 0.0
+        val next = (current + 0.5).coerceAtLeast(0.0)
+        input = UnitFormatter.formatDecimal(next, maxDecimals = 1).replace(',', '.')
+        isPreselected = false
+    }
+
+    val handleClear: () -> Unit = {
+        input = ""
+        isPreselected = false
+    }
+
+    val handleBackspace: () -> Unit = {
+        if (isPreselected) {
+            input = ""
+            isPreselected = false
+        } else if (input.isNotEmpty()) {
+            input = input.dropLast(1)
+        }
+    }
+
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -56,17 +109,120 @@ fun CompactNumericKeypadSheet(
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 shape = MaterialTheme.shapes.medium,
             ) {
-                Text(
-                    text = if (input.isEmpty()) "0" else input,
-                    style = MaterialTheme.typography.headlineMedium,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                ) {
+                    val displayed = if (input.isEmpty()) "0" else input.replace('.', ',')
+                    Surface(
+                        color = if (isPreselected && input.isNotEmpty()) {
+                            MaterialTheme.colorScheme.primaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.surfaceContainerHigh
+                        },
+                        shape = RoundedCornerShape(8.dp),
+                    ) {
+                        Text(
+                            text = displayed,
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = if (isPreselected && input.isNotEmpty()) {
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onSurface
+                            },
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                        )
+                    }
+                }
+            }
+
+            if (target.allowDecimal) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    val isRepsField = target.field == KeypadField.REPS || target.field == KeypadField.REPS_RIGHT
+                    if (isRepsField) {
+                        OutlinedButton(
+                            onClick = handleHalfIncrement,
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(42.dp),
+                            contentPadding = PaddingValues(horizontal = 8.dp),
+                        ) {
+                            Text(text = "+0,5", maxLines = 1, softWrap = false)
+                        }
+                        OutlinedButton(
+                            onClick = { handleDecimalSuffix(".") },
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(42.dp),
+                            contentPadding = PaddingValues(horizontal = 8.dp),
+                        ) {
+                            Text(
+                                text = ",",
+                                style = MaterialTheme.typography.titleMedium,
+                                maxLines = 1,
+                                softWrap = false,
+                            )
+                        }
+                    } else if (target.field == KeypadField.WEIGHT) {
+                        OutlinedButton(
+                            onClick = { handleDecimalSuffix(".") },
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(42.dp),
+                            contentPadding = PaddingValues(horizontal = 8.dp),
+                        ) {
+                            Text(
+                                text = ",",
+                                style = MaterialTheme.typography.titleMedium,
+                                maxLines = 1,
+                                softWrap = false,
+                            )
+                        }
+                        OutlinedButton(
+                            onClick = { handleDecimalSuffix(".5") },
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(42.dp),
+                            contentPadding = PaddingValues(horizontal = 8.dp),
+                        ) {
+                            Text(text = ",5", maxLines = 1, softWrap = false)
+                        }
+                        OutlinedButton(
+                            onClick = { handleDecimalSuffix(".25") },
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(42.dp),
+                            contentPadding = PaddingValues(horizontal = 8.dp),
+                        ) {
+                            Text(text = ",25", maxLines = 1, softWrap = false)
+                        }
+                    } else {
+                        OutlinedButton(
+                            onClick = { handleDecimalSuffix(".") },
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(42.dp),
+                            contentPadding = PaddingValues(horizontal = 8.dp),
+                        ) {
+                            Text(
+                                text = ",",
+                                style = MaterialTheme.typography.titleMedium,
+                                maxLines = 1,
+                                softWrap = false,
+                            )
+                        }
+                    }
+                }
             }
 
             val rows = listOf(
-                listOf("7", "8", "9"),
-                listOf("4", "5", "6"),
                 listOf("1", "2", "3"),
+                listOf("4", "5", "6"),
+                listOf("7", "8", "9"),
             )
             rows.forEach { row ->
                 Row(
@@ -75,7 +231,7 @@ fun CompactNumericKeypadSheet(
                 ) {
                     row.forEach { digit ->
                         FilledTonalButton(
-                            onClick = { input = appendChar(input, digit, target.allowDecimal) },
+                            onClick = { handleDigit(digit) },
                             modifier = Modifier
                                 .weight(1f)
                                 .height(52.dp),
@@ -91,28 +247,17 @@ fun CompactNumericKeypadSheet(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (target.allowDecimal) {
-                    FilledTonalButton(
-                        onClick = { input = appendChar(input, ".", allowDecimal = true) },
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(52.dp),
-                    ) {
-                        Text(text = ",", style = MaterialTheme.typography.titleLarge)
-                    }
-                } else {
-                    OutlinedButton(
-                        onClick = { input = "" },
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(52.dp),
-                    ) {
-                        Text(text = "C", style = MaterialTheme.typography.titleMedium)
-                    }
+                OutlinedButton(
+                    onClick = handleClear,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(52.dp),
+                ) {
+                    Text(text = "C", style = MaterialTheme.typography.titleMedium)
                 }
 
                 FilledTonalButton(
-                    onClick = { input = appendChar(input, "0", target.allowDecimal) },
+                    onClick = { handleDigit("0") },
                     modifier = Modifier
                         .weight(1f)
                         .height(52.dp),
@@ -121,11 +266,7 @@ fun CompactNumericKeypadSheet(
                 }
 
                 FilledTonalButton(
-                    onClick = {
-                        if (input.isNotEmpty()) {
-                            input = input.dropLast(1)
-                        }
-                    },
+                    onClick = handleBackspace,
                     modifier = Modifier
                         .weight(1f)
                         .height(52.dp),
