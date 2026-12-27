@@ -59,7 +59,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cadence.app.R
 import com.cadence.app.core.format.UnitFormatter
 import com.cadence.app.ui.components.CadenceStepper
-import com.cadence.app.ui.components.ExerciseQuickOverviewDialog
+import com.cadence.app.ui.components.ExercisePickerDialog
 import com.cadence.app.core.model.RoutineGoal
 import com.cadence.app.domain.model.Exercise
 import com.cadence.app.domain.model.RoutineDay
@@ -216,115 +216,22 @@ fun RoutineDetailScreen(
     }
 
     pickerDayId?.let { dayId ->
-        var query by remember { mutableStateOf("") }
-        var previewExercise by remember { mutableStateOf<Exercise?>(null) }
         val equipmentById = remember(uiState.equipmentList) {
             uiState.equipmentList.associateBy { it.id }
         }
-        val filtered = remember(query, uiState.allActiveExercises) {
-            viewModel.filterPickerExercises(query)
-        }
-        Dialog(
-            onDismissRequest = { pickerDayId = null },
-            properties = DialogProperties(usePlatformDefaultWidth = false),
-        ) {
-            Surface(
-                modifier = Modifier.fillMaxSize(0.95f),
-                shape = MaterialTheme.shapes.large,
-                color = MaterialTheme.colorScheme.surface,
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Text(
-                            text = stringResource(id = R.string.workout_picker_title),
-                            style = MaterialTheme.typography.titleLarge,
-                        )
-                        IconButton(onClick = { pickerDayId = null }) {
-                            Icon(
-                                imageVector = Icons.Filled.Close,
-                                contentDescription = stringResource(id = R.string.action_close),
-                            )
-                        }
-                    }
-                    OutlinedTextField(
-                        value = query,
-                        onValueChange = { query = it },
-                        placeholder = { Text(text = stringResource(id = R.string.exercise_search_placeholder)) },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    LazyColumn(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        items(filtered, key = { it.id }) { exercise ->
-                            @OptIn(ExperimentalFoundationApi::class)
-                            Card(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .combinedClickable(
-                                        onClick = {
-                                            pickerDayId = null
-                                            viewModel.addExerciseToDay(dayId, exercise.id)
-                                        },
-                                        onLongClick = { previewExercise = exercise },
-                                    ),
-                                colors = CardDefaults.cardColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                ),
-                            ) {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(start = 14.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                ) {
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(text = exercise.name, style = MaterialTheme.typography.titleMedium)
-                                        Text(
-                                            text = stringResource(id = exercise.primaryMuscle.labelRes()),
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
-                                    }
-                                    IconButton(onClick = { previewExercise = exercise }) {
-                                        Icon(
-                                            imageVector = Icons.Outlined.Info,
-                                            contentDescription = "Aperçu",
-                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        previewExercise?.let { exercise ->
-            ExerciseQuickOverviewDialog(
-                exercise = exercise,
-                equipmentById = equipmentById,
-                onDismiss = { previewExercise = null },
-                onSelect = {
-                    previewExercise = null
-                    pickerDayId = null
-                    viewModel.addExerciseToDay(dayId, exercise.id)
-                },
-            )
-        }
+        ExercisePickerDialog(
+            title = stringResource(id = R.string.workout_picker_title),
+            equipmentById = equipmentById,
+            showAvailableEquipmentFilter = false,
+            filterProvider = { query, muscle, _, favoritesOnly ->
+                viewModel.filterPickerExercises(query, muscle, favoritesOnly)
+            },
+            onSelect = { exercise ->
+                pickerDayId = null
+                viewModel.addExerciseToDay(dayId, exercise.id)
+            },
+            onDismiss = { pickerDayId = null },
+        )
     }
 
     editingExercise?.let { (dayId, routineEx) ->

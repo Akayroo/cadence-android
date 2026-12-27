@@ -43,6 +43,7 @@ import com.cadence.app.ui.components.CadenceBadgePill
 import com.cadence.app.ui.components.CadenceSingleLineButton
 import com.cadence.app.ui.components.CadenceSingleLineOutlinedButton
 import com.cadence.app.ui.components.CadenceStatTile
+import com.cadence.app.ui.components.MuscleBreakdownSection
 import com.cadence.app.ui.model.labelRes
 
 @Composable
@@ -125,6 +126,29 @@ fun HistoryDetailScreen(
                         value = "~${uiState.estimatedKcal} kcal",
                         modifier = Modifier.weight(1f),
                     )
+                }
+
+                if (uiState.muscleVolume.isNotEmpty()) {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        ),
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Text(
+                                text = "Répartition musculaire",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                            MuscleBreakdownSection(
+                                muscleVolumes = uiState.muscleVolume,
+                            )
+                        }
+                    }
                 }
 
                 CadenceSingleLineButton(

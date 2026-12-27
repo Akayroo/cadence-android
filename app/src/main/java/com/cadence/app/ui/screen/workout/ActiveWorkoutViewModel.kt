@@ -3,6 +3,7 @@ package com.cadence.app.ui.screen.workout
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.cadence.app.core.format.UnitFormatter
+import com.cadence.app.core.model.MuscleGroup
 import com.cadence.app.core.model.OneRmFormula
 import com.cadence.app.core.model.PulleyRatio
 import com.cadence.app.core.model.RecordType
@@ -34,6 +35,7 @@ import com.cadence.app.domain.usecase.PlateBreakdown
 import com.cadence.app.domain.usecase.PlateCalculatorUseCase
 import com.cadence.app.domain.usecase.SessionTypeInferrer
 import com.cadence.app.domain.usecase.SuggestSimilarExercisesUseCase
+import com.cadence.app.domain.usecase.VolumeCalculator
 import com.cadence.app.service.RestTimerController
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Instant
@@ -81,11 +83,12 @@ data class ActiveWorkoutUiState(
     val liveTonnageKg: Double = 0.0,
     val completedSetsCount: Int = 0,
     val livePrExerciseIds: Set<String> = emptySet(),
+    val liveMuscleVolume: Map<MuscleGroup, Double> = emptyMap(),
     val inferredSessionType: SessionType = SessionType.HYPERTROPHY,
 )
 
 sealed interface ActiveWorkoutEvent {
-    data object SessionFinished : ActiveWorkoutEvent
+    data class SessionFinished(val completedSessionId: String?) : ActiveWorkoutEvent
     data class AskRoutineUpdate(val completedSession: WorkoutSession) : ActiveWorkoutEvent
 }
 
@@ -104,6 +107,7 @@ class ActiveWorkoutViewModel @Inject constructor(
     private val detectRoutineModificationsUseCase: DetectRoutineModificationsUseCase,
     private val effectiveWeightCalculator: EffectiveWeightCalculator,
     private val oneRmCalculator: OneRmCalculator,
+    private val volumeCalculator: VolumeCalculator,
     private val sessionTypeInferrer: SessionTypeInferrer,
     private val autoBackupManager: AutoBackupManager,
 ) : ViewModel() {
@@ -185,6 +189,12 @@ class ActiveWorkoutViewModel @Inject constructor(
                     }
             }
 
+        val liveMuscleVolume = if (session != null) {
+            volumeCalculator.sessionMuscleVolume(session, exercisesById)
+        } else {
+            emptyMap()
+        }
+
         val inferredType = if (session != null) {
             sessionTypeInferrer.infer(session.exerciseLogs, exercisesById)
         } else {
@@ -206,6 +216,7 @@ class ActiveWorkoutViewModel @Inject constructor(
             liveTonnageKg = liveTonnage,
             completedSetsCount = completedSets,
             livePrExerciseIds = livePrIds,
+            liveMuscleVolume = liveMuscleVolume,
             inferredSessionType = inferredType,
         )
     }.stateIn(
@@ -616,14 +627,21 @@ class ActiveWorkoutViewModel @Inject constructor(
         )
     }
 
-    fun filterPickerExercises(query: String, onlyAvailableEquipment: Boolean): List<Exercise> {
+    fun filterPickerExercises(
+        query: String,
+        muscleGroup: MuscleGroup?,
+        onlyAvailableEquipment: Boolean,
+        favoritesOnly: Boolean,
+    ): List<Exercise> {
         val state = uiState.value
         return filterExercisesUseCase(
             exercises = state.allActiveExercises,
             equipmentList = state.equipmentList,
             filter = com.cadence.app.domain.model.ExerciseFilter(
                 query = query,
+                muscleGroup = muscleGroup,
                 onlyAvailableEquipment = onlyAvailableEquipment,
+                favoritesOnly = favoritesOnly,
             ),
         )
     }
@@ -656,7 +674,7 @@ class ActiveWorkoutViewModel @Inject constructor(
                     return@launch
                 }
             }
-            _events.emit(ActiveWorkoutEvent.SessionFinished)
+            _events.emit(ActiveWorkoutEvent.SessionFinished(session.id))
         }
     }
 
@@ -664,13 +682,13 @@ class ActiveWorkoutViewModel @Inject constructor(
         val dayId = completedSession.routineDayId ?: return
         viewModelScope.launch {
             workoutRepository.updateRoutineDayFromSession(dayId, completedSession)
-            _events.emit(ActiveWorkoutEvent.SessionFinished)
+            _events.emit(ActiveWorkoutEvent.SessionFinished(completedSession.id))
         }
     }
 
-    fun dismissRoutineUpdate() {
+    fun dismissRoutineUpdate(completedSessionId: String) {
         viewModelScope.launch {
-            _events.emit(ActiveWorkoutEvent.SessionFinished)
+            _events.emit(ActiveWorkoutEvent.SessionFinished(completedSessionId))
         }
     }
 
@@ -679,7 +697,7 @@ class ActiveWorkoutViewModel @Inject constructor(
         viewModelScope.launch {
             restTimerController.skip()
             workoutRepository.cancelSession(sessionId)
-            _events.emit(ActiveWorkoutEvent.SessionFinished)
+            _events.emit(ActiveWorkoutEvent.SessionFinished(null))
         }
     }
 

@@ -37,6 +37,7 @@ import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.outlined.AccessibilityNew
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -44,18 +45,21 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -79,6 +83,7 @@ import com.cadence.app.R
 import com.cadence.app.core.format.UnitFormatter
 import com.cadence.app.core.model.EquipmentCategory
 import com.cadence.app.core.model.ExerciseTrackingType
+import com.cadence.app.core.model.MuscleGroup
 import com.cadence.app.core.model.PulleyRatio
 import com.cadence.app.core.model.SessionType
 import com.cadence.app.core.model.SetType
@@ -93,7 +98,9 @@ import com.cadence.app.domain.model.WorkoutSession
 import com.cadence.app.domain.timer.RestTimerState
 import com.cadence.app.domain.usecase.PlateCalculatorUseCase
 import com.cadence.app.ui.components.CadenceBadgePill
+import com.cadence.app.ui.components.ExercisePickerDialog
 import com.cadence.app.ui.components.ExerciseQuickOverviewDialog
+import com.cadence.app.ui.components.MuscleBreakdownSection
 import com.cadence.app.ui.model.labelRes
 import java.time.Duration
 import java.time.Instant
@@ -124,9 +131,10 @@ private val FINISH_SESSION_TYPES = listOf(
     SessionType.RECOVERY,
 )
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ActiveWorkoutScreen(
-    onFinished: () -> Unit,
+    onFinished: (completedSessionId: String?) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ActiveWorkoutViewModel = hiltViewModel(),
 ) {
@@ -135,6 +143,7 @@ fun ActiveWorkoutScreen(
     val defaultSessionName = stringResource(id = R.string.workout_default_name)
 
     var showExercisePicker by remember { mutableStateOf(false) }
+    var showMuscleSheet by remember { mutableStateOf(false) }
     var swapTargetLog by remember { mutableStateOf<ExerciseLog?>(null) }
     var pinnedNoteTargetExercise by remember { mutableStateOf<Exercise?>(null) }
     var overviewExercise by remember { mutableStateOf<Exercise?>(null) }
@@ -161,7 +170,7 @@ fun ActiveWorkoutScreen(
     LaunchedEffect(Unit) {
         viewModel.events.collect { event ->
             when (event) {
-                ActiveWorkoutEvent.SessionFinished -> onFinished()
+                is ActiveWorkoutEvent.SessionFinished -> onFinished(event.completedSessionId)
                 is ActiveWorkoutEvent.AskRoutineUpdate -> {
                     pendingRoutineUpdateSession = event.completedSession
                 }
@@ -188,7 +197,9 @@ fun ActiveWorkoutScreen(
                     startedAt = session.startedAt,
                     completedSetsCount = uiState.completedSetsCount,
                     liveTonnageKg = uiState.liveTonnageKg,
+                    workedMusclesCount = uiState.liveMuscleVolume.count { it.value > 0.0 },
                     weightUnit = uiState.preferences.weightUnit,
+                    onOpenMuscleSheet = { showMuscleSheet = true },
                 )
             }
         },
@@ -345,10 +356,37 @@ fun ActiveWorkoutScreen(
         )
     }
 
+    if (showMuscleSheet) {
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ModalBottomSheet(
+            onDismissRequest = { showMuscleSheet = false },
+            sheetState = sheetState,
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(
+                    text = "Répartition musculaire (en direct)",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                MuscleBreakdownSection(
+                    muscleVolumes = uiState.liveMuscleVolume,
+                )
+            }
+        }
+    }
+
     if (showExercisePicker) {
-        ExercisePickerBottomSheet(
+        ExercisePickerDialog(
             title = stringResource(id = R.string.workout_picker_title),
             equipmentById = uiState.equipmentById,
+            showAvailableEquipmentFilter = true,
             filterProvider = viewModel::filterPickerExercises,
             onSelect = { exercise ->
                 showExercisePicker = false
@@ -381,6 +419,7 @@ fun ActiveWorkoutScreen(
     if (showFinishDialog) {
         FinishWorkoutDialog(
             initialSessionType = uiState.inferredSessionType,
+            liveMuscleVolume = uiState.liveMuscleVolume,
             onDismiss = { showFinishDialog = false },
             onConfirm = { rpe, fatigue, notes, sessionType ->
                 showFinishDialog = false
@@ -397,7 +436,7 @@ fun ActiveWorkoutScreen(
         AlertDialog(
             onDismissRequest = {
                 pendingRoutineUpdateSession = null
-                viewModel.dismissRoutineUpdate()
+                viewModel.dismissRoutineUpdate(completedSession.id)
             },
             title = { Text(text = stringResource(id = R.string.routine_update_prompt_title)) },
             text = { Text(text = stringResource(id = R.string.routine_update_prompt_body)) },
@@ -415,7 +454,7 @@ fun ActiveWorkoutScreen(
                 TextButton(
                     onClick = {
                         pendingRoutineUpdateSession = null
-                        viewModel.dismissRoutineUpdate()
+                        viewModel.dismissRoutineUpdate(completedSession.id)
                     },
                 ) {
                     Text(text = stringResource(id = R.string.routine_update_prompt_no))
@@ -430,7 +469,9 @@ private fun ActiveWorkoutLiveStatsBar(
     startedAt: Instant,
     completedSetsCount: Int,
     liveTonnageKg: Double,
+    workedMusclesCount: Int,
     weightUnit: WeightUnit,
+    onOpenMuscleSheet: () -> Unit,
 ) {
     var elapsedSeconds by remember(startedAt) {
         mutableLongStateOf(Duration.between(startedAt, Instant.now()).seconds.coerceAtLeast(0L))
@@ -459,13 +500,13 @@ private fun ActiveWorkoutLiveStatsBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 10.dp),
+                .padding(horizontal = 12.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Icon(
                     imageVector = Icons.Filled.Timer,
@@ -481,16 +522,46 @@ private fun ActiveWorkoutLiveStatsBar(
                     softWrap = false,
                 )
             }
+            Surface(
+                onClick = onOpenMuscleSheet,
+                shape = RoundedCornerShape(16.dp),
+                color = if (workedMusclesCount > 0) {
+                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+                } else {
+                    MaterialTheme.colorScheme.surfaceContainerHigh
+                },
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.AccessibilityNew,
+                        contentDescription = null,
+                        tint = if (workedMusclesCount > 0) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Text(
+                        text = if (workedMusclesCount > 0) "Muscles ($workedMusclesCount)" else "Muscles",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (workedMusclesCount > 0) {
+                            MaterialTheme.colorScheme.onPrimaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                }
+            }
             Text(
-                text = "$completedSetsCount série(s)",
+                text = "$completedSetsCount sér. • ${UnitFormatter.formatWeight(liveTonnageKg, weightUnit)}",
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                softWrap = false,
-            )
-            Text(
-                text = UnitFormatter.formatWeight(liveTonnageKg, weightUnit),
-                style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.primary,
                 maxLines = 1,
                 softWrap = false,
@@ -1489,122 +1560,6 @@ private fun ActiveWorkoutBottomBar(
 }
 
 @Composable
-private fun ExercisePickerBottomSheet(
-    title: String,
-    equipmentById: Map<String, Equipment>,
-    filterProvider: (String, Boolean) -> List<Exercise>,
-    onSelect: (Exercise) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    var query by remember { mutableStateOf("") }
-    var onlyAvailable by remember { mutableStateOf(false) }
-    var previewExercise by remember { mutableStateOf<Exercise?>(null) }
-    val filtered = remember(query, onlyAvailable) { filterProvider(query, onlyAvailable) }
-
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
-    ) {
-        Surface(
-            modifier = Modifier.fillMaxSize(0.95f),
-            shape = MaterialTheme.shapes.large,
-            color = MaterialTheme.colorScheme.surface,
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Text(text = title, style = MaterialTheme.typography.titleLarge)
-                    IconButton(onClick = onDismiss) {
-                        Icon(
-                            imageVector = Icons.Filled.Close,
-                            contentDescription = stringResource(id = R.string.action_close),
-                        )
-                    }
-                }
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    placeholder = { Text(text = stringResource(id = R.string.exercise_search_placeholder)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                FilterChip(
-                    selected = onlyAvailable,
-                    onClick = { onlyAvailable = !onlyAvailable },
-                    label = { Text(text = stringResource(id = R.string.exercise_filter_available_equipment)) },
-                )
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    items(filtered, key = { it.id }) { exercise ->
-                        @OptIn(ExperimentalFoundationApi::class)
-                        Card(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .combinedClickable(
-                                    onClick = { onSelect(exercise) },
-                                    onLongClick = { previewExercise = exercise },
-                                ),
-                            colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            ),
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(start = 14.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(text = exercise.name, style = MaterialTheme.typography.titleMedium)
-                                    Text(
-                                        text = stringResource(id = exercise.primaryMuscle.labelRes()) +
-                                            " • " + stringResource(id = exercise.trackingType.labelRes()),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                                IconButton(onClick = { previewExercise = exercise }) {
-                                    Icon(
-                                        imageVector = Icons.Outlined.Info,
-                                        contentDescription = "Aperçu",
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    previewExercise?.let { exercise ->
-        ExerciseQuickOverviewDialog(
-            exercise = exercise,
-            equipmentById = equipmentById,
-            onDismiss = { previewExercise = null },
-            onSelect = {
-                previewExercise = null
-                onSelect(exercise)
-            },
-        )
-    }
-}
-
-@Composable
 private fun SwapSimilarBottomSheet(
     suggestions: List<Exercise>,
     equipmentById: Map<String, Equipment>,
@@ -1719,6 +1674,7 @@ private fun SwapSimilarBottomSheet(
 @Composable
 private fun FinishWorkoutDialog(
     initialSessionType: SessionType,
+    liveMuscleVolume: Map<MuscleGroup, Double>,
     onDismiss: () -> Unit,
     onConfirm: (Double?, Int?, String, SessionType) -> Unit,
     onCancelSession: () -> Unit,
@@ -1736,6 +1692,19 @@ private fun FinishWorkoutDialog(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
+                if (liveMuscleVolume.isNotEmpty()) {
+                    Text(
+                        text = "Muscles travaillés",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    MuscleBreakdownSection(
+                        muscleVolumes = liveMuscleVolume,
+                        figureHeight = 140.dp,
+                        maxListItems = 5,
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                }
                 Text(
                     text = "Type de séance",
                     style = MaterialTheme.typography.labelLarge,

@@ -2,6 +2,7 @@ package com.cadence.app.ui.screen.exercise
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -25,6 +26,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.AccessibilityNew
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -62,6 +64,7 @@ import com.cadence.app.core.model.MovementPattern
 import com.cadence.app.core.model.MuscleGroup
 import com.cadence.app.domain.model.Exercise
 import com.cadence.app.ui.components.CadenceBadgePill
+import com.cadence.app.ui.components.InteractiveMuscleSelectorMap
 import com.cadence.app.ui.model.labelRes
 
 @Composable
@@ -112,6 +115,7 @@ fun ExerciseListScreen(
     }
 
     var showOverflowMenu by remember { mutableStateOf(false) }
+    var showMuscleMap by remember { mutableStateOf(false) }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -195,6 +199,8 @@ fun ExerciseListScreen(
 
             ExerciseFilterBar(
                 uiState = uiState,
+                showMuscleMap = showMuscleMap,
+                onToggleMuscleMap = { showMuscleMap = !showMuscleMap },
                 onSelectMuscle = viewModel::selectMuscleGroup,
                 onSelectPattern = viewModel::selectMovementPattern,
                 onSelectTracking = viewModel::selectTrackingType,
@@ -203,6 +209,27 @@ fun ExerciseListScreen(
                 onToggleFavoritesOnly = viewModel::toggleFavoritesOnly,
                 onToggleIncludeArchived = viewModel::toggleIncludeArchived,
             )
+
+            AnimatedVisibility(visible = showMuscleMap) {
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 4.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    ),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
+                ) {
+                    InteractiveMuscleSelectorMap(
+                        selectedMuscle = uiState.filter.muscleGroup,
+                        onSelectMuscle = { muscle ->
+                            viewModel.selectMuscleGroup(muscle)
+                        },
+                        figureHeight = 165.dp,
+                        modifier = Modifier.padding(12.dp),
+                    )
+                }
+            }
 
             Row(
                 modifier = Modifier
@@ -278,6 +305,8 @@ fun ExerciseListScreen(
 @Composable
 private fun ExerciseFilterBar(
     uiState: ExerciseListUiState,
+    showMuscleMap: Boolean,
+    onToggleMuscleMap: () -> Unit,
     onSelectMuscle: (MuscleGroup?) -> Unit,
     onSelectPattern: (MovementPattern?) -> Unit,
     onSelectTracking: (ExerciseTrackingType?) -> Unit,
@@ -293,6 +322,18 @@ private fun ExerciseFilterBar(
             .padding(horizontal = 16.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        FilterChip(
+            selected = showMuscleMap,
+            onClick = onToggleMuscleMap,
+            leadingIcon = {
+                Icon(
+                    imageVector = Icons.Outlined.AccessibilityNew,
+                    contentDescription = null,
+                )
+            },
+            label = { Text(text = "Carte", maxLines = 1, softWrap = false) },
+        )
+
         FilterChip(
             selected = uiState.filter.favoritesOnly,
             onClick = onToggleFavoritesOnly,

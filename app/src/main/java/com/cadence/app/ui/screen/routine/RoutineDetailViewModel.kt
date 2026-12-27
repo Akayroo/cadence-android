@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.cadence.app.core.model.MuscleGroup
 import com.cadence.app.core.model.RoutineGoal
 import com.cadence.app.domain.model.Equipment
 import com.cadence.app.domain.model.Exercise
@@ -213,12 +214,20 @@ class RoutineDetailViewModel @Inject constructor(
         }
     }
 
-    fun filterPickerExercises(query: String): List<Exercise> {
+    fun filterPickerExercises(
+        query: String,
+        muscleGroup: MuscleGroup?,
+        favoritesOnly: Boolean,
+    ): List<Exercise> {
         val state = uiState.value
         return filterExercisesUseCase(
             exercises = state.allActiveExercises,
             equipmentList = state.equipmentList,
-            filter = ExerciseFilter(query = query),
+            filter = ExerciseFilter(
+                query = query,
+                muscleGroup = muscleGroup,
+                favoritesOnly = favoritesOnly,
+            ),
         )
     }
 

@@ -70,4 +70,62 @@ class VolumeCalculatorTest {
         assertEquals(1.0, muscleVol[MuscleGroup.TRICEPS]!!, 1e-6)
         assertEquals(1.0, muscleVol[MuscleGroup.FRONT_DELTS]!!, 1e-6)
     }
+
+    @Test
+    fun `sessionMuscleVolume works on in-progress sessions and ignores skipped logs`() {
+        val curl = Exercise(
+            id = "ex-curl",
+            name = "Curl",
+            primaryMuscle = MuscleGroup.BICEPS,
+            secondaryMuscles = listOf(SecondaryMuscle(MuscleGroup.FOREARMS, 0.5)),
+            movementPattern = MovementPattern.ISOLATION,
+            trackingType = ExerciseTrackingType.WEIGHT_REPS,
+            updatedAt = now,
+        )
+        val bench = Exercise(
+            id = "ex-bench",
+            name = "Bench",
+            primaryMuscle = MuscleGroup.CHEST,
+            movementPattern = MovementPattern.HORIZONTAL_PUSH,
+            trackingType = ExerciseTrackingType.WEIGHT_REPS,
+            updatedAt = now,
+        )
+        val session = WorkoutSession(
+            id = "live-1",
+            name = "Séance en cours",
+            date = LocalDate.of(2026, 12, 27),
+            startedAt = now,
+            status = SessionStatus.IN_PROGRESS,
+            updatedAt = now,
+            exerciseLogs = listOf(
+                ExerciseLog(
+                    id = "el-1",
+                    workoutSessionId = "live-1",
+                    exerciseId = "ex-curl",
+                    orderIndex = 0,
+                    sets = listOf(
+                        SetLog("s1", "el-1", 1, SetType.WARMUP, reps = 12.0, weightKg = 8.0, isCompleted = true),
+                        SetLog("s2", "el-1", 2, SetType.NORMAL, reps = 10.0, weightKg = 14.0, isCompleted = true),
+                        SetLog("s3", "el-1", 3, SetType.NORMAL, reps = 10.0, weightKg = 14.0, isCompleted = true),
+                        SetLog("s4", "el-1", 4, SetType.NORMAL, reps = 10.0, weightKg = 14.0, isCompleted = false),
+                    ),
+                ),
+                ExerciseLog(
+                    id = "el-2",
+                    workoutSessionId = "live-1",
+                    exerciseId = "ex-bench",
+                    orderIndex = 1,
+                    isSkipped = true,
+                    sets = listOf(
+                        SetLog("s5", "el-2", 1, SetType.NORMAL, reps = 8.0, weightKg = 80.0, isCompleted = true),
+                    ),
+                ),
+            ),
+        )
+
+        val liveVol = calculator.sessionMuscleVolume(session, mapOf("ex-curl" to curl, "ex-bench" to bench))
+        assertEquals(2.0, liveVol[MuscleGroup.BICEPS]!!, 1e-6)
+        assertEquals(1.0, liveVol[MuscleGroup.FOREARMS]!!, 1e-6)
+        assertEquals(null, liveVol[MuscleGroup.CHEST])
+    }
 }

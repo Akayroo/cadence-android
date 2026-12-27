@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.cadence.app.core.model.MuscleGroup
 import com.cadence.app.core.model.SetType
 import com.cadence.app.core.model.WeightUnit
 import com.cadence.app.data.preferences.UserPreferencesRepository
@@ -14,6 +15,7 @@ import com.cadence.app.domain.repository.ExerciseRepository
 import com.cadence.app.domain.repository.WorkoutRepository
 import com.cadence.app.domain.usecase.CalorieBurnEstimator
 import com.cadence.app.domain.usecase.EffectiveWeightCalculator
+import com.cadence.app.domain.usecase.VolumeCalculator
 import com.cadence.app.ui.navigation.CadenceDestination
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -35,6 +37,7 @@ data class HistoryDetailUiState(
     val estimatedKcal: Int = 0,
     val durationMinutes: Int = 0,
     val totalTonnageKg: Double = 0.0,
+    val muscleVolume: Map<MuscleGroup, Double> = emptyMap(),
 )
 
 @HiltViewModel
@@ -46,6 +49,7 @@ class HistoryDetailViewModel @Inject constructor(
     preferencesRepository: UserPreferencesRepository,
     private val calorieBurnEstimator: CalorieBurnEstimator,
     private val effectiveWeightCalculator: EffectiveWeightCalculator,
+    private val volumeCalculator: VolumeCalculator,
 ) : ViewModel() {
 
     private val route: CadenceDestination.HistoryDetailRoute = savedStateHandle.toRoute()
@@ -80,6 +84,10 @@ class HistoryDetailViewModel @Inject constructor(
                 }
             } ?: 0.0
 
+        val muscleVolume = session?.let {
+            volumeCalculator.sessionMuscleVolume(it, exercisesById)
+        }.orEmpty()
+
         HistoryDetailUiState(
             isLoading = false,
             session = session,
@@ -88,6 +96,7 @@ class HistoryDetailViewModel @Inject constructor(
             estimatedKcal = kcal,
             durationMinutes = durationMin,
             totalTonnageKg = tonnage,
+            muscleVolume = muscleVolume,
         )
     }.stateIn(
         scope = viewModelScope,

@@ -144,4 +144,54 @@ class FilterExercisesUseCaseTest {
         )
         assertEquals(listOf("ex-3"), result.map { it.id })
     }
+
+    @Test
+    fun `muscle filter sorts primary matches before secondary matches and favorites first`() {
+        val secondaryMatch = Exercise(
+            id = "sec",
+            name = "Triceps poulie avec chest",
+            primaryMuscle = MuscleGroup.TRICEPS,
+            secondaryMuscles = listOf(SecondaryMuscle(MuscleGroup.CHEST, 0.5)),
+            movementPattern = MovementPattern.ISOLATION,
+            trackingType = ExerciseTrackingType.WEIGHT_REPS,
+            difficulty = DifficultyLevel.BEGINNER,
+            isFavorite = true,
+            updatedAt = now,
+        )
+        val primaryIntermediate = Exercise(
+            id = "prim-int",
+            name = "Développé barre",
+            primaryMuscle = MuscleGroup.CHEST,
+            movementPattern = MovementPattern.HORIZONTAL_PUSH,
+            trackingType = ExerciseTrackingType.WEIGHT_REPS,
+            difficulty = DifficultyLevel.INTERMEDIATE,
+            updatedAt = now,
+        )
+        val primaryFavorite = Exercise(
+            id = "prim-fav",
+            name = "Développé haltères",
+            primaryMuscle = MuscleGroup.CHEST,
+            movementPattern = MovementPattern.HORIZONTAL_PUSH,
+            trackingType = ExerciseTrackingType.WEIGHT_REPS,
+            difficulty = DifficultyLevel.ADVANCED,
+            isFavorite = true,
+            updatedAt = now,
+        )
+        val primaryBeginner = Exercise(
+            id = "prim-beg",
+            name = "Pompes",
+            primaryMuscle = MuscleGroup.CHEST,
+            movementPattern = MovementPattern.HORIZONTAL_PUSH,
+            trackingType = ExerciseTrackingType.BODYWEIGHT_REPS,
+            difficulty = DifficultyLevel.BEGINNER,
+            updatedAt = now,
+        )
+
+        val sorted = useCase(
+            listOf(secondaryMatch, primaryIntermediate, primaryFavorite, primaryBeginner),
+            allEquipment,
+            ExerciseFilter(muscleGroup = MuscleGroup.CHEST),
+        )
+        assertEquals(listOf("prim-fav", "prim-beg", "prim-int", "sec"), sorted.map { it.id })
+    }
 }

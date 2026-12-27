@@ -377,7 +377,19 @@ fun CadenceApp(
                 }
                 composable<CadenceDestination.ActiveWorkoutRoute> {
                     ActiveWorkoutScreen(
-                        onFinished = { navController.popBackStack() },
+                        onFinished = { completedSessionId ->
+                            if (completedSessionId != null) {
+                                navController.navigate(
+                                    CadenceDestination.HistoryDetailRoute(completedSessionId),
+                                ) {
+                                    popUpTo<CadenceDestination.ActiveWorkoutRoute> {
+                                        inclusive = true
+                                    }
+                                }
+                            } else {
+                                navController.popBackStack()
+                            }
+                        },
                     )
                 }
                 composable<CadenceDestination.HistoryRoute> {

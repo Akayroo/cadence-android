@@ -22,7 +22,7 @@ class FilterExercisesUseCase @Inject constructor() {
 
         val normalizedQuery = normalizeText(filter.query)
 
-        return exercises.filter { exercise ->
+        val filtered = exercises.filter { exercise ->
             if (!filter.includeArchived && exercise.isArchived) return@filter false
             if (filter.favoritesOnly && !exercise.isFavorite) return@filter false
 
@@ -62,6 +62,18 @@ class FilterExercisesUseCase @Inject constructor() {
             }
 
             true
+        }
+
+        val targetMuscle = filter.muscleGroup
+        return if (targetMuscle != null) {
+            filtered.sortedWith(
+                compareByDescending<Exercise> { it.primaryMuscle == targetMuscle }
+                    .thenByDescending { it.isFavorite }
+                    .thenBy { it.difficulty.ordinal }
+                    .thenBy { it.name.lowercase() },
+            )
+        } else {
+            filtered
         }
     }
 
