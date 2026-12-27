@@ -198,12 +198,9 @@ fun MuscleBreakdownSection(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    LinearProgressIndicator(
-                        progress = { progress },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(6.dp)
-                            .clip(RoundedCornerShape(3.dp)),
+                    CadenceProgressBar(
+                        progress = progress,
+                        height = 7.dp,
                     )
                 }
             }

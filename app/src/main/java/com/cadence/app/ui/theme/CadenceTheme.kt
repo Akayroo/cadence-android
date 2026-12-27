@@ -8,17 +8,22 @@ import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import com.cadence.app.core.model.ThemeMode
 
 private val CadenceShapes = Shapes(
-    extraSmall = RoundedCornerShape(6.dp),
+    extraSmall = RoundedCornerShape(8.dp),
     small = RoundedCornerShape(10.dp),
     medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(20.dp),
+    large = RoundedCornerShape(22.dp),
+    extraLarge = RoundedCornerShape(28.dp),
 )
 
 private val DarkColorScheme = darkColorScheme(
@@ -32,18 +37,24 @@ private val DarkColorScheme = darkColorScheme(
     onSecondaryContainer = DarkOnSecondaryContainer,
     tertiary = DarkTertiary,
     onTertiary = DarkOnTertiary,
+    tertiaryContainer = DarkTertiaryContainer,
+    onTertiaryContainer = DarkOnTertiaryContainer,
     background = DarkBackground,
     onBackground = DarkOnBackground,
     surface = DarkSurface,
     onSurface = DarkOnSurface,
     surfaceVariant = DarkSurfaceVariant,
     onSurfaceVariant = DarkOnSurfaceVariant,
+    surfaceContainerLow = DarkSurfaceContainerLow,
     surfaceContainer = DarkSurfaceContainer,
     surfaceContainerHigh = DarkSurfaceContainerHigh,
+    surfaceContainerHighest = DarkSurfaceContainerHighest,
     outline = DarkOutline,
     outlineVariant = DarkOutlineVariant,
     error = DarkError,
     onError = DarkOnError,
+    errorContainer = DarkErrorContainer,
+    onErrorContainer = DarkOnErrorContainer,
 )
 
 private val LightColorScheme = lightColorScheme(
@@ -57,19 +68,46 @@ private val LightColorScheme = lightColorScheme(
     onSecondaryContainer = LightOnSecondaryContainer,
     tertiary = LightTertiary,
     onTertiary = LightOnTertiary,
+    tertiaryContainer = LightTertiaryContainer,
+    onTertiaryContainer = LightOnTertiaryContainer,
     background = LightBackground,
     onBackground = LightOnBackground,
     surface = LightSurface,
     onSurface = LightOnSurface,
     surfaceVariant = LightSurfaceVariant,
     onSurfaceVariant = LightOnSurfaceVariant,
+    surfaceContainerLow = LightSurfaceContainerLow,
     surfaceContainer = LightSurfaceContainer,
     surfaceContainerHigh = LightSurfaceContainerHigh,
+    surfaceContainerHighest = LightSurfaceContainerHighest,
     outline = LightOutline,
     outlineVariant = LightOutlineVariant,
     error = LightError,
     onError = LightOnError,
+    errorContainer = LightErrorContainer,
+    onErrorContainer = LightOnErrorContainer,
 )
+
+val LocalCadenceIsDark = staticCompositionLocalOf { true }
+
+@Composable
+fun isCadenceDarkTheme(): Boolean = LocalCadenceIsDark.current
+
+@Composable
+fun cadenceSpecularBorder(
+    isDark: Boolean = isCadenceDarkTheme(),
+    accentTint: Color? = null,
+): Brush {
+    return if (isDark) {
+        val top = accentTint?.copy(alpha = 0.34f) ?: Color.White.copy(alpha = 0.12f)
+        val bottom = accentTint?.copy(alpha = 0.06f) ?: Color.White.copy(alpha = 0.025f)
+        Brush.verticalGradient(colors = listOf(top, bottom))
+    } else {
+        val top = accentTint?.copy(alpha = 0.32f) ?: LightOutlineVariant.copy(alpha = 0.85f)
+        val bottom = accentTint?.copy(alpha = 0.12f) ?: LightOutlineVariant.copy(alpha = 0.40f)
+        Brush.verticalGradient(colors = listOf(top, bottom))
+    }
+}
 
 @Composable
 fun CadenceTheme(
@@ -94,10 +132,12 @@ fun CadenceTheme(
         }
     }
 
-    MaterialTheme(
-        colorScheme = if (useDarkTheme) DarkColorScheme else LightColorScheme,
-        typography = CadenceTypography,
-        shapes = CadenceShapes,
-        content = content,
-    )
+    CompositionLocalProvider(LocalCadenceIsDark provides useDarkTheme) {
+        MaterialTheme(
+            colorScheme = if (useDarkTheme) DarkColorScheme else LightColorScheme,
+            typography = CadenceTypography,
+            shapes = CadenceShapes,
+            content = content,
+        )
+    }
 }

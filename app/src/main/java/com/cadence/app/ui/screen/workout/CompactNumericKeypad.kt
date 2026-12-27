@@ -32,6 +32,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.cadence.app.R
 import com.cadence.app.core.format.UnitFormatter
+import com.cadence.app.ui.theme.CadenceMonoFont
+import com.cadence.app.ui.theme.cadenceSpecularBorder
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -90,6 +92,7 @@ fun CompactNumericKeypadSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
     ) {
         Column(
             modifier = Modifier
@@ -125,13 +128,15 @@ fun CompactNumericKeypadSheet(
                     ) {
                         Text(
                             text = displayed,
-                            style = MaterialTheme.typography.headlineMedium,
+                            style = MaterialTheme.typography.displaySmall.copy(
+                                fontFamily = CadenceMonoFont,
+                            ),
                             color = if (isPreselected && input.isNotEmpty()) {
                                 MaterialTheme.colorScheme.onPrimaryContainer
                             } else {
                                 MaterialTheme.colorScheme.onSurface
                             },
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                         )
                     }
                 }
@@ -232,11 +237,17 @@ fun CompactNumericKeypadSheet(
                     row.forEach { digit ->
                         FilledTonalButton(
                             onClick = { handleDigit(digit) },
+                            shape = RoundedCornerShape(14.dp),
                             modifier = Modifier
                                 .weight(1f)
-                                .height(52.dp),
+                                .height(54.dp),
                         ) {
-                            Text(text = digit, style = MaterialTheme.typography.titleLarge)
+                            Text(
+                                text = digit,
+                                style = MaterialTheme.typography.titleLarge.copy(
+                                    fontFamily = CadenceMonoFont,
+                                ),
+                            )
                         }
                     }
                 }
@@ -249,27 +260,36 @@ fun CompactNumericKeypadSheet(
             ) {
                 OutlinedButton(
                     onClick = handleClear,
+                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier
                         .weight(1f)
-                        .height(52.dp),
+                        .height(54.dp),
                 ) {
-                    Text(text = "C", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        text = "C",
+                        style = MaterialTheme.typography.titleMedium.copy(fontFamily = CadenceMonoFont),
+                    )
                 }
 
                 FilledTonalButton(
                     onClick = { handleDigit("0") },
+                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier
                         .weight(1f)
-                        .height(52.dp),
+                        .height(54.dp),
                 ) {
-                    Text(text = "0", style = MaterialTheme.typography.titleLarge)
+                    Text(
+                        text = "0",
+                        style = MaterialTheme.typography.titleLarge.copy(fontFamily = CadenceMonoFont),
+                    )
                 }
 
                 FilledTonalButton(
                     onClick = handleBackspace,
+                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier
                         .weight(1f)
-                        .height(52.dp),
+                        .height(54.dp),
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.Backspace,
@@ -280,9 +300,10 @@ fun CompactNumericKeypadSheet(
 
             Button(
                 onClick = { onCommit(input) },
+                shape = RoundedCornerShape(16.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(52.dp),
+                    .height(54.dp),
             ) {
                 Text(
                     text = stringResource(id = R.string.keypad_done),

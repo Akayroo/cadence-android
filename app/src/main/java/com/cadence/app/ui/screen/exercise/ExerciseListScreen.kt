@@ -13,12 +13,18 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.background
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
@@ -64,8 +70,12 @@ import com.cadence.app.core.model.MovementPattern
 import com.cadence.app.core.model.MuscleGroup
 import com.cadence.app.domain.model.Exercise
 import com.cadence.app.ui.components.CadenceBadgePill
+import com.cadence.app.ui.components.CadenceCard
 import com.cadence.app.ui.components.InteractiveMuscleSelectorMap
 import com.cadence.app.ui.model.labelRes
+import com.cadence.app.ui.theme.CadenceCoral
+import com.cadence.app.ui.theme.CadenceTeal
+import com.cadence.app.ui.theme.CadenceViolet
 
 @Composable
 fun ExerciseListScreen(
@@ -119,6 +129,7 @@ fun ExerciseListScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         floatingActionButton = {
             FloatingActionButton(onClick = onCreateExercise) {
@@ -145,8 +156,14 @@ fun ExerciseListScreen(
                     value = uiState.filter.query,
                     onValueChange = viewModel::updateQuery,
                     modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(16.dp),
                     placeholder = {
-                        Text(text = stringResource(id = R.string.exercise_search_placeholder))
+                        Text(
+                            text = stringResource(id = R.string.exercise_search_placeholder),
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     },
                     leadingIcon = {
                         Icon(imageVector = Icons.Filled.Search, contentDescription = null)
@@ -445,26 +462,35 @@ private fun ExerciseSummaryCard(
     onClick: () -> Unit,
     onToggleFavorite: () -> Unit,
 ) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick),
-        shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-        ),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
+    val muscleTint = when (exercise.primaryMuscle) {
+        MuscleGroup.CHEST, MuscleGroup.FRONT_DELTS, MuscleGroup.SIDE_DELTS, MuscleGroup.REAR_DELTS -> MaterialTheme.colorScheme.primary
+        MuscleGroup.UPPER_BACK, MuscleGroup.LATS, MuscleGroup.LOWER_BACK -> MaterialTheme.colorScheme.secondary
+        MuscleGroup.QUADS, MuscleGroup.HAMSTRINGS, MuscleGroup.GLUTES, MuscleGroup.CALVES, MuscleGroup.ADDUCTORS -> MaterialTheme.colorScheme.tertiary
+        MuscleGroup.BICEPS, MuscleGroup.TRICEPS, MuscleGroup.FOREARMS -> CadenceViolet
+        MuscleGroup.ABS, MuscleGroup.OBLIQUES, MuscleGroup.FULL_BODY -> CadenceTeal
+        MuscleGroup.CARDIO -> CadenceCoral
+    }
+
+    CadenceCard(
+        accentBorderTint = if (exercise.isFavorite) MaterialTheme.colorScheme.primary.copy(alpha = 0.4f) else null,
+        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
+        contentSpacing = 0.dp,
+        onClick = onClick,
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 14.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            Box(
+                modifier = Modifier
+                    .size(width = 4.dp, height = 42.dp)
+                    .clip(CircleShape)
+                    .background(muscleTint),
+            )
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -474,6 +500,7 @@ private fun ExerciseSummaryCard(
                     Text(
                         text = exercise.name,
                         style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f),
@@ -495,12 +522,12 @@ private fun ExerciseSummaryCard(
 
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(5.dp),
                 ) {
                     CadenceBadgePill(
                         text = stringResource(id = exercise.primaryMuscle.labelRes()),
-                        containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        containerColor = muscleTint.copy(alpha = 0.14f),
+                        contentColor = muscleTint,
                     )
                     CadenceBadgePill(
                         text = stringResource(id = exercise.trackingType.labelRes()),
@@ -524,7 +551,7 @@ private fun ExerciseSummaryCard(
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
             )
         }
     }

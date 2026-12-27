@@ -9,6 +9,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -16,13 +18,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -70,6 +75,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -98,10 +104,16 @@ import com.cadence.app.domain.model.WorkoutSession
 import com.cadence.app.domain.timer.RestTimerState
 import com.cadence.app.domain.usecase.PlateCalculatorUseCase
 import com.cadence.app.ui.components.CadenceBadgePill
+import com.cadence.app.ui.components.CadenceProgressBar
 import com.cadence.app.ui.components.ExercisePickerDialog
 import com.cadence.app.ui.components.ExerciseQuickOverviewDialog
 import com.cadence.app.ui.components.MuscleBreakdownSection
 import com.cadence.app.ui.model.labelRes
+import com.cadence.app.ui.theme.CadenceMonoLarge
+import com.cadence.app.ui.theme.CadenceMonoMedium
+import com.cadence.app.ui.theme.CadenceMonoSmall
+import com.cadence.app.ui.theme.cadenceSpecularBorder
+import com.cadence.app.ui.theme.isCadenceDarkTheme
 import java.time.Duration
 import java.time.Instant
 import kotlinx.coroutines.delay
@@ -492,21 +504,22 @@ private fun ActiveWorkoutLiveStatsBar(
         "%02d:%02d".format(minutes, seconds)
     }
 
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        tonalElevation = 1.dp,
+    val isDark = isCadenceDarkTheme()
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surfaceContainer),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 8.dp),
+                .padding(horizontal = 14.dp, vertical = 10.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Icon(
                     imageVector = Icons.Filled.Timer,
@@ -516,57 +529,66 @@ private fun ActiveWorkoutLiveStatsBar(
                 )
                 Text(
                     text = chronoText,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    style = CadenceMonoMedium,
+                    color = MaterialTheme.colorScheme.primary,
                     maxLines = 1,
                     softWrap = false,
                 )
             }
-            Surface(
-                onClick = onOpenMuscleSheet,
-                shape = RoundedCornerShape(16.dp),
-                color = if (workedMusclesCount > 0) {
-                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
-                } else {
-                    MaterialTheme.colorScheme.surfaceContainerHigh
-                },
+            val pillColor = if (workedMusclesCount > 0) {
+                MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerHigh
+            }
+            val pillBorder = if (workedMusclesCount > 0) {
+                MaterialTheme.colorScheme.primary.copy(alpha = 0.38f)
+            } else {
+                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
+            }
+            Row(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(pillColor)
+                    .border(1.dp, pillBorder, RoundedCornerShape(50))
+                    .clickable(onClick = onOpenMuscleSheet)
+                    .padding(horizontal = 11.dp, vertical = 5.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
             ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.AccessibilityNew,
-                        contentDescription = null,
-                        tint = if (workedMusclesCount > 0) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Text(
-                        text = if (workedMusclesCount > 0) "Muscles ($workedMusclesCount)" else "Muscles",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = if (workedMusclesCount > 0) {
-                            MaterialTheme.colorScheme.onPrimaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                        maxLines = 1,
-                        softWrap = false,
-                    )
-                }
+                Icon(
+                    imageVector = Icons.Outlined.AccessibilityNew,
+                    contentDescription = null,
+                    tint = if (workedMusclesCount > 0) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    modifier = Modifier.size(15.dp),
+                )
+                Text(
+                    text = if (workedMusclesCount > 0) "Muscles ($workedMusclesCount)" else "Muscles",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (workedMusclesCount > 0) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    maxLines = 1,
+                    softWrap = false,
+                )
             }
             Text(
                 text = "$completedSetsCount sér. • ${UnitFormatter.formatWeight(liveTonnageKg, weightUnit)}",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
+                style = CadenceMonoSmall,
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 softWrap = false,
             )
         }
+        HorizontalDivider(
+            color = if (isDark) androidx.compose.ui.graphics.Color.White.copy(alpha = 0.08f)
+            else MaterialTheme.colorScheme.outlineVariant,
+        )
     }
 }
 
@@ -622,16 +644,43 @@ private fun ExerciseLogCard(
         trackingType == ExerciseTrackingType.WEIGHTED_BODYWEIGHT ||
         trackingType == ExerciseTrackingType.ASSISTED_BODYWEIGHT
 
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-        ),
+    val allCompleted = log.sets.isNotEmpty() && log.sets.all { it.isCompleted }
+    val cardAccentColor = when {
+        allCompleted -> MaterialTheme.colorScheme.primary
+        log.supersetGroupId != null -> MaterialTheme.colorScheme.tertiary
+        else -> MaterialTheme.colorScheme.outlineVariant
+    }
+    val cardShape = RoundedCornerShape(20.dp)
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(cardShape)
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .border(
+                width = 1.dp,
+                brush = cadenceSpecularBorder(
+                    accentTint = if (allCompleted) MaterialTheme.colorScheme.primary else null,
+                ),
+                shape = cardShape,
+            ),
     ) {
-        Column(
-            modifier = Modifier.padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(IntrinsicSize.Min),
         ) {
+            Box(
+                modifier = Modifier
+                    .width(3.5.dp)
+                    .fillMaxHeight()
+                    .background(cardAccentColor),
+            )
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -974,6 +1023,7 @@ private fun ExerciseLogCard(
                     }
                 }
             }
+        }
         }
     }
 }
@@ -1431,14 +1481,20 @@ private fun ActiveWorkoutBottomBar(
     onAddExercise: () -> Unit,
     onFinish: () -> Unit,
 ) {
-    Surface(
-        tonalElevation = 4.dp,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    val isDark = isCadenceDarkTheme()
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surfaceContainer),
     ) {
+        HorizontalDivider(
+            color = if (isDark) androidx.compose.ui.graphics.Color.White.copy(alpha = 0.08f)
+            else MaterialTheme.colorScheme.outlineVariant,
+        )
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 10.dp),
+                .padding(horizontal = 14.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             when (timerState) {
@@ -1446,9 +1502,9 @@ private fun ActiveWorkoutBottomBar(
                     val progress = (timerState.remainingSeconds.toFloat() /
                         timerState.totalDurationSeconds.coerceAtLeast(1).toFloat())
                         .coerceIn(0f, 1f)
-                    LinearProgressIndicator(
-                        progress = { progress },
-                        modifier = Modifier.fillMaxWidth(),
+                    CadenceProgressBar(
+                        progress = progress,
+                        color = MaterialTheme.colorScheme.primary,
                     )
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -1466,17 +1522,19 @@ private fun ActiveWorkoutBottomBar(
                             )
                             Text(
                                 text = UnitFormatter.formatDuration(timerState.remainingSeconds),
-                                style = MaterialTheme.typography.titleLarge,
+                                style = CadenceMonoLarge,
                                 color = MaterialTheme.colorScheme.primary,
                             )
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             OutlinedButton(
                                 onClick = onAdd30s,
-                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                                shape = RoundedCornerShape(12.dp),
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                             ) {
                                 Text(
                                     text = stringResource(id = R.string.timer_action_add_30s),
+                                    style = MaterialTheme.typography.labelMedium,
                                     maxLines = 1,
                                     softWrap = false,
                                 )
@@ -1487,6 +1545,7 @@ private fun ActiveWorkoutBottomBar(
                             ) {
                                 Text(
                                     text = stringResource(id = R.string.timer_action_skip),
+                                    style = MaterialTheme.typography.labelMedium,
                                     maxLines = 1,
                                     softWrap = false,
                                 )
@@ -1506,13 +1565,18 @@ private fun ActiveWorkoutBottomBar(
                                 id = R.string.timer_idle_label,
                                 UnitFormatter.formatDuration(defaultRestSeconds),
                             ),
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = CadenceMonoSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         TextButton(onClick = onStartManualTimer) {
-                            Icon(imageVector = Icons.Filled.Timer, contentDescription = null)
+                            Icon(
+                                imageVector = Icons.Filled.Timer,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
                             Text(
                                 text = stringResource(id = R.string.timer_action_start),
+                                style = MaterialTheme.typography.labelMedium,
                                 modifier = Modifier.padding(start = 4.dp),
                             )
                         }
@@ -1528,12 +1592,14 @@ private fun ActiveWorkoutBottomBar(
                     onClick = onAddExercise,
                     modifier = Modifier
                         .weight(1f)
-                        .height(46.dp),
+                        .height(48.dp),
+                    shape = RoundedCornerShape(14.dp),
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                 ) {
                     Icon(imageVector = Icons.Filled.Add, contentDescription = null)
                     Text(
                         text = stringResource(id = R.string.workout_add_exercise),
+                        style = MaterialTheme.typography.labelLarge,
                         maxLines = 1,
                         softWrap = false,
                         overflow = TextOverflow.Ellipsis,
@@ -1544,11 +1610,13 @@ private fun ActiveWorkoutBottomBar(
                     onClick = onFinish,
                     modifier = Modifier
                         .weight(1f)
-                        .height(46.dp),
+                        .height(48.dp),
+                    shape = RoundedCornerShape(14.dp),
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                 ) {
                     Text(
                         text = stringResource(id = R.string.workout_finish),
+                        style = MaterialTheme.typography.labelLarge,
                         maxLines = 1,
                         softWrap = false,
                         overflow = TextOverflow.Ellipsis,

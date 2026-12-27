@@ -10,9 +10,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Replay
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -40,11 +41,14 @@ import com.cadence.app.core.model.WeightUnit
 import com.cadence.app.domain.model.Exercise
 import com.cadence.app.domain.model.SetLog
 import com.cadence.app.ui.components.CadenceBadgePill
-import com.cadence.app.ui.components.CadenceSingleLineButton
+import com.cadence.app.ui.components.CadenceCard
+import com.cadence.app.ui.components.CadencePrimaryCtaButton
+import com.cadence.app.ui.components.CadenceSectionHeader
 import com.cadence.app.ui.components.CadenceSingleLineOutlinedButton
 import com.cadence.app.ui.components.CadenceStatTile
 import com.cadence.app.ui.components.MuscleBreakdownSection
 import com.cadence.app.ui.model.labelRes
+import com.cadence.app.ui.theme.CadenceMonoSmall
 
 @Composable
 fun HistoryDetailScreen(
@@ -129,30 +133,20 @@ fun HistoryDetailScreen(
                 }
 
                 if (uiState.muscleVolume.isNotEmpty()) {
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                        ),
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(14.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp),
-                        ) {
-                            Text(
-                                text = "Répartition musculaire",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.primary,
-                            )
-                            MuscleBreakdownSection(
-                                muscleVolumes = uiState.muscleVolume,
-                            )
-                        }
+                    CadenceCard(contentSpacing = 12.dp) {
+                        CadenceSectionHeader(
+                            title = "Répartition musculaire",
+                            dotColor = MaterialTheme.colorScheme.primary,
+                        )
+                        MuscleBreakdownSection(
+                            muscleVolumes = uiState.muscleVolume,
+                        )
                     }
                 }
 
-                CadenceSingleLineButton(
+                CadencePrimaryCtaButton(
                     text = "Refaire cette séance",
+                    icon = Icons.Filled.Replay,
                     onClick = viewModel::repeatSession,
                 )
                 CadenceSingleLineOutlinedButton(
@@ -166,60 +160,62 @@ fun HistoryDetailScreen(
                         }
                         context.startActivity(Intent.createChooser(shareIntent, "Partager la séance"))
                     },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+
+                CadenceSectionHeader(
+                    title = "Détail des exercices",
+                    dotColor = MaterialTheme.colorScheme.secondary,
                 )
 
                 session.exerciseLogs.forEach { log ->
                     val exercise = uiState.exercisesById[log.exerciseId]
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                        ),
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(14.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                    CadenceCard(contentSpacing = 6.dp) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                            ) {
-                                Text(
-                                    text = exercise?.name ?: log.exerciseId,
-                                    style = MaterialTheme.typography.titleMedium,
-                                )
-                                if (log.isSkipped) {
-                                    Text(
-                                        text = stringResource(id = R.string.workout_badge_skipped),
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.tertiary,
-                                    )
-                                }
-                            }
-                            val metaParts = buildList {
-                                if (log.gripVariant.isNotBlank()) add(log.gripVariant)
-                                when (log.pulleyRatio) {
-                                    PulleyRatio.SINGLE_1_TO_1 -> add("Poulie 1:1")
-                                    PulleyRatio.DOUBLE_2_TO_1 -> add("Poulie 2:1")
-                                    null -> Unit
-                                }
-                                log.weightEntryModeOverride?.let { mode ->
-                                    add(stringResource(id = mode.labelRes()))
-                                }
-                            }
-                            if (metaParts.isNotEmpty()) {
-                                Text(
-                                    text = metaParts.joinToString(" • "),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.secondary,
+                            Text(
+                                text = exercise?.name ?: log.exerciseId,
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.weight(1f),
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            if (log.isSkipped) {
+                                CadenceBadgePill(
+                                    text = stringResource(id = R.string.workout_badge_skipped),
+                                    containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                                    contentColor = MaterialTheme.colorScheme.tertiary,
                                 )
                             }
-                            log.sets.filter { it.isCompleted }.forEach { setLog ->
-                                Text(
-                                    text = formatHistorySetLine(setLog, exercise, uiState.weightUnit),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                )
+                        }
+                        val metaParts = buildList {
+                            if (log.gripVariant.isNotBlank()) add(log.gripVariant)
+                            when (log.pulleyRatio) {
+                                PulleyRatio.SINGLE_1_TO_1 -> add("Poulie 1:1")
+                                PulleyRatio.DOUBLE_2_TO_1 -> add("Poulie 2:1")
+                                null -> Unit
                             }
+                            log.weightEntryModeOverride?.let { mode ->
+                                add(stringResource(id = mode.labelRes()))
+                            }
+                        }
+                        if (metaParts.isNotEmpty()) {
+                            Text(
+                                text = metaParts.joinToString(" • "),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.secondary,
+                            )
+                        }
+                        log.sets.filter { it.isCompleted }.forEach { setLog ->
+                            Text(
+                                text = formatHistorySetLine(setLog, exercise, uiState.weightUnit),
+                                style = CadenceMonoSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                         }
                     }
                 }

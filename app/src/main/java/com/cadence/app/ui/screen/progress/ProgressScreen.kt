@@ -68,6 +68,7 @@ import com.cadence.app.domain.usecase.EnduranceRecordsSummary
 import com.cadence.app.domain.usecase.TrainingLoadStatus
 import com.cadence.app.domain.usecase.TrainingLoadSummary
 import com.cadence.app.ui.components.CadenceCard
+import com.cadence.app.ui.components.CadencePillTabs
 import com.cadence.app.ui.components.CadenceProgressBar
 import com.cadence.app.ui.components.CadenceStatTile
 import com.cadence.app.ui.model.labelRes
@@ -92,23 +93,16 @@ fun ProgressScreen(
     var selectedTab by remember { mutableIntStateOf(0) }
 
     Column(modifier = modifier.fillMaxSize()) {
-        TabRow(selectedTabIndex = selectedTab) {
-            Tab(
-                selected = selectedTab == 0,
-                onClick = { selectedTab = 0 },
-                text = { Text(text = stringResource(id = R.string.progress_tab_exercises)) },
-            )
-            Tab(
-                selected = selectedTab == 1,
-                onClick = { selectedTab = 1 },
-                text = { Text(text = stringResource(id = R.string.progress_tab_volume)) },
-            )
-            Tab(
-                selected = selectedTab == 2,
-                onClick = { selectedTab = 2 },
-                text = { Text(text = stringResource(id = R.string.progress_tab_body)) },
-            )
-        }
+        CadencePillTabs(
+            tabs = listOf(
+                stringResource(id = R.string.progress_tab_exercises),
+                stringResource(id = R.string.progress_tab_volume),
+                stringResource(id = R.string.progress_tab_body),
+            ),
+            selectedIndex = selectedTab,
+            onSelect = { selectedTab = it },
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+        )
 
         when (selectedTab) {
             0 -> ExercisesProgressTab(
