@@ -3,6 +3,7 @@ package com.cadence.app.ui.screen.workout
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.cadence.app.core.format.UnitFormatter
+import com.cadence.app.core.model.ExerciseTrackingType
 import com.cadence.app.core.model.MuscleGroup
 import com.cadence.app.core.model.OneRmFormula
 import com.cadence.app.core.model.PulleyRatio
@@ -27,12 +28,16 @@ import com.cadence.app.domain.repository.PersonalRecordRepository
 import com.cadence.app.domain.repository.RoutineRepository
 import com.cadence.app.domain.repository.WorkoutRepository
 import com.cadence.app.domain.timer.RestTimerState
+import com.cadence.app.domain.usecase.CardioField
+import com.cadence.app.domain.usecase.CardioMetricsCalculator
 import com.cadence.app.domain.usecase.DetectRoutineModificationsUseCase
 import com.cadence.app.domain.usecase.EffectiveWeightCalculator
+import com.cadence.app.domain.usecase.ExerciseSetupHelper
 import com.cadence.app.domain.usecase.FilterExercisesUseCase
 import com.cadence.app.domain.usecase.OneRmCalculator
 import com.cadence.app.domain.usecase.PlateBreakdown
 import com.cadence.app.domain.usecase.PlateCalculatorUseCase
+import com.cadence.app.domain.usecase.PropagateSetValuesUseCase
 import com.cadence.app.domain.usecase.SessionTypeInferrer
 import com.cadence.app.domain.usecase.SuggestSimilarExercisesUseCase
 import com.cadence.app.domain.usecase.VolumeCalculator
@@ -56,8 +61,16 @@ enum class KeypadField {
     WEIGHT,
     REPS,
     REPS_RIGHT,
+    RIR,
+    RIR_RIGHT,
     DURATION_SECONDS,
+    DURATION_MINUTES,
     DISTANCE_METERS,
+    DISTANCE_KM,
+    INCLINE_PERCENT,
+    AVG_SPEED_KMH,
+    MACHINE_CALORIES,
+    AVG_HEART_RATE,
 }
 
 data class KeypadTarget(
@@ -66,6 +79,10 @@ data class KeypadTarget(
     val title: String,
     val initialText: String,
     val allowDecimal: Boolean,
+    val nextStepLabel: String? = null,
+    val currentRir: Int? = null,
+    val stepIndex: Int? = null,
+    val unitSuffix: String? = null,
 )
 
 data class ActiveWorkoutUiState(
@@ -109,6 +126,7 @@ class ActiveWorkoutViewModel @Inject constructor(
     private val oneRmCalculator: OneRmCalculator,
     private val volumeCalculator: VolumeCalculator,
     private val sessionTypeInferrer: SessionTypeInferrer,
+    private val propagateSetValuesUseCase: PropagateSetValuesUseCase,
     private val autoBackupManager: AutoBackupManager,
 ) : ViewModel() {
 
@@ -243,7 +261,12 @@ class ActiveWorkoutViewModel @Inject constructor(
     fun addExercise(exerciseId: String) {
         val state = uiState.value
         val session = state.session ?: return
-        val defaultSets = state.preferences.defaultSetsPerExercise.coerceIn(1, 5)
+        val exercise = state.exercisesById[exerciseId]
+        val defaultSets = if (ExerciseSetupHelper.isCardioBlockExercise(exercise)) {
+            1
+        } else {
+            state.preferences.defaultSetsPerExercise.coerceIn(1, 5)
+        }
         viewModelScope.launch {
             workoutRepository.addExerciseToSession(
                 sessionId = session.id,
@@ -255,7 +278,13 @@ class ActiveWorkoutViewModel @Inject constructor(
     }
 
     fun replaceExercise(exerciseLogId: String, newExerciseId: String) {
-        val defaultSets = uiState.value.preferences.defaultSetsPerExercise.coerceIn(1, 5)
+        val state = uiState.value
+        val exercise = state.exercisesById[newExerciseId]
+        val defaultSets = if (ExerciseSetupHelper.isCardioBlockExercise(exercise)) {
+            1
+        } else {
+            state.preferences.defaultSetsPerExercise.coerceIn(1, 5)
+        }
         viewModelScope.launch {
             workoutRepository.replaceExerciseInLog(
                 exerciseLogId = exerciseLogId,
@@ -333,6 +362,10 @@ class ActiveWorkoutViewModel @Inject constructor(
                 weightKg = lastSet?.weightKg,
                 durationSeconds = lastSet?.durationSeconds,
                 distanceMeters = lastSet?.distanceMeters,
+                inclinePercent = lastSet?.inclinePercent,
+                avgSpeedKmh = lastSet?.avgSpeedKmh,
+                machineCalories = lastSet?.machineCalories,
+                avgHeartRate = lastSet?.avgHeartRate,
                 rir = lastSet?.rir,
                 rirRight = lastSet?.rirRight,
                 isCompleted = false,
@@ -349,8 +382,9 @@ class ActiveWorkoutViewModel @Inject constructor(
 
     fun adjustWeight(setLog: SetLog, deltaKg: Double) {
         val next = ((setLog.weightKg ?: 0.0) + deltaKg).coerceAtLeast(0.0)
+        val updated = setLog.copy(weightKg = next)
         viewModelScope.launch {
-            workoutRepository.upsertSetLog(setLog.copy(weightKg = next))
+            upsertAndPropagate(updated = updated, propagateWeight = true)
         }
     }
 
@@ -363,6 +397,7 @@ class ActiveWorkoutViewModel @Inject constructor(
             } else {
                 workoutRepository.upsertSetLog(updated)
             }
+            propagateToSubsequentSets(updated = updated, propagateReps = true)
         }
     }
 
@@ -376,6 +411,7 @@ class ActiveWorkoutViewModel @Inject constructor(
             } else {
                 workoutRepository.upsertSetLog(updated)
             }
+            propagateToSubsequentSets(updated = updated, propagateRepsRight = true)
         }
     }
 
@@ -467,24 +503,41 @@ class ActiveWorkoutViewModel @Inject constructor(
 
     fun toggleSetCompleted(setLog: SetLog, exerciseName: String) {
         val newCompleted = !setLog.isCompleted
+        val exercise = exerciseForLog(setLog.exerciseLogId)
+        val isCardio = ExerciseSetupHelper.isCardioBlockExercise(exercise)
+        val updated = setLog.copy(
+            isCompleted = newCompleted,
+            completedAt = if (newCompleted) Instant.now() else null,
+        )
         viewModelScope.launch {
-            workoutRepository.upsertSetLog(
-                setLog.copy(
-                    isCompleted = newCompleted,
-                    completedAt = if (newCompleted) Instant.now() else null,
-                ),
-            )
-            if (newCompleted && setLog.setType != SetType.WARMUP) {
-                restTimerController.start(
-                    durationSeconds = uiState.value.preferences.defaultRestSeconds,
-                    exerciseName = exerciseName,
+            workoutRepository.upsertSetLog(updated)
+            if (newCompleted && !isCardio) {
+                propagateToSubsequentSets(
+                    updated = updated,
+                    propagateWeight = updated.weightKg != null,
+                    propagateReps = updated.reps != null,
+                    propagateRepsRight = updated.repsRight != null,
                 )
+                if (setLog.setType != SetType.WARMUP) {
+                    restTimerController.start(
+                        durationSeconds = uiState.value.preferences.defaultRestSeconds,
+                        exerciseName = exerciseName,
+                    )
+                }
             }
         }
     }
 
     fun openKeypad(setLog: SetLog, field: KeypadField, title: String) {
         val weightUnit = uiState.value.preferences.weightUnit
+        val exercise = exerciseForLog(setLog.exerciseLogId)
+        val tracking = exercise?.trackingType ?: ExerciseTrackingType.WEIGHT_REPS
+        val hasReps = tracking == ExerciseTrackingType.WEIGHT_REPS ||
+            tracking == ExerciseTrackingType.BODYWEIGHT_REPS ||
+            tracking == ExerciseTrackingType.WEIGHTED_BODYWEIGHT ||
+            tracking == ExerciseTrackingType.ASSISTED_BODYWEIGHT
+        val isStrengthRirFlow = hasReps && !ExerciseSetupHelper.isCardioBlockExercise(exercise)
+
         val initialText = when (field) {
             KeypadField.WEIGHT -> {
                 val kg = setLog.weightKg
@@ -504,10 +557,54 @@ class ActiveWorkoutViewModel @Inject constructor(
                 UnitFormatter.formatDecimal(it, 1).replace(',', '.')
             } ?: ""
 
+            KeypadField.RIR -> setLog.rir?.toString().orEmpty()
+            KeypadField.RIR_RIGHT -> setLog.rirRight?.toString().orEmpty()
+
             KeypadField.DURATION_SECONDS -> setLog.durationSeconds?.toString() ?: ""
+            KeypadField.DURATION_MINUTES -> setLog.durationSeconds?.let {
+                UnitFormatter.formatDecimal(it / 60.0, 1).replace(',', '.')
+            } ?: ""
+
             KeypadField.DISTANCE_METERS -> setLog.distanceMeters?.let {
                 UnitFormatter.formatDecimal(it, 1).replace(',', '.')
             } ?: ""
+
+            KeypadField.DISTANCE_KM -> setLog.distanceMeters?.let {
+                UnitFormatter.formatDecimal(it / 1000.0, 2).replace(',', '.')
+            } ?: ""
+
+            KeypadField.INCLINE_PERCENT -> setLog.inclinePercent?.let {
+                UnitFormatter.formatDecimal(it, 1).replace(',', '.')
+            } ?: ""
+
+            KeypadField.AVG_SPEED_KMH -> setLog.avgSpeedKmh?.let {
+                UnitFormatter.formatDecimal(it, 1).replace(',', '.')
+            } ?: ""
+
+            KeypadField.MACHINE_CALORIES -> setLog.machineCalories?.toString() ?: ""
+            KeypadField.AVG_HEART_RATE -> setLog.avgHeartRate?.toString() ?: ""
+        }
+
+        val (stepIndex, nextStepLabel) = when (field) {
+            KeypadField.WEIGHT -> if (isStrengthRirFlow) 0 to "Suivant → Reps" else null to null
+            KeypadField.REPS -> if (isStrengthRirFlow) 1 to "Suivant → RIR" else null to null
+            KeypadField.REPS_RIGHT -> if (isStrengthRirFlow) 1 to "Suivant → RIR D" else null to null
+            KeypadField.RIR -> 2 to null
+            KeypadField.RIR_RIGHT -> 2 to null
+            else -> null to null
+        }
+
+        val unitSuffix = when (field) {
+            KeypadField.WEIGHT -> if (weightUnit == WeightUnit.LBS) "lbs" else "kg"
+            KeypadField.DURATION_MINUTES -> "min"
+            KeypadField.DURATION_SECONDS -> "s"
+            KeypadField.DISTANCE_KM -> "km"
+            KeypadField.DISTANCE_METERS -> "m"
+            KeypadField.INCLINE_PERCENT -> "%"
+            KeypadField.AVG_SPEED_KMH -> "km/h"
+            KeypadField.MACHINE_CALORIES -> "kcal"
+            KeypadField.AVG_HEART_RATE -> "bpm"
+            else -> null
         }
 
         keypadTargetState.value = KeypadTarget(
@@ -515,10 +612,24 @@ class ActiveWorkoutViewModel @Inject constructor(
             field = field,
             title = title,
             initialText = initialText,
-            allowDecimal = field == KeypadField.WEIGHT ||
-                field == KeypadField.REPS ||
-                field == KeypadField.REPS_RIGHT ||
-                field == KeypadField.DISTANCE_METERS,
+            allowDecimal = field in setOf(
+                KeypadField.WEIGHT,
+                KeypadField.REPS,
+                KeypadField.REPS_RIGHT,
+                KeypadField.DURATION_MINUTES,
+                KeypadField.DISTANCE_METERS,
+                KeypadField.DISTANCE_KM,
+                KeypadField.INCLINE_PERCENT,
+                KeypadField.AVG_SPEED_KMH,
+            ),
+            nextStepLabel = nextStepLabel,
+            currentRir = when (field) {
+                KeypadField.RIR -> setLog.rir
+                KeypadField.RIR_RIGHT -> setLog.rirRight
+                else -> null
+            },
+            stepIndex = stepIndex,
+            unitSuffix = unitSuffix,
         )
     }
 
@@ -526,14 +637,24 @@ class ActiveWorkoutViewModel @Inject constructor(
         keypadTargetState.value = null
     }
 
-    fun commitKeypadValue(rawText: String) {
+    fun commitKeypadValue(rawText: String, advanceToNext: Boolean = true) {
         val target = keypadTargetState.value ?: return
-        keypadTargetState.value = null
-
         val normalized = rawText.replace(',', '.').trim()
         val weightUnit = uiState.value.preferences.weightUnit
         val original = target.setLog
+        val exercise = exerciseForLog(original.exerciseLogId)
+        val isCardio = ExerciseSetupHelper.isCardioBlockExercise(exercise)
+        val tracking = exercise?.trackingType ?: ExerciseTrackingType.WEIGHT_REPS
+        val hasReps = tracking == ExerciseTrackingType.WEIGHT_REPS ||
+            tracking == ExerciseTrackingType.BODYWEIGHT_REPS ||
+            tracking == ExerciseTrackingType.WEIGHTED_BODYWEIGHT ||
+            tracking == ExerciseTrackingType.ASSISTED_BODYWEIGHT
+        val isStrengthRirFlow = hasReps && !isCardio
+
         var shouldAutoComplete = false
+        var propagateWeight = false
+        var propagateReps = false
+        var propagateRepsRight = false
 
         val updated = when (target.field) {
             KeypadField.WEIGHT -> {
@@ -543,32 +664,156 @@ class ActiveWorkoutViewModel @Inject constructor(
                 } else {
                     parsed
                 }
+                propagateWeight = kg != null
                 original.copy(weightKg = kg)
             }
 
             KeypadField.REPS -> {
                 val parsed = normalized.toDoubleOrNull()?.coerceAtLeast(0.0)
                 shouldAutoComplete = parsed != null && parsed > 0.0
+                propagateReps = parsed != null
                 original.copy(reps = parsed)
             }
 
             KeypadField.REPS_RIGHT -> {
                 val parsed = normalized.toDoubleOrNull()?.coerceAtLeast(0.0)
                 shouldAutoComplete = parsed != null && parsed > 0.0
+                propagateRepsRight = parsed != null
                 original.copy(repsRight = parsed)
+            }
+
+            KeypadField.RIR, KeypadField.RIR_RIGHT -> {
+                keypadTargetState.value = null
+                return
             }
 
             KeypadField.DURATION_SECONDS -> original.copy(
                 durationSeconds = normalized.toIntOrNull()?.coerceAtLeast(0),
-            )
+            ).let { CardioMetricsCalculator.deriveMissingMetrics(it, CardioField.DURATION) }
+
+            KeypadField.DURATION_MINUTES -> {
+                val mins = normalized.toDoubleOrNull()?.coerceAtLeast(0.0)
+                val secs = mins?.let { kotlin.math.round(it * 60.0).toInt() }
+                original.copy(durationSeconds = secs)
+                    .let { CardioMetricsCalculator.deriveMissingMetrics(it, CardioField.DURATION) }
+            }
 
             KeypadField.DISTANCE_METERS -> original.copy(
                 distanceMeters = normalized.toDoubleOrNull()?.coerceAtLeast(0.0),
+            ).let { CardioMetricsCalculator.deriveMissingMetrics(it, CardioField.DISTANCE) }
+
+            KeypadField.DISTANCE_KM -> {
+                val km = normalized.toDoubleOrNull()?.coerceAtLeast(0.0)
+                original.copy(distanceMeters = km?.let { it * 1000.0 })
+                    .let { CardioMetricsCalculator.deriveMissingMetrics(it, CardioField.DISTANCE) }
+            }
+
+            KeypadField.INCLINE_PERCENT -> original.copy(
+                inclinePercent = normalized.toDoubleOrNull()?.coerceIn(0.0, 45.0),
             )
+
+            KeypadField.AVG_SPEED_KMH -> original.copy(
+                avgSpeedKmh = normalized.toDoubleOrNull()?.coerceIn(0.0, 60.0),
+            ).let { CardioMetricsCalculator.deriveMissingMetrics(it, CardioField.SPEED) }
+
+            KeypadField.MACHINE_CALORIES -> original.copy(
+                machineCalories = normalized.toIntOrNull()?.coerceAtLeast(0),
+            )
+
+            KeypadField.AVG_HEART_RATE -> original.copy(
+                avgHeartRate = normalized.toIntOrNull()?.coerceIn(30, 240),
+            )
+        }
+
+        val persisted = if (shouldAutoComplete && !original.isCompleted) {
+            updated.copy(isCompleted = true, completedAt = Instant.now())
+        } else {
+            updated
+        }
+
+        // Advance seamlessly inside the same sheet when chaining Poids -> Reps -> RIR
+        if (advanceToNext && isStrengthRirFlow) {
+            when (target.field) {
+                KeypadField.WEIGHT -> {
+                    val hasSplit = persisted.repsRight != null || persisted.rirRight != null
+                    openKeypad(
+                        setLog = persisted,
+                        field = KeypadField.REPS,
+                        title = if (hasSplit) "Répétitions (Gauche)" else "Répétitions",
+                    )
+                }
+
+                KeypadField.REPS -> {
+                    val hasSplit = persisted.repsRight != null || persisted.rirRight != null
+                    openKeypad(
+                        setLog = persisted,
+                        field = KeypadField.RIR,
+                        title = if (hasSplit) "RIR (Gauche)" else "RIR (Répétitions en réserve)",
+                    )
+                }
+
+                KeypadField.REPS_RIGHT -> {
+                    openKeypad(
+                        setLog = persisted,
+                        field = KeypadField.RIR_RIGHT,
+                        title = "RIR (Droite)",
+                    )
+                }
+
+                else -> keypadTargetState.value = null
+            }
+        } else {
+            keypadTargetState.value = null
         }
 
         viewModelScope.launch {
             if (shouldAutoComplete) {
+                maybeAutoCompleteAndStartRest(original = original, updated = updated)
+            } else {
+                workoutRepository.upsertSetLog(updated)
+            }
+            if (propagateWeight || propagateReps || propagateRepsRight) {
+                propagateToSubsequentSets(
+                    updated = persisted,
+                    propagateWeight = propagateWeight,
+                    propagateReps = propagateReps,
+                    propagateRepsRight = propagateRepsRight,
+                )
+            }
+        }
+    }
+
+    fun commitKeypadRir(rir: Int?) {
+        val target = keypadTargetState.value ?: return
+        val original = target.setLog
+        val updated = when (target.field) {
+            KeypadField.RIR -> original.copy(rir = rir)
+            KeypadField.RIR_RIGHT -> original.copy(rirRight = rir)
+            else -> {
+                keypadTargetState.value = null
+                return
+            }
+        }
+
+        val hasSplit = updated.repsRight != null || updated.rirRight != null
+        val persisted = if (rir != null && !original.isCompleted) {
+            updated.copy(isCompleted = true, completedAt = Instant.now())
+        } else {
+            updated
+        }
+
+        if (target.field == KeypadField.RIR && hasSplit) {
+            openKeypad(
+                setLog = persisted,
+                field = KeypadField.REPS_RIGHT,
+                title = "Répétitions (Droite)",
+            )
+        } else {
+            keypadTargetState.value = null
+        }
+
+        viewModelScope.launch {
+            if (rir != null) {
                 maybeAutoCompleteAndStartRest(original = original, updated = updated)
             } else {
                 workoutRepository.upsertSetLog(updated)
@@ -701,7 +946,45 @@ class ActiveWorkoutViewModel @Inject constructor(
         }
     }
 
+    private suspend fun upsertAndPropagate(
+        updated: SetLog,
+        propagateWeight: Boolean = false,
+        propagateReps: Boolean = false,
+        propagateRepsRight: Boolean = false,
+    ) {
+        workoutRepository.upsertSetLog(updated)
+        propagateToSubsequentSets(
+            updated = updated,
+            propagateWeight = propagateWeight,
+            propagateReps = propagateReps,
+            propagateRepsRight = propagateRepsRight,
+        )
+    }
+
+    private suspend fun propagateToSubsequentSets(
+        updated: SetLog,
+        propagateWeight: Boolean = false,
+        propagateReps: Boolean = false,
+        propagateRepsRight: Boolean = false,
+    ) {
+        val log = uiState.value.session?.exerciseLogs
+            ?.firstOrNull { it.id == updated.exerciseLogId }
+            ?: return
+        val changed = propagateSetValuesUseCase(
+            allSets = log.sets,
+            editedSet = updated,
+            propagateWeight = propagateWeight,
+            propagateReps = propagateReps,
+            propagateRepsRight = propagateRepsRight,
+        )
+        changed.forEach { set ->
+            workoutRepository.upsertSetLog(set)
+        }
+    }
+
     private suspend fun maybeAutoCompleteAndStartRest(original: SetLog, updated: SetLog) {
+        val exercise = exerciseForLog(updated.exerciseLogId)
+        val isCardio = ExerciseSetupHelper.isCardioBlockExercise(exercise)
         if (!original.isCompleted) {
             workoutRepository.upsertSetLog(
                 updated.copy(
@@ -709,10 +992,10 @@ class ActiveWorkoutViewModel @Inject constructor(
                     completedAt = Instant.now(),
                 ),
             )
-            if (updated.setType != SetType.WARMUP) {
+            if (updated.setType != SetType.WARMUP && !isCardio) {
                 restTimerController.start(
                     durationSeconds = uiState.value.preferences.defaultRestSeconds,
-                    exerciseName = exerciseNameFor(updated.exerciseLogId),
+                    exerciseName = exercise?.name.orEmpty(),
                 )
             }
         } else {
@@ -720,11 +1003,14 @@ class ActiveWorkoutViewModel @Inject constructor(
         }
     }
 
-    private fun exerciseNameFor(exerciseLogId: String): String {
+    private fun exerciseForLog(exerciseLogId: String): Exercise? {
         val state = uiState.value
-        val log = state.session?.exerciseLogs?.firstOrNull { it.id == exerciseLogId } ?: return ""
-        return state.exercisesById[log.exerciseId]?.name.orEmpty()
+        val log = state.session?.exerciseLogs?.firstOrNull { it.id == exerciseLogId } ?: return null
+        return state.exercisesById[log.exerciseId]
     }
+
+    private fun exerciseNameFor(exerciseLogId: String): String =
+        exerciseForLog(exerciseLogId)?.name.orEmpty()
 
     private fun loadPreviousPerformance(exerciseId: String) {
         if (exerciseId in prevPerfCache.value) return

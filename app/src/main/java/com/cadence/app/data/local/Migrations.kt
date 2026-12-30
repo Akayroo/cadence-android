@@ -606,4 +606,13 @@ object CadenceMigrations {
             }
         }
     }
+
+    val MIGRATION_10_11: Migration = object : Migration(10, 11) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE `set_logs` ADD COLUMN `incline_percent` REAL")
+            db.execSQL("ALTER TABLE `set_logs` ADD COLUMN `avg_speed_kmh` REAL")
+            db.execSQL("ALTER TABLE `set_logs` ADD COLUMN `machine_calories` INTEGER")
+            db.execSQL("ALTER TABLE `set_logs` ADD COLUMN `avg_heart_rate` INTEGER")
+        }
+    }
 }

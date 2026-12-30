@@ -186,11 +186,9 @@ fun ExercisePickerDialog(
                 }
 
                 AnimatedVisibility(visible = mapVisible) {
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                        ),
+                    CadenceCard(
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp),
+                        contentSpacing = 0.dp,
                     ) {
                         InteractiveMuscleSelectorMap(
                             selectedMuscle = selectedMuscle,
@@ -200,8 +198,7 @@ fun ExercisePickerDialog(
                                     showMuscleMap = false
                                 }
                             },
-                            figureHeight = 165.dp,
-                            modifier = Modifier.padding(12.dp),
+                            figureHeight = 250.dp,
                         )
                     }
                 }

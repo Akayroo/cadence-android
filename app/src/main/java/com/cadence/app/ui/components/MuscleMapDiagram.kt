@@ -74,7 +74,7 @@ fun MuscleMapDiagram(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         BodyMuscleFigures(
-            figureHeight = 210.dp,
+            figureHeight = 240.dp,
             silhouetteFill = silhouetteFill,
             outlineColor = outlineColor,
             colorFor = { groups -> colorFor(*groups) },
@@ -148,7 +148,7 @@ fun MuscleIntensityMap(
 fun MuscleBreakdownSection(
     muscleVolumes: Map<MuscleGroup, Double>,
     modifier: Modifier = Modifier,
-    figureHeight: Dp = 180.dp,
+    figureHeight: Dp = 240.dp,
     maxListItems: Int = 8,
 ) {
     val entries = muscleVolumes
@@ -216,7 +216,7 @@ fun InteractiveMuscleSelectorMap(
     selectedMuscle: MuscleGroup?,
     onSelectMuscle: (MuscleGroup?) -> Unit,
     modifier: Modifier = Modifier,
-    figureHeight: Dp = 185.dp,
+    figureHeight: Dp = 240.dp,
 ) {
     val primaryColor = MaterialTheme.colorScheme.primary
     val baseMuscleColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.85f)

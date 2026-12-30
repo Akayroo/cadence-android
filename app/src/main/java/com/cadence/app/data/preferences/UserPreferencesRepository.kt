@@ -55,6 +55,7 @@ class UserPreferencesRepository @Inject constructor(
                 workoutReminderEnabled = preferences[KEY_WORKOUT_REMINDER_ENABLED] ?: false,
                 workoutReminderHour = (preferences[KEY_WORKOUT_REMINDER_HOUR] ?: 18).coerceIn(0, 23),
                 workoutReminderMinute = (preferences[KEY_WORKOUT_REMINDER_MINUTE] ?: 0).coerceIn(0, 59),
+                autoSyncHealthConnectOnLaunch = preferences[KEY_AUTO_SYNC_HEALTH_CONNECT] ?: true,
                 aiMode = preferences[KEY_AI_MODE]
                     ?.let { raw -> runCatching { AiMode.valueOf(raw) }.getOrNull() }
                     ?: AiMode.DISABLED,
@@ -189,6 +190,12 @@ class UserPreferencesRepository @Inject constructor(
         }
     }
 
+    suspend fun setAutoSyncHealthConnectOnLaunch(enabled: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[KEY_AUTO_SYNC_HEALTH_CONNECT] = enabled
+        }
+    }
+
     private fun parsePlates(raw: String?): List<Double> {
         if (raw.isNullOrBlank()) return UserPreferences.DEFAULT_AVAILABLE_PLATES_KG
         return raw.split(",")
@@ -217,6 +224,7 @@ class UserPreferencesRepository @Inject constructor(
         val KEY_WORKOUT_REMINDER_ENABLED = booleanPreferencesKey("workout_reminder_enabled")
         val KEY_WORKOUT_REMINDER_HOUR = intPreferencesKey("workout_reminder_hour")
         val KEY_WORKOUT_REMINDER_MINUTE = intPreferencesKey("workout_reminder_minute")
+        val KEY_AUTO_SYNC_HEALTH_CONNECT = booleanPreferencesKey("auto_sync_health_connect_on_launch")
         val KEY_AI_MODE = stringPreferencesKey("ai_mode")
         val KEY_AI_CLOUD_API_KEY = stringPreferencesKey("ai_cloud_api_key")
         val KEY_AI_CLOUD_MODEL = stringPreferencesKey("ai_cloud_model")

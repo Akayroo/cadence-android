@@ -242,7 +242,7 @@ fun ExerciseListScreen(
                         onSelectMuscle = { muscle ->
                             viewModel.selectMuscleGroup(muscle)
                         },
-                        figureHeight = 165.dp,
+                        figureHeight = 250.dp,
                         modifier = Modifier.padding(12.dp),
                     )
                 }

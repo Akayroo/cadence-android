@@ -27,7 +27,10 @@ import java.time.ZoneId
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.withContext
 
 enum class HealthConnectAvailability {
     AVAILABLE,
@@ -42,6 +45,10 @@ class HealthConnectManager @Inject constructor(
     private val dailyCheckInRepository: DailyCheckInRepository,
     private val bodyMetricRepository: BodyMetricRepository,
 ) {
+
+    private val syncMutex = Mutex()
+    @Volatile
+    private var lastAutoSyncAtMillis: Long = 0L
 
     val requiredPermissions: Set<String> = setOf(
         HealthPermission.getReadPermission(ExerciseSessionRecord::class),
@@ -60,9 +67,31 @@ class HealthConnectManager @Inject constructor(
 
     suspend fun hasAllPermissions(): Boolean {
         if (checkAvailability() != HealthConnectAvailability.AVAILABLE) return false
-        val client = HealthConnectClient.getOrCreate(context)
-        val granted = client.permissionController.getGrantedPermissions()
-        return granted.containsAll(requiredPermissions)
+        return runCatching {
+            val client = HealthConnectClient.getOrCreate(context)
+            val granted = client.permissionController.getGrantedPermissions()
+            granted.containsAll(requiredPermissions)
+        }.getOrDefault(false)
+    }
+
+    suspend fun syncOnAppOpenIfAuthorized(
+        days: Long = 7L,
+        minIntervalMillis: Long = 30_000L,
+    ): Result<GarminSyncSummary>? = withContext(Dispatchers.IO) {
+        val nowMillis = System.currentTimeMillis()
+        if (nowMillis - lastAutoSyncAtMillis < minIntervalMillis) return@withContext null
+        if (!syncMutex.tryLock()) return@withContext null
+        try {
+            if (checkAvailability() != HealthConnectAvailability.AVAILABLE) return@withContext null
+            if (!hasAllPermissions()) return@withContext null
+            val result = syncLastDays(days)
+            if (result.isSuccess) {
+                lastAutoSyncAtMillis = System.currentTimeMillis()
+            }
+            result
+        } finally {
+            syncMutex.unlock()
+        }
     }
 
     suspend fun syncLastDays(days: Long = 14L): Result<GarminSyncSummary> = runCatching {

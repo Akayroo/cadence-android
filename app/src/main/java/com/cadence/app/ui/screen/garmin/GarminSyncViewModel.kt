@@ -9,6 +9,7 @@ import com.cadence.app.data.garmin.FitActivityParser
 import com.cadence.app.data.garmin.GpxActivityParser
 import com.cadence.app.data.garmin.HealthConnectAvailability
 import com.cadence.app.data.garmin.HealthConnectManager
+import com.cadence.app.data.preferences.UserPreferencesRepository
 import com.cadence.app.domain.model.GarminSyncSummary
 import com.cadence.app.domain.model.ImportedActivity
 import com.cadence.app.domain.model.WorkoutSession
@@ -35,6 +36,7 @@ data class PendingSessionMatch(
 data class GarminSyncUiState(
     val healthConnectAvailability: HealthConnectAvailability = HealthConnectAvailability.NOT_SUPPORTED,
     val hasHealthConnectPermissions: Boolean = false,
+    val autoSyncOnLaunch: Boolean = true,
     val isSyncing: Boolean = false,
     val pendingMatch: PendingSessionMatch? = null,
 )
@@ -53,6 +55,7 @@ class GarminSyncViewModel @Inject constructor(
     private val gpxActivityParser: GpxActivityParser,
     private val healthConnectManager: HealthConnectManager,
     private val workoutRepository: WorkoutRepository,
+    private val preferencesRepository: UserPreferencesRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(GarminSyncUiState())
@@ -66,6 +69,17 @@ class GarminSyncViewModel @Inject constructor(
 
     init {
         refreshHealthConnectStatus()
+        viewModelScope.launch {
+            preferencesRepository.userPreferences.collect { prefs ->
+                _uiState.update { it.copy(autoSyncOnLaunch = prefs.autoSyncHealthConnectOnLaunch) }
+            }
+        }
+    }
+
+    fun setAutoSyncOnLaunch(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.setAutoSyncHealthConnectOnLaunch(enabled)
+        }
     }
 
     fun refreshHealthConnectStatus() {

@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -37,6 +38,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.MoreVert
@@ -102,6 +104,7 @@ import com.cadence.app.domain.model.PreviousExercisePerformance
 import com.cadence.app.domain.model.SetLog
 import com.cadence.app.domain.model.WorkoutSession
 import com.cadence.app.domain.timer.RestTimerState
+import com.cadence.app.domain.usecase.ExerciseSetupHelper
 import com.cadence.app.domain.usecase.PlateCalculatorUseCase
 import com.cadence.app.ui.components.CadenceBadgePill
 import com.cadence.app.ui.components.CadenceProgressBar
@@ -356,6 +359,7 @@ fun ActiveWorkoutScreen(
             target = target,
             onDismiss = viewModel::dismissKeypad,
             onCommit = viewModel::commitKeypadValue,
+            onCommitRir = viewModel::commitKeypadRir,
         )
     }
 
@@ -373,14 +377,16 @@ fun ActiveWorkoutScreen(
         ModalBottomSheet(
             onDismissRequest = { showMuscleSheet = false },
             sheetState = sheetState,
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .fillMaxHeight(0.92f)
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp)
-                    .padding(bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                    .padding(bottom = 28.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 Text(
                     text = "Répartition musculaire (en direct)",
@@ -389,6 +395,8 @@ fun ActiveWorkoutScreen(
                 )
                 MuscleBreakdownSection(
                     muscleVolumes = uiState.liveMuscleVolume,
+                    figureHeight = 320.dp,
+                    maxListItems = 16,
                 )
             }
         }
@@ -632,17 +640,23 @@ private fun ExerciseLogCard(
     var showGripMenu by remember { mutableStateOf(false) }
 
     val effectiveMode = log.weightEntryModeOverride ?: exercise?.weightEntryMode ?: WeightEntryMode.TOTAL_LOAD
+    val isCardioBlock = ExerciseSetupHelper.isCardioBlockExercise(exercise)
     val isCableExercise = remember(exercise, equipmentById) {
-        exercise != null && isCable(exercise, equipmentById)
+        ExerciseSetupHelper.isCableExercise(exercise, equipmentById)
+    }
+    val gripConfig = remember(exercise, equipmentById) {
+        ExerciseSetupHelper.gripOptionsFor(exercise, equipmentById)
     }
     val supportsPlates = remember(exercise, equipmentById) {
         PlateCalculatorUseCase.supportsPlateCalculator(exercise, equipmentById)
     }
     val trackingType = exercise?.trackingType ?: ExerciseTrackingType.WEIGHT_REPS
-    val showsStrengthSetup = trackingType == ExerciseTrackingType.WEIGHT_REPS ||
-        trackingType == ExerciseTrackingType.BODYWEIGHT_REPS ||
-        trackingType == ExerciseTrackingType.WEIGHTED_BODYWEIGHT ||
-        trackingType == ExerciseTrackingType.ASSISTED_BODYWEIGHT
+    val showsStrengthSetup = !isCardioBlock && (
+        trackingType == ExerciseTrackingType.WEIGHT_REPS ||
+            trackingType == ExerciseTrackingType.BODYWEIGHT_REPS ||
+            trackingType == ExerciseTrackingType.WEIGHTED_BODYWEIGHT ||
+            trackingType == ExerciseTrackingType.ASSISTED_BODYWEIGHT
+        )
 
     val allCompleted = log.sets.isNotEmpty() && log.sets.all { it.isCompleted }
     val cardAccentColor = when {
@@ -922,38 +936,42 @@ private fun ExerciseLogCard(
                                 )
                             }
 
-                            // Grip / attachment chip
-                            Box {
-                                FilterChip(
-                                    selected = log.gripVariant.isNotBlank(),
-                                    onClick = { showGripMenu = true },
-                                    label = {
-                                        Text(
-                                            text = log.gripVariant.ifBlank { "Prise…" },
-                                            maxLines = 1,
-                                            softWrap = false,
-                                        )
-                                    },
-                                )
-                                DropdownMenu(
-                                    expanded = showGripMenu,
-                                    onDismissRequest = { showGripMenu = false },
-                                ) {
-                                    DropdownMenuItem(
-                                        text = { Text(text = "Aucune") },
-                                        onClick = {
-                                            showGripMenu = false
-                                            onUpdateSetup(log.weightEntryModeOverride, log.pulleyRatio, "")
+                            // Grip / attachment chip (shown only when relevant or already set)
+                            if (gripConfig != null || log.gripVariant.isNotBlank()) {
+                                val options = gripConfig?.options ?: GRIP_PRESETS
+                                val placeholder = gripConfig?.chipPlaceholder ?: "Prise…"
+                                Box {
+                                    FilterChip(
+                                        selected = log.gripVariant.isNotBlank(),
+                                        onClick = { showGripMenu = true },
+                                        label = {
+                                            Text(
+                                                text = log.gripVariant.ifBlank { placeholder },
+                                                maxLines = 1,
+                                                softWrap = false,
+                                            )
                                         },
                                     )
-                                    GRIP_PRESETS.forEach { preset ->
+                                    DropdownMenu(
+                                        expanded = showGripMenu,
+                                        onDismissRequest = { showGripMenu = false },
+                                    ) {
                                         DropdownMenuItem(
-                                            text = { Text(text = preset) },
+                                            text = { Text(text = "Aucune") },
                                             onClick = {
                                                 showGripMenu = false
-                                                onUpdateSetup(log.weightEntryModeOverride, log.pulleyRatio, preset)
+                                                onUpdateSetup(log.weightEntryModeOverride, log.pulleyRatio, "")
                                             },
                                         )
+                                        options.forEach { preset ->
+                                            DropdownMenuItem(
+                                                text = { Text(text = preset) },
+                                                onClick = {
+                                                    showGripMenu = false
+                                                    onUpdateSetup(log.weightEntryModeOverride, log.pulleyRatio, preset)
+                                                },
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -981,30 +999,43 @@ private fun ExerciseLogCard(
                         }
                     }
 
-                    log.sets.forEach { setLog ->
-                        SetLogRow(
-                            setLog = setLog,
-                            exercise = exercise,
-                            effectiveMode = effectiveMode,
-                            pulleyRatio = log.pulleyRatio,
-                            supportsPlateCalc = supportsPlates,
-                            weightUnit = weightUnit,
-                            weightStepKg = weightStepKg,
-                            onAdjustWeight = { delta -> onAdjustWeight(setLog, delta) },
-                            onAdjustReps = { delta -> onAdjustReps(setLog, delta) },
-                            onAdjustRepsRight = { delta -> onAdjustRepsRight(setLog, delta) },
-                            onToggleSplitSides = { onToggleSplitSides(setLog) },
-                            onSetRir = { rir -> onSetRir(setLog, rir) },
-                            onSetRirRight = { rir -> onSetRirRight(setLog, rir) },
-                            onSetType = { type -> onSetType(setLog, type) },
-                            onDelete = { onDeleteSet(setLog.id) },
-                            onToggleCompleted = { onToggleCompleted(setLog) },
-                            onOpenKeypad = { field, title -> onOpenKeypad(setLog, field, title) },
-                            onOpenPlateCalc = {
-                                val w = setLog.weightKg ?: 20.0
-                                onOpenPlateCalc(w)
-                            },
-                        )
+                    if (isCardioBlock) {
+                        log.sets.forEach { setLog ->
+                            CardioSetCard(
+                                setLog = setLog,
+                                exercise = exercise,
+                                showDelete = log.sets.size > 1,
+                                onToggleCompleted = { onToggleCompleted(setLog) },
+                                onDelete = { onDeleteSet(setLog.id) },
+                                onOpenKeypad = { field, title -> onOpenKeypad(setLog, field, title) },
+                            )
+                        }
+                    } else {
+                        log.sets.forEach { setLog ->
+                            SetLogRow(
+                                setLog = setLog,
+                                exercise = exercise,
+                                effectiveMode = effectiveMode,
+                                pulleyRatio = log.pulleyRatio,
+                                supportsPlateCalc = supportsPlates,
+                                weightUnit = weightUnit,
+                                weightStepKg = weightStepKg,
+                                onAdjustWeight = { delta -> onAdjustWeight(setLog, delta) },
+                                onAdjustReps = { delta -> onAdjustReps(setLog, delta) },
+                                onAdjustRepsRight = { delta -> onAdjustRepsRight(setLog, delta) },
+                                onToggleSplitSides = { onToggleSplitSides(setLog) },
+                                onSetRir = { rir -> onSetRir(setLog, rir) },
+                                onSetRirRight = { rir -> onSetRirRight(setLog, rir) },
+                                onSetType = { type -> onSetType(setLog, type) },
+                                onDelete = { onDeleteSet(setLog.id) },
+                                onToggleCompleted = { onToggleCompleted(setLog) },
+                                onOpenKeypad = { field, title -> onOpenKeypad(setLog, field, title) },
+                                onOpenPlateCalc = {
+                                    val w = setLog.weightKg ?: 20.0
+                                    onOpenPlateCalc(w)
+                                },
+                            )
+                        }
                     }
 
                     OutlinedButton(
@@ -1012,13 +1043,17 @@ private fun ExerciseLogCard(
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Text(
-                            text = stringResource(
-                                id = if (log.sets.isNotEmpty()) {
-                                    R.string.workout_add_copy_set
-                                } else {
-                                    R.string.workout_add_empty_set
-                                },
-                            ),
+                            text = if (isCardioBlock) {
+                                "+ Ajouter un bloc / intervalle"
+                            } else {
+                                stringResource(
+                                    id = if (log.sets.isNotEmpty()) {
+                                        R.string.workout_add_copy_set
+                                    } else {
+                                        R.string.workout_add_empty_set
+                                    },
+                                )
+                            },
                         )
                     }
                 }
@@ -1858,17 +1893,6 @@ private fun FinishWorkoutDialog(
     )
 }
 
-private fun isCable(exercise: Exercise, equipmentById: Map<String, Equipment>): Boolean {
-    val hasCableEq = exercise.equipmentRequirements.any { req ->
-        equipmentById[req.equipmentId]?.category == EquipmentCategory.CABLE
-    }
-    if (hasCableEq) return true
-    val text = (listOf(exercise.name) + exercise.alternativeNames + exercise.tags)
-        .joinToString(" ")
-        .lowercase()
-    return "poulie" in text || "câble" in text || "cable" in text
-}
-
 private fun formatPreviousSummary(
     prev: PreviousExercisePerformance,
     exercise: Exercise?,
@@ -1901,6 +1925,15 @@ private fun formatPreviousSummary(
     if (best.durationSeconds != null) {
         parts += UnitFormatter.formatDuration(best.durationSeconds)
     }
+    if (best.inclinePercent != null) {
+        parts += "Incl. ${UnitFormatter.formatDecimal(best.inclinePercent, 1)}%"
+    }
+    if (best.avgSpeedKmh != null) {
+        parts += "${UnitFormatter.formatDecimal(best.avgSpeedKmh, 1)} km/h"
+    }
+    if (best.machineCalories != null) {
+        parts += "${best.machineCalories} kcal"
+    }
     if (!hasSplit && best.rir != null) {
         parts += "RIR ${best.rir}"
     }
@@ -1909,4 +1942,180 @@ private fun formatPreviousSummary(
             ?.let { parts += it }
     }
     return parts.joinToString(" × ")
+}
+
+@Composable
+private fun CardioSetCard(
+    setLog: SetLog,
+    exercise: Exercise?,
+    showDelete: Boolean,
+    onToggleCompleted: () -> Unit,
+    onDelete: () -> Unit,
+    onOpenKeypad: (KeypadField, String) -> Unit,
+) {
+    val containerColor = if (setLog.isCompleted) {
+        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerHigh
+    }
+    val paceUnit = exercise?.paceUnit
+    val paceText = if (paceUnit != null && setLog.distanceMeters != null && setLog.durationSeconds != null) {
+        UnitFormatter.formatPace(setLog.distanceMeters, setLog.durationSeconds, paceUnit)
+    } else {
+        null
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(containerColor)
+            .border(1.dp, cadenceSpecularBorder(), RoundedCornerShape(14.dp))
+            .padding(10.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    text = if (showDelete) "BLOC #${setLog.setNumber}" else "SÉANCE CARDIO",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.secondary,
+                )
+                if (paceText != null) {
+                    CadenceBadgePill(
+                        text = paceText,
+                        containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
+                        contentColor = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (showDelete) {
+                    IconButton(onClick = onDelete, modifier = Modifier.size(34.dp)) {
+                        Icon(
+                            imageVector = Icons.Filled.DeleteOutline,
+                            contentDescription = "Supprimer le bloc",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                }
+                IconButton(onClick = onToggleCompleted, modifier = Modifier.size(36.dp)) {
+                    Icon(
+                        imageVector = if (setLog.isCompleted) {
+                            Icons.Filled.CheckCircle
+                        } else {
+                            Icons.Filled.RadioButtonUnchecked
+                        },
+                        contentDescription = null,
+                        tint = if (setLog.isCompleted) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                    )
+                }
+            }
+        }
+
+        // Row 1: Duration & Distance
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            CardioMetricInputTile(
+                label = "DURÉE",
+                value = setLog.durationSeconds?.let { UnitFormatter.formatDuration(it) } ?: "— min",
+                onClick = { onOpenKeypad(KeypadField.DURATION_MINUTES, "Durée (minutes)") },
+                modifier = Modifier.weight(1f),
+            )
+            CardioMetricInputTile(
+                label = "DISTANCE",
+                value = setLog.distanceMeters?.let { UnitFormatter.formatDistance(it) } ?: "— km",
+                onClick = { onOpenKeypad(KeypadField.DISTANCE_KM, "Distance (km)") },
+                modifier = Modifier.weight(1f),
+            )
+        }
+
+        // Row 2: Incline & Avg Speed
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            CardioMetricInputTile(
+                label = "INCLINAISON",
+                value = setLog.inclinePercent?.let { "${UnitFormatter.formatDecimal(it, 1)} %" } ?: "— %",
+                onClick = { onOpenKeypad(KeypadField.INCLINE_PERCENT, "Inclinaison (%)") },
+                modifier = Modifier.weight(1f),
+            )
+            CardioMetricInputTile(
+                label = "VITESSE MOY.",
+                value = setLog.avgSpeedKmh?.let { "${UnitFormatter.formatDecimal(it, 1)} km/h" } ?: "— km/h",
+                onClick = { onOpenKeypad(KeypadField.AVG_SPEED_KMH, "Vitesse moyenne (km/h)") },
+                modifier = Modifier.weight(1f),
+            )
+        }
+
+        // Row 3: Machine Calories & Avg HR
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            CardioMetricInputTile(
+                label = "KCAL MACHINE",
+                value = setLog.machineCalories?.let { "$it kcal" } ?: "— kcal",
+                onClick = { onOpenKeypad(KeypadField.MACHINE_CALORIES, "Calories machine (kcal)") },
+                modifier = Modifier.weight(1f),
+            )
+            CardioMetricInputTile(
+                label = "FC MOY.",
+                value = setLog.avgHeartRate?.let { "$it bpm" } ?: "— bpm",
+                onClick = { onOpenKeypad(KeypadField.AVG_HEART_RATE, "FC moyenne (bpm)") },
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+}
+
+@Composable
+private fun CardioMetricInputTile(
+    label: String,
+    value: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val shape = RoundedCornerShape(10.dp)
+    Column(
+        modifier = modifier
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .border(1.dp, cadenceSpecularBorder(), shape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            text = value,
+            style = CadenceMonoMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
 }

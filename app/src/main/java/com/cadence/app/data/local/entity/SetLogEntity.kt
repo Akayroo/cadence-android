@@ -44,6 +44,14 @@ data class SetLogEntity(
     val durationSeconds: Int? = null,
     @ColumnInfo(name = "distance_meters")
     val distanceMeters: Double? = null,
+    @ColumnInfo(name = "incline_percent")
+    val inclinePercent: Double? = null,
+    @ColumnInfo(name = "avg_speed_kmh")
+    val avgSpeedKmh: Double? = null,
+    @ColumnInfo(name = "machine_calories")
+    val machineCalories: Int? = null,
+    @ColumnInfo(name = "avg_heart_rate")
+    val avgHeartRate: Int? = null,
     @ColumnInfo(name = "rir")
     val rir: Int? = null,
     @ColumnInfo(name = "rir_right")

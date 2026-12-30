@@ -22,6 +22,7 @@ data class UserPreferences(
     val workoutReminderEnabled: Boolean = false,
     val workoutReminderHour: Int = 18,
     val workoutReminderMinute: Int = 0,
+    val autoSyncHealthConnectOnLaunch: Boolean = true,
     val aiMode: AiMode = AiMode.DISABLED,
     val aiCloudApiKey: String = "",
     val aiCloudModel: String = "gemini-2.0-flash",

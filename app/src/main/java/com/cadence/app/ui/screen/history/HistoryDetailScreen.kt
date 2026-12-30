@@ -140,6 +140,7 @@ fun HistoryDetailScreen(
                         )
                         MuscleBreakdownSection(
                             muscleVolumes = uiState.muscleVolume,
+                            figureHeight = 260.dp,
                         )
                     }
                 }
@@ -305,6 +306,10 @@ private fun formatHistorySetLine(
     }
     if (setLog.distanceMeters != null) parts += UnitFormatter.formatDistance(setLog.distanceMeters)
     if (setLog.durationSeconds != null) parts += UnitFormatter.formatDuration(setLog.durationSeconds)
+    if (setLog.inclinePercent != null) parts += "Incl. ${UnitFormatter.formatDecimal(setLog.inclinePercent, 1)}%"
+    if (setLog.avgSpeedKmh != null) parts += "${UnitFormatter.formatDecimal(setLog.avgSpeedKmh, 1)} km/h"
+    if (setLog.machineCalories != null) parts += "${setLog.machineCalories} kcal"
+    if (setLog.avgHeartRate != null) parts += "${setLog.avgHeartRate} bpm"
     if (exercise?.paceUnit != null && setLog.distanceMeters != null && setLog.durationSeconds != null) {
         UnitFormatter.formatPace(setLog.distanceMeters, setLog.durationSeconds, exercise.paceUnit)
             ?.let { parts += it }

@@ -17,7 +17,32 @@ class CalorieBurnEstimator @Inject constructor() {
         session: WorkoutSession,
         bodyWeightKg: Double? = null,
     ): Int {
+        val activeSets = session.exerciseLogs
+            .filter { !it.isSkipped }
+            .flatMap { it.sets }
+            .filter { it.isCompleted }
+
+        val machineCaloriesSum = activeSets.sumOf { it.machineCalories ?: 0 }
+        val nonMachineStrengthSets = activeSets.count {
+            it.setType != SetType.WARMUP &&
+                it.machineCalories == null &&
+                (it.weightKg != null || it.reps != null)
+        }
+
         val weight = (bodyWeightKg ?: DEFAULT_WEIGHT_KG).coerceIn(35.0, 200.0)
+        val rpeFactor = session.sessionRpe?.let { rpe ->
+            (0.75 + (rpe.coerceIn(1.0, 10.0) - 5.0) * 0.06).coerceIn(0.65, 1.25)
+        } ?: 1.0
+
+        if (machineCaloriesSum > 0) {
+            if (nonMachineStrengthSets == 0) {
+                return machineCaloriesSum
+            }
+            val strengthDurationMin = (nonMachineStrengthSets * 3.5).coerceIn(5.0, 180.0)
+            val strengthKcal = (5.0 * rpeFactor * weight * (strengthDurationMin / 60.0)).roundToInt()
+            return machineCaloriesSum + strengthKcal
+        }
+
         val durationMin = sessionDurationMinutes(session)
         val baseMet = when (session.sessionType) {
             SessionType.STRENGTH -> 5.0
@@ -30,9 +55,6 @@ class CalorieBurnEstimator @Inject constructor() {
             SessionType.HYBRID -> 6.5
             SessionType.RECOVERY -> 3.0
         }
-        val rpeFactor = session.sessionRpe?.let { rpe ->
-            (0.75 + (rpe.coerceIn(1.0, 10.0) - 5.0) * 0.06).coerceIn(0.65, 1.25)
-        } ?: 1.0
 
         return (baseMet * rpeFactor * weight * (durationMin / 60.0)).roundToInt().coerceAtLeast(10)
     }

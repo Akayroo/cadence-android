@@ -6560,6 +6560,140 @@
         "poulie"
       ],
       "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000179",
+      "name": "Marche inclinée (Tapis)",
+      "alternativeNames": [
+        "Incline walk",
+        "12-3-30",
+        "Tapis incliné"
+      ],
+      "primaryMuscle": "CARDIO",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "GLUTES",
+          "weightFactor": 0.35
+        },
+        {
+          "muscleGroup": "CALVES",
+          "weightFactor": 0.35
+        },
+        {
+          "muscleGroup": "HAMSTRINGS",
+          "weightFactor": 0.2
+        }
+      ],
+      "movementPattern": "CONDITIONING",
+      "trackingType": "DISTANCE_TIME",
+      "weightEntryMode": "TOTAL_LOAD",
+      "paceUnit": "MIN_PER_KM",
+      "difficulty": "BEGINNER",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000012",
+          "isRequired": false
+        }
+      ],
+      "instructions": "Régler le tapis entre 6 et 15 % d’inclinaison à une allure soutenue (4,5 à 6 km/h). Garder le buste droit sans s’accrocher aux poignées.",
+      "commonMistakes": "Se tenir aux poignées latérales ou cambrer le bas du dos.",
+      "variantsNotes": "Format populaire 12 % / 4,8 km/h / 30 min.",
+      "progressionNotes": "Augmenter progressivement l’inclinaison, la vitesse ou la durée.",
+      "tags": [
+        "cardio",
+        "tapis",
+        "marche",
+        "inclinée",
+        "zone 2"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000180",
+      "name": "Escalier (StairMaster)",
+      "alternativeNames": [
+        "Stepper",
+        "Stair climber",
+        "Monte-escalier"
+      ],
+      "primaryMuscle": "CARDIO",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "GLUTES",
+          "weightFactor": 0.4
+        },
+        {
+          "muscleGroup": "QUADS",
+          "weightFactor": 0.4
+        },
+        {
+          "muscleGroup": "CALVES",
+          "weightFactor": 0.2
+        }
+      ],
+      "movementPattern": "CONDITIONING",
+      "trackingType": "DISTANCE_TIME",
+      "weightEntryMode": "TOTAL_LOAD",
+      "paceUnit": "MIN_PER_KM",
+      "difficulty": "INTERMEDIATE",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000012",
+          "isRequired": false
+        }
+      ],
+      "instructions": "Enchaîner les marches avec appui complet du pied, posture droite et rythme régulier sans s’appuyer sur les rampes.",
+      "commonMistakes": "Porter le poids du corps sur les avant-bras ou marcher sur la pointe des pieds.",
+      "variantsNotes": "Possibilité de monter 2 marches à la fois pour cibler davantage les fessiers.",
+      "progressionNotes": "Augmenter le niveau ou la durée totale.",
+      "tags": [
+        "cardio",
+        "escalier",
+        "machine",
+        "endurance"
+      ],
+      "isBuiltIn": true
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000181",
+      "name": "Vélo elliptique",
+      "alternativeNames": [
+        "Elliptical",
+        "Cross trainer"
+      ],
+      "primaryMuscle": "CARDIO",
+      "secondaryMuscles": [
+        {
+          "muscleGroup": "QUADS",
+          "weightFactor": 0.3
+        },
+        {
+          "muscleGroup": "GLUTES",
+          "weightFactor": 0.25
+        }
+      ],
+      "movementPattern": "CONDITIONING",
+      "trackingType": "DISTANCE_TIME",
+      "weightEntryMode": "TOTAL_LOAD",
+      "paceUnit": "MIN_PER_KM",
+      "difficulty": "BEGINNER",
+      "equipmentRequirements": [
+        {
+          "equipmentId": "10000000-0000-4000-8000-000000000012",
+          "isRequired": false
+        }
+      ],
+      "instructions": "Garder les talons au contact des pédales, pousser et tirer de manière fluide avec les bras tout en maintenant une cadence régulière.",
+      "commonMistakes": "Résistance trop faible faisant rebondir le corps.",
+      "variantsNotes": "Travail en zone 2 continue ou fractionné court.",
+      "progressionNotes": "Augmenter la résistance, la durée ou la distance.",
+      "tags": [
+        "cardio",
+        "elliptique",
+        "machine",
+        "zone 2"
+      ],
+      "isBuiltIn": true
     }
   ]
 }
